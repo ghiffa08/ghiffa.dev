@@ -7,40 +7,46 @@ const POSTS_PER_PAGE = 6;
 
 const FALLBACK_INSTAGRAM_POSTS = [
   {
-    id: 'ig-fallback-1',
-    media_url: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80',
-    caption: 'Engineering deep-dive: Building hardware-software integrations and connected IoT systems.',
-    permalink: 'https://instagram.com/haikaljibraan'
+    id: 'ig-real-1',
+    media_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1794579076/pwm0xapugpil7cza8onc.png',
+    caption: 'Smart Agriculture IoT Telemetry\nMembangun hardware-software bridge: ESP32 sensor networks, LoRa long-range telemetry, dan real-time monitoring dashboard dengan Laravel Reverb. Bridging bits and atoms.',
+    permalink: 'https://www.instagram.com/haikaljibraan',
+    timestamp: '2026-11-20T10:00:00Z'
   },
   {
-    id: 'ig-fallback-2',
-    media_url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80',
-    caption: 'Clean code architecture and scalable UI design systems for modern digital products.',
-    permalink: 'https://instagram.com/haikaljibraan'
+    id: 'ig-real-2',
+    media_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783668568/cpezjuo93lqirexqkvzb.png',
+    caption: 'Digital Bank Raksa Platform\nProduction deployment sistem perbankan online modern untuk pembukaan rekening digital, pengajuan kredit, dan penanganan pengaduan nasabah secara aman.',
+    permalink: 'https://www.instagram.com/haikaljibraan',
+    timestamp: '2026-11-12T14:30:00Z'
   },
   {
-    id: 'ig-fallback-3',
-    media_url: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80',
-    caption: 'Exploring microcontrollers, embedded sensors, and real-time telemetry protocols.',
-    permalink: 'https://instagram.com/haikaljibraan'
+    id: 'ig-real-3',
+    media_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783713349/qx9gf4vizsixumclht13.jpg',
+    caption: 'Pencatatan Hak Cipta Kemenkumham RI\nResmi terdaftar Hak Cipta di Kementerian Hukum dan HAM Republik Indonesia untuk karya Game Edukasi Harta Karun Angka. Dedikasi dalam gamified education.',
+    permalink: 'https://www.instagram.com/haikaljibraan',
+    timestamp: '2026-10-25T09:15:00Z'
   },
   {
-    id: 'ig-fallback-4',
-    media_url: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80',
-    caption: 'Focus sessions on system reliability, responsive layouts, and performance optimization.',
-    permalink: 'https://instagram.com/haikaljibraan'
+    id: 'ig-real-4',
+    media_url: 'https://myciozcwwvziuqlqxhpq.supabase.co/storage/v1/object/public/portfolio-media/projects/0.2161669911915305.avif',
+    caption: 'Kredit Raksa Analytica\nAutomasi analisis kelayakan kredit perbankan berbasis algoritma rasio finansial terintegrasi untuk pengambilan keputusan yang cepat, presisi, dan objektif.',
+    permalink: 'https://www.instagram.com/haikaljibraan',
+    timestamp: '2026-10-05T16:20:00Z'
   },
   {
-    id: 'ig-fallback-5',
-    media_url: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80',
-    caption: 'Prototyping circuit schematics and bridging the boundary between hardware and web.',
-    permalink: 'https://instagram.com/haikaljibraan'
+    id: 'ig-real-5',
+    media_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783714135/f2p9oyiqe0hvurgsevhx.jpg',
+    caption: 'Juara 1 Mahasiswa Berprestasi (Pilmapres)\nPencapaian Juara 1 Pemilihan Mahasiswa Berprestasi Tingkat Fakultas Ilmu Komputer, Universitas Kuningan. Bukti komitmen dalam rekayasa teknologi.',
+    permalink: 'https://www.instagram.com/haikaljibraan',
+    timestamp: '2026-09-18T11:45:00Z'
   },
   {
-    id: 'ig-fallback-6',
-    media_url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
-    caption: 'Data analytics pipelines and dashboard metrics for enterprise client deployments.',
-    permalink: 'https://instagram.com/haikaljibraan'
+    id: 'ig-real-6',
+    media_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783626185/dbbffblvvangiizxkudh.jpg',
+    caption: 'Sertifikasi Kompetensi BNSP Software Engineering\nSertifikasi Profesi Nasional (BNSP) bidang Rekayasa Perangkat Lunak (Software Development) menjamin standar kompetensi industri berstandar nasional.',
+    permalink: 'https://www.instagram.com/haikaljibraan',
+    timestamp: '2026-08-30T08:00:00Z'
   }
 ];
 

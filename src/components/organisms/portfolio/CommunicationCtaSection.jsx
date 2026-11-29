@@ -4,7 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { ScrollReveal } from '../../atoms/ScrollReveal';
 import { TypewriterText } from '../../atoms/TypewriterText';
 
-export function CommunicationCtaSection({ emailAddress, sectionData }) {
+export function CommunicationCtaSection({ emailAddress, sectionData, onOpenContact }) {
   const email = emailAddress || 'hello@ghiffa.dev';
   const ctaHighlightRef = useRef(null);
   const isCtaInView = useInView(ctaHighlightRef, { once: true, margin: '-60px 0px -40px 0px' });
@@ -80,6 +80,12 @@ export function CommunicationCtaSection({ emailAddress, sectionData }) {
         <div className="mt-6 sm:mt-10 flex items-center justify-center">
           <a
             href={sectionData?.content?.button_url || `mailto:${email}`}
+            onClick={(e) => {
+              if (onOpenContact && !sectionData?.content?.button_url) {
+                e.preventDefault();
+                onOpenContact('CTA Collaboration');
+              }
+            }}
             data-builder-field="button_text"
             data-builder-label="CTA Action Button"
             className="group inline-flex items-center justify-center gap-2 sm:gap-2.5 bg-[#FF5500] hover:bg-[#E04B00] text-white font-semibold text-xs sm:text-[15px] px-6 sm:px-9 py-3 sm:py-4 rounded-full shadow-lg shadow-orange-600/25 transition-all duration-200 active:scale-95 cursor-pointer"

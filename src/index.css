@@ -39,6 +39,15 @@
   animation: spinSlow 24s linear infinite;
 }
 
+@keyframes certGloss {
+  0% {
+    transform: translateX(0%) rotate(20deg);
+  }
+  100% {
+    transform: translateX(360%) rotate(20deg);
+  }
+}
+
 :root {
   --spring-wood: #F0EFE9;
   --cod-grey: #111111;

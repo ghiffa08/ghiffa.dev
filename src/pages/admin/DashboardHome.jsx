@@ -341,7 +341,7 @@ export default function DashboardHome() {
         </div>
         
         <p className="text-xs text-gray-500 mb-6 leading-relaxed">
-          Generate PDF versions of your ATS and Editorial resumes using the current CMS database entries, package them into a ZIP archive, and upload it directly to Supabase Storage to sync the public resume download links.
+          Generate PDF versions of your ATS and Creative resumes using the current CMS database entries, package them into a ZIP archive, and upload it directly to Supabase Storage to sync the public resume download links.
         </p>
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">

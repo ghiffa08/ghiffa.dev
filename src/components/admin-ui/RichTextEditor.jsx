@@ -220,9 +220,9 @@ export default function RichTextEditor({ value, onChange }) {
           height: 0;
           pointer-events: none;
         }
-        .rich-editor-content .ProseMirror h1 { font-family: 'Playfair Display', serif; font-size: 1.875rem; font-weight: 700; margin: 1.5rem 0 0.75rem; color: #111; line-height: 1.2; }
-        .rich-editor-content .ProseMirror h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; margin: 1.25rem 0 0.6rem; color: #111; }
-        .rich-editor-content .ProseMirror h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 600; margin: 1rem 0 0.5rem; color: #111; }
+        .rich-editor-content .ProseMirror h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.875rem; font-weight: 700; margin: 1.5rem 0 0.75rem; color: #111; line-height: 1.2; letter-spacing: -0.02em; }
+        .rich-editor-content .ProseMirror h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.4rem; font-weight: 700; margin: 1.25rem 0 0.6rem; color: #111; letter-spacing: -0.015em; }
+        .rich-editor-content .ProseMirror h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.15rem; font-weight: 600; margin: 1rem 0 0.5rem; color: #111; }
         .rich-editor-content .ProseMirror p { margin: 0 0 1rem; }
         .rich-editor-content .ProseMirror ul,
         .rich-editor-content .ProseMirror ol { padding-left: 1.5rem; margin: 0 0 1rem; }

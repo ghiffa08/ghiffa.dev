@@ -10,7 +10,7 @@ import { ATSResume } from '../components/cv-templates/ATSResume';
 import { EditorialResume } from '../components/cv-templates/EditorialResume';
 
 /**
- * Generate resume ZIP file containing ATS and Editorial PDF versions
+ * Generate resume ZIP file containing ATS and Creative PDF versions
  * @param {Object} resumeData - Resume data object {info, experiences, qualifications}
  * @param {Function} onProgress - Progress callback (message: string) => void
  * @returns {Promise<Blob>} ZIP blob containing both PDF files
@@ -24,8 +24,8 @@ export async function generateResumeZip(resumeData, onProgress) {
   if (onProgress) onProgress('Generating ATS Resume PDF...');
   const atsBlob = await pdf(React.createElement(ATSResume, { data: resumeData })).toBlob();
 
-  // Generate Editorial PDF blob
-  if (onProgress) onProgress('Generating Editorial Resume PDF...');
+  // Generate Creative PDF blob
+  if (onProgress) onProgress('Generating Creative Resume PDF...');
   const editorialBlob = await pdf(React.createElement(EditorialResume, { data: resumeData })).toBlob();
 
   // Create ZIP archive

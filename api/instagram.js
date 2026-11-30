@@ -6,52 +6,52 @@
 
 const REAL_INSTAGRAM_POSTS = [
   {
-    id: 'ig-real-1',
-    media_type: 'IMAGE',
-    media_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1794579076/pwm0xapugpil7cza8onc.png',
-    caption: 'Smart Agriculture IoT Telemetry\nMembangun hardware-software bridge: ESP32 sensor networks, LoRa long-range telemetry, dan real-time monitoring dashboard dengan Laravel Reverb. Bridging bits and atoms.',
-    permalink: 'https://www.instagram.com/haikaljibraan',
-    timestamp: '2026-11-20T10:00:00Z'
+    id: "ig-1",
+    permalink: "https://www.instagram.com/p/DDS_AlvTWUy/",
+    caption: "Merupakan sebuah kehormatan bisa bertemu langsung dengan sosok yang sangat berpengaruh dalam perjalanan saya, Bapak Sandhika Galih di DevFest Bandung 2024. We are programmers, unite!",
+    media_type: "CAROUSEL_ALBUM",
+    media_url: "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1786879160/oslgl5w432fjmnojpeqj.png",
+    timestamp: "2024-12-08T00:05:47+0000"
   },
   {
-    id: 'ig-real-2',
-    media_type: 'IMAGE',
-    media_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783668568/cpezjuo93lqirexqkvzb.png',
-    caption: 'Digital Bank Raksa Platform\nProduction deployment sistem perbankan online modern untuk pembukaan rekening digital, pengajuan kredit, dan penanganan pengaduan nasabah secara aman.',
-    permalink: 'https://www.instagram.com/haikaljibraan',
-    timestamp: '2026-11-12T14:30:00Z'
+    id: "ig-2",
+    permalink: "https://www.instagram.com/p/C6vZglurhj1/",
+    caption: "Tiga tahun, ribuan baris kode. Meraih predikat nilai tertinggi Uji Kompetensi Keahlian (UKK) di SMKN 2 Kuningan jurusan Rekayasa Perangkat Lunak. The real coding begins now!",
+    media_type: "CAROUSEL_ALBUM",
+    media_url: "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783714204/bnv45qjsh61acgc9xjcy.jpg",
+    timestamp: "2024-05-09T08:13:32+0000"
   },
   {
-    id: 'ig-real-3',
-    media_type: 'IMAGE',
-    media_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783713349/qx9gf4vizsixumclht13.jpg',
-    caption: 'Pencatatan Hak Cipta Kemenkumham RI\nResmi terdaftar Hak Cipta di Kementerian Hukum dan HAM Republik Indonesia untuk karya Game Edukasi Harta Karun Angka. Dedikasi dalam gamified education.',
-    permalink: 'https://www.instagram.com/haikaljibraan',
-    timestamp: '2026-10-25T09:15:00Z'
+    id: "ig-3",
+    permalink: "https://www.instagram.com/p/CvUx7g2LQmt/",
+    caption: "Program Astra Voca Preneur di Desa Sejahtera Astra, Mangunan Yogyakarta. Membawa ide lingkungan RETHREEE ke panggung nasional bersama PT Astra International Tbk.",
+    media_type: "CAROUSEL_ALBUM",
+    media_url: "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783714016/vcjgxnflef3o6blw3v1o.jpg",
+    timestamp: "2023-07-30T14:22:06+0000"
   },
   {
-    id: 'ig-real-4',
-    media_type: 'IMAGE',
-    media_url: 'https://myciozcwwvziuqlqxhpq.supabase.co/storage/v1/object/public/portfolio-media/projects/0.2161669911915305.avif',
-    caption: 'Kredit Raksa Analytica\nAutomasi analisis kelayakan kredit perbankan berbasis algoritma rasio finansial terintegrasi untuk pengambilan keputusan yang cepat, presisi, dan objektif.',
-    permalink: 'https://www.instagram.com/haikaljibraan',
-    timestamp: '2026-10-05T16:20:00Z'
+    id: "ig-4",
+    permalink: "https://www.instagram.com/p/CqQBrFXL-LN/",
+    caption: "Marketplace digital REThreee untuk pengrajin daur ulang dan eco-friendly diapresiasi Juara 1. Validasi bahwa ide anak muda untuk lingkungan bisa punya panggung.",
+    media_type: "CAROUSEL_ALBUM",
+    media_url: "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1790349503/o6nrysdsqeq6qmcrbouh.jpg",
+    timestamp: "2023-03-26T11:26:30+0000"
   },
   {
-    id: 'ig-real-5',
-    media_type: 'IMAGE',
-    media_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783714135/f2p9oyiqe0hvurgsevhx.jpg',
-    caption: 'Juara 1 Mahasiswa Berprestasi (Pilmapres)\nPencapaian Juara 1 Pemilihan Mahasiswa Berprestasi Tingkat Fakultas Ilmu Komputer, Universitas Kuningan. Bukti komitmen dalam rekayasa teknologi.',
-    permalink: 'https://www.instagram.com/haikaljibraan',
-    timestamp: '2026-09-18T11:45:00Z'
+    id: "ig-5",
+    permalink: "https://www.instagram.com/p/DDS_AlvTWUy/",
+    caption: "Piagam Penghargaan Juara 1 Mahasiswa Berprestasi (Pilmapres) Fakultas Ilmu Komputer, Universitas Kuningan. Komitmen rekayasa teknologi dan riset perangkat cerdas.",
+    media_type: "CAROUSEL_ALBUM",
+    media_url: "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783714135/f2p9oyiqe0hvurgsevhx.jpg",
+    timestamp: "2024-05-18T10:00:00+0000"
   },
   {
-    id: 'ig-real-6',
-    media_type: 'IMAGE',
-    media_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783626185/dbbffblvvangiizxkudh.jpg',
-    caption: 'Sertifikasi Kompetensi BNSP Software Engineering\nSertifikasi Profesi Nasional (BNSP) bidang Rekayasa Perangkat Lunak (Software Development) menjamin standar kompetensi industri berstandar nasional.',
-    permalink: 'https://www.instagram.com/haikaljibraan',
-    timestamp: '2026-08-30T08:00:00Z'
+    id: "ig-6",
+    permalink: "https://www.instagram.com/p/C6vZglurhj1/",
+    caption: "Surat Pencatatan Ciptaan Hak Cipta Kemenkumham RI untuk Game Edukasi Harta Karun Angka. Sinergi game development dengan media pembelajaran interaktif.",
+    media_type: "CAROUSEL_ALBUM",
+    media_url: "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783713349/qx9gf4vizsixumclht13.jpg",
+    timestamp: "2024-03-10T14:00:00+0000"
   }
 ];
 

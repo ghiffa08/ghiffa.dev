@@ -1,3 +1,5 @@
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -12,7 +14,8 @@ const localInstagramApi = () => ({
         try {
           const latestEnv = loadEnv(server.config.mode, process.cwd(), '');
           process.env.IG_ACCESS_TOKEN = latestEnv.IG_ACCESS_TOKEN || latestEnv.VITE_INSTAGRAM_TOKEN;
-          const { default: handler } = await import(`./api/instagram.js?t=${Date.now()}`);
+          const apiFileUrl = pathToFileURL(path.resolve(process.cwd(), 'api/instagram.js')).href;
+          const { default: handler } = await import(`${apiFileUrl}?t=${Date.now()}`);
           
           // Mimic Vercel/Express response API surface
           res.status = (statusCode) => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, Suspense, lazy } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Mail,
@@ -17,6 +17,9 @@ import { useSupabaseSingle, useSupabaseList } from '../hooks/useSupabaseData';
 import { ContactRepository } from '../repositories/ContactRepository';
 import { LandingContentRepository, DEFAULT_LANDING_SECTIONS } from '../repositories/LandingContentRepository';
 import { SEO } from '../components/atoms/SEO';
+import { ScrollReveal } from '../components/atoms/ScrollReveal';
+import { PcbSkeleton } from '../components/atoms/PcbSkeleton';
+import { ErrorBoundary } from '../components/atoms/ErrorBoundary';
 import { getOptimizedImageUrl } from '../utils/cloudinary';
 import { slugify } from '../utils/slugify';
 import Portfolio from './Portfolio';
@@ -32,9 +35,14 @@ import {
   PeaceHandSticker,
   EarthSticker,
   WorkFolderSticker,
-  ChipMascotSticker,
-  SparkleStarSticker
+  LedgeBitBotMascot,
+  LedgeSparkMascot,
+  InlineWebIllustration,
+  InlineHardwareIllustration,
+  InlineShipIllustration
 } from '../components/atoms/StickerCharacters';
+
+const PcbViewer3D = lazy(() => import('../components/organisms/portfolio/PcbViewer3D'));
 
 // Desktop Certificate Paper & Glossy Coating Textures
 const FIBER_NOISE = `url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")`;
@@ -43,10 +51,11 @@ const COAT_GRAIN = `url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='
 
 const DEVICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons';
 
-const CheckItem = ({ children }) => (
-  <li className="flex items-start gap-2 text-[12.5px] sm:text-[13px] text-white/90 leading-snug">
-    <span className="mt-[1px] w-4 h-4 shrink-0 rounded-full bg-white text-[#FF5500] shadow-[0_1px_3px_rgba(0,0,0,0.15)] flex items-center justify-center">
-      <svg viewBox="0 0 24 24" className="w-2.5 h-2.5" fill="none" stroke="#FF5500" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+// Desktop Service Card Helpers (1:1 with ServiceCardsSection.jsx)
+const ServiceCheckItem = ({ children }) => (
+  <li className="flex items-start gap-2.5 text-[13px] sm:text-[13.5px] text-white/92 leading-snug">
+    <span className="mt-[1px] w-[17px] h-[17px] shrink-0 rounded-full bg-white text-[#FF5500] shadow-[0_1px_3px_rgba(0,0,0,0.15)] flex items-center justify-center">
+      <svg viewBox="0 0 24 24" className="w-2.5 h-2.5" fill="none" stroke="#FF5500" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 12.5l4.5 4.5L19 7.5" />
       </svg>
     </span>
@@ -54,53 +63,57 @@ const CheckItem = ({ children }) => (
   </li>
 );
 
-const StackTile = ({ icon, label, rotate }) => (
+const ServiceStackTile = ({ icon, label, rotate }) => (
   <div className="flex flex-col items-center gap-1.5">
     <div
-      className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white text-[#141414] shadow-[0_6px_16px_-4px_rgba(0,0,0,0.22),inset_0_-2px_0_rgba(0,0,0,0.06)] flex items-center justify-center transition-transform duration-300 ${rotate}`}
+      className={`w-[58px] h-[58px] sm:w-[66px] sm:h-[66px] rounded-[18px] bg-white text-[#141414] shadow-[0_8px_20px_-4px_rgba(0,0,0,0.22),inset_0_-2px_0_rgba(0,0,0,0.06)] flex items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-safe:hover:-translate-y-1 motion-safe:hover:rotate-0 ${rotate}`}
     >
-      <img src={icon} alt={label} className="w-7 h-7 sm:w-8 sm:h-8 select-none pointer-events-none" loading="lazy" />
+      <img src={icon} alt={label} className="w-8 h-8 sm:w-9 sm:h-9 select-none pointer-events-none" loading="lazy" />
     </div>
-    <span className="text-[11px] font-medium text-white/90 tracking-wide">{label}</span>
+    <span className="text-[11.5px] font-medium text-white/92 tracking-wide">{label}</span>
   </div>
 );
 
-// Fallback Data matching Portfolio.jsx
+// Fallback Data 100% synchronized with Portfolio.jsx
 const fallbackExperiences = [
   {
     id: 'exp-0',
-    period: '2026 — Present',
+    period: 'Nov 2026 — Present',
     year: '2026',
     role: 'Technical Intern Staff',
     company: 'PT. BRIMO Technology, Inc. (Taiwan)',
-    quote: 'Contributing to technical engineering operations, software-hardware system integration, and enterprise technology solutions.',
+    description:
+      'Contributing to technical engineering operations, software-hardware system integration, and enterprise technology solutions.',
     order_index: 1
   },
   {
     id: 'exp-1',
-    period: '2024 — 2025',
+    period: 'Oct 2024 — Feb 2025',
     year: '2025',
     role: 'Web Developer',
     company: 'PT. Bengkel Aplikasi Nusantara',
-    quote: 'Built dynamic enterprise web modules, optimized internal REST APIs, and managed production database architecture.',
+    description:
+      'Built dynamic enterprise web modules, optimized internal REST APIs, and managed production database architecture.',
     order_index: 2
   },
   {
     id: 'exp-2',
-    period: '2024',
+    period: 'May 2024 — Jun 2024',
     year: '2024',
     role: 'Web Developer & System Designer',
     company: 'LSP-P1 SMKN 2 Kuningan',
-    quote: 'Designed and engineered an online professional certification management platform and portfolio assessment workflow.',
+    description:
+      'Designed and engineered an online professional certification management platform and portfolio assessment workflow.',
     order_index: 3
   },
   {
     id: 'exp-3',
-    period: '2023',
+    period: 'Sep 2023 — Dec 2023',
     year: '2023',
     role: 'Website Developer',
     company: 'PT BPR Raksa Wacana Agri Purnama',
-    quote: 'Built banking digitization platforms for online account opening, credit applications, and automated credit eligibility analysis.',
+    description:
+      'Built banking digitization platforms for online account opening, credit applications, and automated credit eligibility analysis.',
     order_index: 4
   }
 ];
@@ -154,7 +167,6 @@ const fallbackArticles = [
   {
     id: 'art-1',
     title: 'Welcome to ghiffa.dev',
-    short_title: 'Welcome to ghiffa.dev',
     slug: 'welcome-to-ghiffa.dev',
     year: '2026',
     quote: 'A quick dive into who I am, the architectural design vibes, and the tech stack running the show.',
@@ -165,7 +177,6 @@ const fallbackArticles = [
   {
     id: 'art-2',
     title: 'Menyambut Skillstreak.web.id: Platform Belajar Coding Interaktif',
-    short_title: 'Skillstreak.web.id',
     slug: 'menyambut-skillstreak-web-id-beta',
     year: '2026',
     quote: 'Versi Beta segera hadir untuk mengubah cara kita belajar software engineering secara visual.',
@@ -176,7 +187,6 @@ const fallbackArticles = [
   {
     id: 'art-3',
     title: 'Scalable Design Systems for Modern Enterprises',
-    short_title: 'Scalable Design Systems',
     slug: 'scalable-design-systems',
     year: '2025',
     quote: 'Unifying design tokens, Figma libraries, and production React components to ship twice as fast.',
@@ -190,55 +200,85 @@ const fallbackCertificates = [
   {
     id: 'cert-1',
     title: 'BNSP Software Development Certified',
-    short_title: 'BNSP Software Engineer',
     institution: 'Badan Nasional Sertifikasi Profesi',
     period: '2024',
-    badge: 'CERTIFIED',
-    tag: 'CRT',
-    quote: 'National competency standard certification for professional software engineering operations.',
     image: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783626185/dbbffblvvangiizxkudh.jpg',
     document_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783626185/dbbffblvvangiizxkudh.jpg'
   },
   {
     id: 'cert-2',
     title: 'Hak Cipta (HAKI) Game Edukasi Harta Karun Angka',
-    short_title: 'Hak Cipta (HAKI) Game RPG',
     institution: 'Kemenkumham RI (DGIP Indonesia)',
     period: '2024',
-    badge: 'COPYRIGHT IP',
-    tag: 'HAK',
-    quote: 'Official intellectual property registration for original educational RPG game design & source code.',
     image: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783713349/qx9gf4vizsixumclht13.jpg',
     document_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783713349/qx9gf4vizsixumclht13.jpg'
   },
   {
     id: 'cert-3',
     title: 'Pilmapres — Outstanding Student Selection',
-    short_title: 'Pilmapres Outstanding Student',
     institution: 'Universitas Kuningan',
     period: '2025',
-    badge: 'HONOR',
-    tag: 'CRT',
-    quote: 'Recognized for exemplary academic and applied technological innovation across university faculties.',
     image: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783714135/f2p9oyiqe0hvurgsevhx.jpg',
     document_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783714135/f2p9oyiqe0hvurgsevhx.jpg'
   },
   {
     id: 'cert-4',
     title: 'National Business Plan Competition Winner',
-    short_title: 'Business Plan Winner',
     institution: 'National University Entrepreneurship',
     period: '2025',
-    badge: 'HONOR',
-    tag: 'CRT',
-    quote: 'First-place business model and technology feasibility roadmap for digital health tech innovations.',
     image: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1790349503/o6nrysdsqeq6qmcrbouh.jpg',
     document_url: 'https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1790349503/o6nrysdsqeq6qmcrbouh.jpg'
   }
 ];
 
-// Clean 22-column contribution matrix matching portfolios.here / louisavisse.com proportions
-const CONTRIBUTION_WEEKS = 22;
+// Stack Categories modeled on akoder.xyz #skills in ghiffa.dev engineering domain
+const STACK_GROUPS = [
+  {
+    index: '01',
+    label: 'Languages',
+    items: [
+      { name: 'TypeScript', icon: `${DEVICON}/typescript/typescript-original.svg` },
+      { name: 'JavaScript', icon: `${DEVICON}/javascript/javascript-original.svg` },
+      { name: 'PHP', icon: `${DEVICON}/php/php-original.svg` },
+      { name: 'C / C++', icon: `${DEVICON}/cplusplus/cplusplus-original.svg` },
+      { name: 'Dart', icon: `${DEVICON}/dart/dart-original.svg` }
+    ]
+  },
+  {
+    index: '02',
+    label: 'Frontend & App',
+    items: [
+      { name: 'React', icon: `${DEVICON}/react/react-original.svg` },
+      { name: 'Next.js', icon: `${DEVICON}/nextjs/nextjs-original.svg` },
+      { name: 'Tailwind CSS', icon: `${DEVICON}/tailwindcss/tailwindcss-original.svg` },
+      { name: 'Flutter', icon: `${DEVICON}/flutter/flutter-original.svg` }
+    ]
+  },
+  {
+    index: '03',
+    label: 'Backend & Data',
+    items: [
+      { name: 'Laravel', icon: `${DEVICON}/laravel/laravel-original.svg` },
+      { name: 'Node.js', icon: `${DEVICON}/nodejs/nodejs-original.svg` },
+      { name: 'Supabase', icon: `${DEVICON}/supabase/supabase-original.svg` },
+      { name: 'MySQL', icon: `${DEVICON}/mysql/mysql-original.svg` },
+      { name: 'PostgreSQL', icon: `${DEVICON}/postgresql/postgresql-original.svg` }
+    ]
+  },
+  {
+    index: '04',
+    label: 'IoT & Design',
+    items: [
+      { name: 'Arduino / ESP32', icon: `${DEVICON}/arduino/arduino-original.svg` },
+      { name: 'Raspberry Pi', icon: `${DEVICON}/raspberrypi/raspberrypi-original.svg` },
+      { name: 'Figma', icon: `${DEVICON}/figma/figma-original.svg` },
+      { name: 'Git', icon: `${DEVICON}/git/git-original.svg` }
+    ]
+  }
+];
+
+// Clean 24-column dot contribution matrix inspired by akoder.xyz #github in ghiffa.dev orange tones
+const CONTRIBUTION_WEEKS = 24;
 const CONTRIBUTION_DAYS = 7;
 const generateContributions = () => {
   const grid = [];
@@ -291,7 +331,7 @@ export default function DemoAdaptivePage() {
     return 'mobile';
   }, [previewMode, windowWidth]);
 
-  // Supabase data
+  // Supabase dynamic content
   const [sections, setSections] = useState(DEFAULT_LANDING_SECTIONS);
   useEffect(() => {
     LandingContentRepository.getAllSections().then((data) => {
@@ -311,14 +351,20 @@ export default function DemoAdaptivePage() {
     order: { column: 'order_index', ascending: true }
   });
 
-  // Active Category Tab
-  const [activeTab, setActiveTab] = useState('works'); // 'works' | 'certs' | 'services' | 'writing'
-
-  // Focused Item Index for each section (Portfolios.here dynamic spotlight)
+  // Pin-Scrolling State & Refs for Works & Certificates
   const [selectedWorkIdx, setSelectedWorkIdx] = useState(0);
   const [selectedCertIdx, setSelectedCertIdx] = useState(0);
-  const [selectedArticleIdx, setSelectedArticleIdx] = useState(0);
+  const worksSectionRef = useRef(null);
+  const worksStickyRef = useRef(null);
+  const certsSectionRef = useRef(null);
+  const certsStickyRef = useRef(null);
+  const isClickingWorkRef = useRef(false);
+  const isClickingCertRef = useRef(false);
+  const rafIdRef = useRef(null);
 
+  // Mascot & Clipboard States
+  const [leftMascotSwapped, setLeftMascotSwapped] = useState(false);
+  const [rightMascotSwapped, setRightMascotSwapped] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   // Modals
@@ -332,7 +378,14 @@ export default function DemoAdaptivePage() {
 
   const emailAddress = info?.email || 'hello@ghiffa.dev';
   const fullName = info?.full_name || info?.name || 'Haikal Jibran Al-Ghiffarry';
-  const roleTitle = info?.role || 'Fullstack Developer & IoT Engineer';
+  const roleTitle = info?.role || 'IoT Engineer & Full-stack Developer';
+  const githubUrl = info?.social_links?.github || sections?.hero?.content?.github_url || 'https://github.com/ghiffa08';
+  const linkedinUrl =
+    info?.social_links?.linkedin || 'https://www.linkedin.com/in/haikal-jibran-al-ghiffarry';
+  const instagramUrl =
+    info?.social_links?.instagram ||
+    sections?.hero?.content?.instagram_url ||
+    'https://www.instagram.com/haikaljibraan';
 
   const projectsList = useMemo(() => {
     if (Array.isArray(supabaseProjects) && supabaseProjects.length > 0) {
@@ -362,7 +415,7 @@ export default function DemoAdaptivePage() {
       {
         id: 'edu-1',
         title: 'Informatics Engineering',
-        institution: 'Universitas Kuningan, West Java, Indonesia',
+        institution: 'Universitas Kuningan, West Java',
         period: '2024 — Present'
       },
       {
@@ -380,8 +433,7 @@ export default function DemoAdaptivePage() {
       if (published.length > 0) {
         return published.map((a, i) => ({
           ...a,
-          quote: a.description || fallbackArticles[i % fallbackArticles.length].quote,
-          short_title: a.title
+          quote: a.description || fallbackArticles[i % fallbackArticles.length].quote
         }));
       }
     }
@@ -430,15 +482,8 @@ export default function DemoAdaptivePage() {
         id: item.id || `cert-db-${idx}`,
         order_index: item.order_index !== undefined && item.order_index !== null ? item.order_index : 999,
         title: item.title,
-        short_title: item.title,
-        institution: item.institution || 'Verified Credential',
-        period: item.period || 'Verified',
-        badge: item.badge || (item.type === 'honor' ? 'HONOR' : 'CERTIFIED'),
-        tag:
-          titleLower.includes('ciptaan') || titleLower.includes('haki') || item.type === 'haki'
-            ? 'HAK'
-            : 'CRT',
-        quote: item.institution || 'Verified Credential & Proof of Execution',
+        institution: item.institution || '',
+        period: item.period || '2024',
         image: imgUrl,
         document_url: docUrl,
         type: item.type
@@ -449,88 +494,74 @@ export default function DemoAdaptivePage() {
     return list.length > 0 ? list : fallbackCertificates;
   }, [supabaseQualifications]);
 
-  // Portfolios.here Interactive Spotlight Scroller Refs
-  const stickyCardRef = useRef(null);
-  const tabSwitcherRef = useRef(null);
-  const isClickingRef = useRef(false);
-  const rafIdRef = useRef(null);
-
-  // Preload preview images for instant zero-lag switching
+  // Preload active preview assets for zero-lag pin-scroll crossfades
   useEffect(() => {
-    const urlsToPreload = [
+    const urls = [
       ...projectsList.map((p) => p.image_url),
-      ...certificatesList.map((c) => c.image),
-      ...articlesList.map((a) => a.cover_image)
+      ...certificatesList.map((c) => c.image)
     ].filter(Boolean);
 
-    urlsToPreload.slice(0, 20).forEach((url) => {
+    urls.slice(0, 16).forEach((url) => {
       const img = new Image();
-      img.src = getOptimizedImageUrl(url, 700);
+      img.src = getOptimizedImageUrl(url, 750);
     });
-  }, [projectsList, certificatesList, articlesList]);
+  }, [projectsList, certificatesList]);
 
-  // Portfolios.here Automatic Scroll Detection:
-  // As the user scrolls through the list, detect which item passes the focal line
-  // right beneath the sticky preview card, and automatically update the active spotlight!
+  // 60fps Automatic Pin-Scroll Focal Detection for BOTH Works & Certificates
   useEffect(() => {
     if (effectiveTier === 'desktop') return;
 
-    const currentList =
-      activeTab === 'works'
-        ? projectsList
-        : activeTab === 'certs'
-        ? certificatesList
-        : activeTab === 'writing'
-        ? articlesList
-        : [];
+    const updatePinFocus = () => {
+      // 1. Works Pin-Scroll Detection
+      if (!isClickingWorkRef.current && worksSectionRef.current && worksStickyRef.current && projectsList.length > 0) {
+        const secRect = worksSectionRef.current.getBoundingClientRect();
+        if (secRect.top < window.innerHeight && secRect.bottom > 0) {
+          const stickyBottom = worksStickyRef.current.getBoundingClientRect().bottom;
+          const focalY = stickyBottom + 48;
 
-    if (!currentList || currentList.length === 0) return;
-
-    const checkScrollFocus = () => {
-      if (isClickingRef.current) return;
-
-      const stickyEl = stickyCardRef.current;
-      const stickyBottom = stickyEl ? stickyEl.getBoundingClientRect().bottom : 300;
-      // Focal threshold line right below sticky preview card
-      const focalY = stickyBottom + 50;
-
-      // Check if user has scrolled near the bottom of page
-      const scrollBottom = window.innerHeight + window.scrollY;
-      const docHeight = document.documentElement.scrollHeight;
-      if (scrollBottom >= docHeight - 40) {
-        const lastIdx = currentList.length - 1;
-        if (activeTab === 'works') setSelectedWorkIdx(lastIdx);
-        else if (activeTab === 'certs') setSelectedCertIdx(lastIdx);
-        else if (activeTab === 'writing') setSelectedArticleIdx(lastIdx);
-        return;
-      }
-
-      let activeIdx = 0;
-      for (let i = 0; i < currentList.length; i++) {
-        const rowEl = document.getElementById(`${activeTab}-row-${i}`);
-        if (rowEl) {
-          const rect = rowEl.getBoundingClientRect();
-          if (rect.top <= focalY) {
-            activeIdx = i;
+          let nextWorkIdx = 0;
+          for (let i = 0; i < projectsList.length; i++) {
+            const rowEl = document.getElementById(`works-pin-row-${i}`);
+            if (rowEl && rowEl.getBoundingClientRect().top <= focalY) {
+              nextWorkIdx = i;
+            }
           }
+          // Ensure final item activates smoothly before section unpins
+          if (secRect.bottom <= stickyBottom + 96) {
+            nextWorkIdx = projectsList.length - 1;
+          }
+          setSelectedWorkIdx((prev) => (prev !== nextWorkIdx ? nextWorkIdx : prev));
         }
       }
 
-      if (activeTab === 'works') {
-        setSelectedWorkIdx((prev) => (prev !== activeIdx ? activeIdx : prev));
-      } else if (activeTab === 'certs') {
-        setSelectedCertIdx((prev) => (prev !== activeIdx ? activeIdx : prev));
-      } else if (activeTab === 'writing') {
-        setSelectedArticleIdx((prev) => (prev !== activeIdx ? activeIdx : prev));
+      // 2. Certificates Pin-Scroll Detection
+      if (!isClickingCertRef.current && certsSectionRef.current && certsStickyRef.current && certificatesList.length > 0) {
+        const secRect = certsSectionRef.current.getBoundingClientRect();
+        if (secRect.top < window.innerHeight && secRect.bottom > 0) {
+          const stickyBottom = certsStickyRef.current.getBoundingClientRect().bottom;
+          const focalY = stickyBottom + 48;
+
+          let nextCertIdx = 0;
+          for (let i = 0; i < certificatesList.length; i++) {
+            const rowEl = document.getElementById(`certs-pin-row-${i}`);
+            if (rowEl && rowEl.getBoundingClientRect().top <= focalY) {
+              nextCertIdx = i;
+            }
+          }
+          if (secRect.bottom <= stickyBottom + 96) {
+            nextCertIdx = certificatesList.length - 1;
+          }
+          setSelectedCertIdx((prev) => (prev !== nextCertIdx ? nextCertIdx : prev));
+        }
       }
     };
 
     const onScroll = () => {
       if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
-      rafIdRef.current = requestAnimationFrame(checkScrollFocus);
+      rafIdRef.current = requestAnimationFrame(updatePinFocus);
     };
 
-    checkScrollFocus();
+    updatePinFocus();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
@@ -539,37 +570,34 @@ export default function DemoAdaptivePage() {
       window.removeEventListener('resize', onScroll);
       if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
     };
-  }, [activeTab, effectiveTier, projectsList, certificatesList, articlesList]);
+  }, [effectiveTier, projectsList, certificatesList]);
 
-  const handleItemClick = (tabType, idx) => {
-    isClickingRef.current = true;
-    if (tabType === 'works') setSelectedWorkIdx(idx);
-    else if (tabType === 'certs') setSelectedCertIdx(idx);
-    else if (tabType === 'writing') setSelectedArticleIdx(idx);
-
-    const rowEl = document.getElementById(`${tabType}-row-${idx}`);
-    const stickyEl = stickyCardRef.current;
+  const handleWorkRowTap = (idx) => {
+    isClickingWorkRef.current = true;
+    setSelectedWorkIdx(idx);
+    const rowEl = document.getElementById(`works-pin-row-${idx}`);
+    const stickyEl = worksStickyRef.current;
     if (rowEl && stickyEl) {
-      const stickyBottom = stickyEl.getBoundingClientRect().bottom;
-      const rowTop = rowEl.getBoundingClientRect().top;
-      const offset = rowTop - (stickyBottom + 16);
+      const offset = rowEl.getBoundingClientRect().top - (stickyEl.getBoundingClientRect().bottom + 18);
       window.scrollBy({ top: offset, behavior: 'smooth' });
     }
-
     setTimeout(() => {
-      isClickingRef.current = false;
-    }, 600);
+      isClickingWorkRef.current = false;
+    }, 550);
   };
 
-  const handleTabChange = (tabId) => {
-    setActiveTab(tabId);
-    if (tabSwitcherRef.current) {
-      const rect = tabSwitcherRef.current.getBoundingClientRect();
-      if (rect.top < 60) {
-        const topOffset = window.scrollY + rect.top - 64;
-        window.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
-      }
+  const handleCertRowTap = (idx) => {
+    isClickingCertRef.current = true;
+    setSelectedCertIdx(idx);
+    const rowEl = document.getElementById(`certs-pin-row-${idx}`);
+    const stickyEl = certsStickyRef.current;
+    if (rowEl && stickyEl) {
+      const offset = rowEl.getBoundingClientRect().top - (stickyEl.getBoundingClientRect().bottom + 18);
+      window.scrollBy({ top: offset, behavior: 'smooth' });
     }
+    setTimeout(() => {
+      isClickingCertRef.current = false;
+    }, 550);
   };
 
   const openContactModal = (topic = '') => {
@@ -601,7 +629,7 @@ export default function DemoAdaptivePage() {
         name: formData.name,
         email: formData.email,
         message: formData.message,
-        topic: modalTopic || 'Adaptive Demo Inquiry',
+        topic: modalTopic || 'Adaptive Portfolio Inquiry',
         honeypot: formData.honeypot
       });
       setFormSent(true);
@@ -622,13 +650,14 @@ export default function DemoAdaptivePage() {
     setTimeout(() => setCopiedEmail(false), 1800);
   };
 
-  const isTabletTier = effectiveTier === 'tablet';
-
-  // Floating Viewport Switcher
+  // Safe-area aware Floating Viewport Switcher
   const renderDemoSwitcherBar = () => (
-    <div className="fixed bottom-3.5 right-3.5 z-[120] select-none">
+    <div
+      className="fixed right-3.5 z-[120] select-none"
+      style={{ bottom: 'max(0.875rem, env(safe-area-inset-bottom, 0px))' }}
+    >
       {switcherOpen ? (
-        <div className="flex items-center gap-1 bg-[#141414]/95 text-white p-1.5 rounded-full shadow-[0_10px_28px_rgba(0,0,0,0.25)] border border-white/15 backdrop-blur-md animate-in fade-in zoom-in-95 duration-150">
+        <div className="flex items-center gap-1 bg-[#141414]/95 text-white p-1.5 rounded-full shadow-[0_10px_28px_rgba(0,0,0,0.25)] border border-white/15 backdrop-blur-md">
           {[
             { id: 'auto', label: 'Auto', icon: Eye },
             { id: 'mobile', label: 'Mobile', icon: Smartphone },
@@ -645,13 +674,13 @@ export default function DemoAdaptivePage() {
                   setPreviewMode(mode.id);
                   setSwitcherOpen(false);
                 }}
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-all cursor-pointer whitespace-nowrap ${
+                className={`min-h-8 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-[#FF5500] text-white font-semibold'
                     : 'text-gray-300 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <Icon className="w-3 h-3" />
+                <Icon className="w-3 h-3" aria-hidden="true" />
                 <span>{mode.label}</span>
               </button>
             );
@@ -659,28 +688,28 @@ export default function DemoAdaptivePage() {
           <button
             type="button"
             onClick={() => setSwitcherOpen(false)}
-            className="p-1.5 rounded-full text-gray-400 hover:text-white cursor-pointer"
+            className="relative p-1.5 rounded-full text-gray-400 hover:text-white cursor-pointer after:absolute after:-inset-1.5"
             aria-label="Close viewport switcher"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       ) : (
         <button
           type="button"
           onClick={() => setSwitcherOpen(true)}
-          className="h-8 px-2.5 rounded-full bg-[#141414]/85 hover:bg-[#141414] text-white/90 shadow-md border border-white/10 backdrop-blur-md flex items-center gap-1.5 text-[10.5px] font-mono cursor-pointer transition-all"
-          title="Switch Adaptive Viewport"
+          aria-label={`Switch adaptive viewport, current mode ${effectiveTier}`}
+          className="relative h-8 px-3 rounded-full bg-[#141414]/90 hover:bg-[#141414] text-white/95 shadow-md border border-white/10 backdrop-blur-md flex items-center gap-1.5 text-[10.5px] font-mono cursor-pointer transition-colors after:absolute after:-inset-1.5"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500]" />
-          <SlidersHorizontal className="w-3 h-3" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500]" aria-hidden="true" />
+          <SlidersHorizontal className="w-3 h-3" aria-hidden="true" />
           <span className="capitalize">{effectiveTier}</span>
         </button>
       )}
     </div>
   );
 
-  // Desktop tier renders the exact Desktop Portfolio
+  // Desktop tier renders the exact original Desktop Portfolio
   if (effectiveTier === 'desktop') {
     return (
       <div className="relative">
@@ -694,1016 +723,1102 @@ export default function DemoAdaptivePage() {
     (previewMode === 'mobile' && windowWidth >= 768) ||
     (previewMode === 'tablet' && windowWidth >= 1024);
 
+  // Clean outer wrapper with ZERO overflow-hidden so CSS position: sticky works 100% natively!
   const previewContainerClass =
     previewMode === 'mobile' && windowWidth >= 768
-      ? 'max-w-[420px] mx-auto my-6 rounded-[36px] border-[6px] border-[#18181B] shadow-[0_24px_64px_rgba(0,0,0,0.14)] bg-white overflow-hidden'
+      ? 'max-w-[420px] mx-auto my-6 rounded-[36px] border-[6px] border-[#18181B] shadow-[0_24px_64px_rgba(0,0,0,0.14)] bg-white'
       : previewMode === 'tablet' && windowWidth >= 1024
-      ? 'max-w-[820px] mx-auto my-6 rounded-[32px] border-[6px] border-[#18181B] shadow-[0_24px_64px_rgba(0,0,0,0.14)] bg-white overflow-hidden'
-      : 'w-full bg-white min-h-screen';
+      ? 'max-w-[780px] mx-auto my-6 rounded-[32px] border-[6px] border-[#18181B] shadow-[0_24px_64px_rgba(0,0,0,0.14)] bg-white'
+      : 'w-full bg-[#FAFAFA] min-h-dvh';
 
-  const tabs = [
-    { id: 'works', label: 'Works', count: projectsList.length },
-    { id: 'certs', label: 'Credentials', count: certificatesList.length },
-    { id: 'services', label: 'Services', count: 3 },
-    { id: 'writing', label: 'Writing', count: articlesList.length }
-  ];
-
-  // Active item in spotlight
   const activeWork = projectsList[selectedWorkIdx] || projectsList[0];
   const activeCert = certificatesList[selectedCertIdx] || certificatesList[0];
-  const activeArticle = articlesList[selectedArticleIdx] || articlesList[0];
+  const servicesContent = sections?.services?.content || {};
+  const serviceCardBase =
+    'relative bg-skillstreak-orange-grid text-white rounded-3xl overflow-hidden group shadow-[0_1px_2px_rgba(0,0,0,0.04),0_14px_34px_-12px_rgba(255,85,0,0.32)]';
+
+  const socialCells = [
+    {
+      id: 'soc-github',
+      label: 'GitHub',
+      handle: `@${sections?.hero?.content?.github_value || 'ghiffa08'}`,
+      href: githubUrl,
+      icon: (
+        <svg className="w-4 h-4 fill-[#141414]" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+        </svg>
+      )
+    },
+    {
+      id: 'soc-linkedin',
+      label: 'LinkedIn',
+      handle: 'Haikal Jibran',
+      href: linkedinUrl,
+      icon: (
+        <svg className="w-4 h-4 fill-[#0A66C2]" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+        </svg>
+      )
+    },
+    {
+      id: 'soc-instagram',
+      label: 'Instagram',
+      handle: sections?.hero?.content?.instagram_value || '@haikaljibraan',
+      href: instagramUrl,
+      icon: (
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="url(#ig-grad-cell)" aria-hidden="true">
+          <defs>
+            <linearGradient id="ig-grad-cell" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#f09433" />
+              <stop offset="50%" stopColor="#dc2743" />
+              <stop offset="100%" stopColor="#bc1888" />
+            </linearGradient>
+          </defs>
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+        </svg>
+      )
+    },
+    {
+      id: 'soc-email',
+      label: 'Email',
+      handle: copiedEmail ? 'Copied to clipboard!' : emailAddress,
+      onClick: handleCopyEmail,
+      isCopy: true,
+      icon: <Mail className="w-4 h-4 text-[#FF5500]" aria-hidden="true" />
+    },
+    {
+      id: 'soc-skillstreak',
+      label: 'Skillstreak',
+      handle: 'skillstreak.id',
+      href: 'https://skillstreak.web.id',
+      icon: (
+        <span className="w-4.5 h-4.5 rounded-md bg-[#FF5500] flex items-center justify-center">
+          <img src="/skillstreak-white.svg" alt="" className="w-2.5 h-2.5 object-contain" />
+        </span>
+      )
+    },
+    {
+      id: 'soc-llms',
+      label: 'AI Context',
+      handle: '/llms.txt',
+      href: '/llms.txt',
+      icon: <FileText className="w-4 h-4 text-gray-600" aria-hidden="true" />
+    }
+  ];
 
   return (
     <div
-      className={`min-h-screen font-sans antialiased selection:bg-[#FF5500] selection:text-white text-[#141414] ${
-        isSimulatedFrame ? 'bg-[#F4F4F5] py-2' : 'bg-white'
+      className={`min-h-dvh font-sans antialiased selection:bg-[#FF5500] selection:text-white text-[#141414] scroll-pt-16 ${
+        isSimulatedFrame ? 'bg-[#F4F4F5] py-2' : 'bg-[#FAFAFA]'
       }`}
     >
       <SEO
-        title="Haikal Jibran Al-Ghiffarry | Portfolios.here Adaptive UI"
-        description="Official portfolio of Haikal Jibran Al-Ghiffarry (ghiffa.dev). Fullstack Web Developer & IoT Engineer."
+        title="Haikal Jibran Al-Ghiffarry | Adaptive Portfolio"
+        description="Official portfolio of Haikal Jibran Al-Ghiffarry (ghiffa.dev). IoT Engineer & Full-stack Developer."
         url="https://ghiffa.dev/demo"
       />
 
       <div className={previewContainerClass}>
-        {/* ─── MINIMAL TOP BAR ─── */}
-        <header className="sticky top-0 z-40 bg-white/92 backdrop-blur-md border-b border-gray-100">
-          <div className="max-w-[740px] mx-auto px-5 h-14 flex items-center justify-between">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 text-[16px] font-bold tracking-[-0.03em] text-[#141414] select-none"
-            >
-              <span>ghiffa.dev</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500]" />
-            </Link>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => openContactModal('Header Inquiry')}
-                className="h-8 px-3.5 rounded-full bg-[#141414] hover:bg-[#27272A] text-white text-[11.5px] font-medium transition-colors cursor-pointer"
+        {/* ─── FRAMED ARCHITECTURAL SURFACE (akoder.xyz data-site-frame + border-x) ─── */}
+        <div
+          className={`relative mx-auto w-full max-w-[680px] bg-white sm:border-x sm:border-gray-200/80 ${
+            isSimulatedFrame ? 'rounded-[30px]' : ''
+          }`}
+        >
+          {/* ─── 1. STICKY MINIMAL CHROME HEADER ─── */}
+          <header
+            className={`sticky top-0 z-40 bg-white/92 backdrop-blur-md border-b border-dashed border-gray-200/90 ${
+              isSimulatedFrame ? 'rounded-t-[30px]' : ''
+            }`}
+            style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+          >
+            <div className="px-5 h-[52px] flex items-center justify-between gap-3">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 text-[15.5px] font-bold tracking-[-0.03em] text-[#141414] select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5500] rounded-md"
               >
-                Let&apos;s talk
-              </button>
-            </div>
-          </div>
-        </header>
+                <span>ghiffa.dev</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500]" aria-hidden="true" />
+              </Link>
 
-        {/* ─── MAIN ADAPTIVE CONTENT ─── */}
-        <main className="max-w-[740px] mx-auto px-5 pt-4 pb-14 space-y-6">
-          {/* ── 0. HERO FLUID CANVAS BANNER (akoder.xyz inspired fluid dithered wave + Figma blueprint) ── */}
-          <HeroCanvasBanner />
-
-          {/* ── 1. PROFILE IDENTITY (Overlapping avatar, name with peace sticker, location with rotating earth) ── */}
-          <div className="space-y-3.5 -mt-2">
-            <div className="flex items-end gap-3.5 sm:gap-4">
-              {/* Profile Avatar overlapping bottom edge of banner with clean white ring */}
-              <div className="relative shrink-0 select-none -mt-8 sm:-mt-10 ml-1">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#FFF2EB] ring-4 ring-white shadow-md overflow-hidden">
-                  <img
-                    src="/id-card-front.png"
-                    alt={fullName}
-                    className="w-full h-full object-cover object-[50%_22%] scale-[1.45]"
-                  />
-                </div>
-                <span
-                  className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-500 ring-2 ring-white"
-                  title="Available for projects & full-time roles"
-                />
-              </div>
-            </div>
-
-            {/* Name, Peace Hand Sticker & Location Row */}
-            <div className="space-y-1 pt-1">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <div className="flex items-center gap-1.5 text-[21px] sm:text-[25px] font-bold tracking-[-0.03em] text-[#141414] leading-tight">
-                  <span>{fullName}</span>
-                  <PeaceHandSticker className="w-5 h-5 sm:w-6 sm:h-6" />
-                </div>
-
-                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-gray-300 hidden sm:inline-block" />
-
-                {/* Location with interactive rotating Earth Sticker */}
-                <button
-                  type="button"
-                  onClick={() => openContactModal('Location Inquiry')}
-                  className="group inline-flex items-center gap-1.5 text-xs sm:text-[13px] text-gray-500 hover:text-[#141414] transition-colors cursor-pointer select-none"
-                >
-                  <EarthSticker className="w-4 h-4" />
-                  <span className="font-sans">Kuningan, Indonesia</span>
-                </button>
-              </div>
-
-              <p className="text-[13px] sm:text-[14px] font-mono text-gray-500 font-normal">
-                {roleTitle}
-              </p>
-            </div>
-          </div>
-
-          {/* ── 2. CONCISE BIO & QUICK ACTIONS (akoder.xyz clean modern typography) ── */}
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <h2 className="text-[17px] sm:text-[19px] font-bold tracking-tight text-[#141414] leading-[1.3] text-balance">
-                <span>Building systems bridging</span>{' '}
-                <span className="text-[#FF5500]">bits and atoms</span>.
-              </h2>
-              <p className="text-[13.5px] sm:text-[14.5px] text-[#52525B] leading-[1.65] font-normal">
-                Turning ideas into production systems — shipping enterprise web platforms, fintech credit engines, and custom LoRa/PCB telemetry. Currently building{' '}
+              <div className="flex items-center gap-1.5">
                 <a
-                  href="https://skillstreak.web.id"
+                  href={githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#141414] font-medium underline decoration-[#FF5500]/60 underline-offset-4 hover:decoration-[#FF5500] hover:text-[#FF5500] transition-colors"
+                  aria-label="View GitHub profile (opens in a new tab)"
+                  className="relative w-8 h-8 rounded-lg border border-gray-200/80 bg-[#FAFAFA] hover:bg-white text-[#141414] inline-flex items-center justify-center transition-colors after:absolute after:-inset-1.5"
                 >
-                  Skillstreak.id
+                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+                  </svg>
                 </a>
-                .
-              </p>
-            </div>
 
-            {/* Symmetrical 2-Button Action Row */}
-            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => openContactModal('Direct Inquiry')}
-                className="group h-10 px-4 rounded-xl bg-[#141414] hover:bg-[#27272A] text-white text-[13px] font-medium inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs active:scale-98"
-              >
-                <Mail className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
-                <span>Get in touch</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="group h-10 px-4 rounded-xl bg-white hover:bg-gray-50 text-[#141414] border border-gray-200/90 text-[12.5px] font-mono font-medium inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs active:scale-98"
-              >
-                {copiedEmail ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-700">Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5 text-gray-400 transition-transform duration-200 group-hover:scale-110" />
-                    <span className="truncate">{emailAddress}</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* Single-Row 4-Column Social Pills with micro-transitions */}
-            <div className="grid grid-cols-4 gap-2">
-              <a
-                href="https://github.com/ghiffa08"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group h-9 px-2 rounded-xl border border-gray-200/85 bg-[#FAFAFA] hover:bg-white hover:border-gray-300 text-[12px] font-medium text-gray-700 hover:text-black flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-98"
-              >
-                <svg className="w-3.5 h-3.5 fill-current shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5" viewBox="0 0 24 24">
-                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-                </svg>
-                <span>GitHub</span>
-              </a>
-
-              <a
-                href="https://www.linkedin.com/in/haikal-jibran-al-ghiffarry"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group h-9 px-2 rounded-xl border border-gray-200/85 bg-[#FAFAFA] hover:bg-white hover:border-gray-300 text-[12px] font-medium text-gray-700 hover:text-black flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-98"
-              >
-                <svg className="w-3.5 h-3.5 fill-[#0A66C2] shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5" viewBox="0 0 24 24">
-                  <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                </svg>
-                <span>LinkedIn</span>
-              </a>
-
-              <a
-                href="https://www.instagram.com/haikaljibraan"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group h-9 px-2 rounded-xl border border-gray-200/85 bg-[#FAFAFA] hover:bg-white hover:border-gray-300 text-[12px] font-medium text-gray-700 hover:text-black flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-98"
-              >
-                <svg className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="url(#ig-grad)">
-                  <defs>
-                    <linearGradient id="ig-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#f09433" />
-                      <stop offset="25%" stopColor="#e6683c" />
-                      <stop offset="50%" stopColor="#dc2743" />
-                      <stop offset="75%" stopColor="#cc2366" />
-                      <stop offset="100%" stopColor="#bc1888" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-                </svg>
-                <span className="hidden min-[370px]:inline">Instagram</span>
-                <span className="min-[370px]:hidden inline">IG</span>
-              </a>
-
-              <a
-                href="/llms.txt"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group h-9 px-2 rounded-xl border border-gray-200/85 bg-[#FAFAFA] hover:bg-white hover:border-gray-300 text-[12px] font-mono font-medium text-gray-700 hover:text-black flex items-center justify-center gap-1 transition-all shadow-2xs active:scale-98"
-              >
-                <FileText className="w-3.5 h-3.5 text-gray-400 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5" />
-                <span>llms.txt</span>
-              </a>
-            </div>
-          </div>
-
-          {/* ── 3. SEGMENTED PILL TAB SWITCHER ── */}
-          <div ref={tabSwitcherRef} className="pt-1">
-            <div
-              role="tablist"
-              aria-label="Portfolio Sections"
-              className="grid grid-cols-4 gap-1 bg-[#F2F2F4] p-1 rounded-2xl"
-            >
-              {tabs.map((tab) => {
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => handleTabChange(tab.id)}
-                    className={`py-2 px-1.5 rounded-xl text-[12px] sm:text-[13px] transition-all cursor-pointer text-center ${
-                      isActive
-                        ? 'bg-white text-[#141414] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
-                        : 'text-gray-500 hover:text-gray-800 font-medium'
-                    }`}
-                  >
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* ── 4. PORTFOLIOS.HERE INTERACTIVE SPOTLIGHT SCROLLER ── */}
-          <div className="min-h-[460px] pt-1">
-            {/* ══════ TAB 1: WORKS (portfolios.here focus card + dynamic scrolling list) ══════ */}
-            {activeTab === 'works' && (
-              <div className="space-y-6 animate-in fade-in duration-200">
-                {/* ── WORKS SPOTLIGHT & LIST WRAPPER (Strictly confines sticky preview card to works list) ── */}
-                <div className="relative space-y-4">
-                  {/* ── SPOTLIGHT PREVIEW CARD (Sticky / Focus Header exactly like portfolios.here) ── */}
-                  <div
-                    ref={stickyCardRef}
-                    className="sticky top-14 z-20 bg-white/98 backdrop-blur-md pt-2 pb-3.5 space-y-2.5 border-b border-gray-100 shadow-[0_4px_16px_rgba(0,0,0,0.02)]"
-                  >
-                  {/* Framed Website Browser Card */}
-                  <div
-                    onClick={() => {
-                      const slug = activeWork.slug || slugify(activeWork.title);
-                      navigate(`/work/${slug}`);
-                    }}
-                    className="relative aspect-[16/9] max-h-[195px] sm:max-h-[240px] w-full rounded-2xl overflow-hidden bg-[#FAFAFA] border border-gray-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.06)] cursor-pointer group transition-all"
-                  >
-                    {projectsList.map((proj, idx) => (
-                      <img
-                        key={proj.id || idx}
-                        src={getOptimizedImageUrl(proj.image_url, 700)}
-                        alt={proj.title}
-                        className={`absolute inset-0 w-full h-full object-cover select-none transition-all duration-300 ease-out will-change-[opacity,transform] ${
-                          idx === selectedWorkIdx
-                            ? 'opacity-100 scale-100 z-10'
-                            : 'opacity-0 scale-[0.98] z-0 pointer-events-none'
-                        }`}
-                        loading="eager"
-                      />
-                    ))}
-                  </div>
-
-                  {/* Sign Head: "Meet {Title}" on left, "Visit Website ↗" on right */}
-                  <div className="space-y-1 min-h-[58px]">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-[16px] sm:text-[17px] font-bold text-[#141414] tracking-tight truncate">
-                        <span className="text-gray-400 font-normal mr-1.5">Meet</span>
-                        <span key={activeWork.id || activeWork.title} className="animate-in fade-in duration-200 inline-block">
-                          {activeWork.short_title || activeWork.title}
-                        </span>
-                      </p>
-
-                      {activeWork.link && activeWork.link !== '#' ? (
-                        <a
-                          href={activeWork.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[12.5px] sm:text-[13px] font-medium text-[#141414] hover:text-[#FF5500] inline-flex items-center gap-1 transition-colors shrink-0"
-                        >
-                          <span>Visit Website</span>
-                          <span aria-hidden="true">↗</span>
-                        </a>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const slug = activeWork.slug || slugify(activeWork.title);
-                            navigate(`/work/${slug}`);
-                          }}
-                          className="text-[12.5px] sm:text-[13px] font-medium text-[#141414] hover:text-[#FF5500] inline-flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
-                        >
-                          <span>View Case Study</span>
-                          <span aria-hidden="true">↗</span>
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Tagline / quote exactly like portfolios.here */}
-                    <p
-                      key={`quote-${activeWork.id || activeWork.title}`}
-                      className="text-[12.5px] sm:text-[13px] text-[#52525B] leading-[1.5] font-normal italic line-clamp-2 animate-in fade-in duration-200"
-                    >
-                      &ldquo;{activeWork.quote || activeWork.description}&rdquo;
-                    </p>
-                  </div>
-                </div>
-
-                {/* ── FOCUS LIST (Active item crisp black; inactive items dimmed with soft focus) ── */}
-                <div className="space-y-2 pt-1">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-gray-400 font-semibold">
-                      All Works &amp; Engineering Builds
-                    </span>
-                    <WorkFolderSticker year="2026" />
-                  </div>
-
-                  <div className="divide-y divide-gray-100">
-                    {projectsList.map((proj, idx) => {
-                      const isSelected = idx === selectedWorkIdx;
-                      return (
-                        <div
-                          key={proj.id || idx}
-                          id={`works-row-${idx}`}
-                          onClick={() => handleItemClick('works', idx)}
-                          className={`py-3.5 transition-all duration-300 ease-out cursor-pointer select-none group border-b border-gray-100 last:border-b-0 ${
-                            isSelected
-                              ? 'opacity-100 translate-x-1.5 pl-1.5'
-                              : 'opacity-35 hover:opacity-70 translate-x-0'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0 space-y-1">
-                              <div className="flex items-center gap-2">
-                                <h3
-                                  className={`text-[15.5px] tracking-tight leading-snug transition-colors duration-200 ${
-                                    isSelected
-                                      ? 'font-bold text-[#141414]'
-                                      : 'font-medium text-gray-500 group-hover:text-black'
-                                  }`}
-                                >
-                                  {proj.title}
-                                </h3>
-                                <span
-                                  className={`w-1.5 h-1.5 rounded-full bg-[#FF5500] transition-all duration-300 ${
-                                    isSelected ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
-                                  }`}
-                                />
-                              </div>
-                              <p
-                                className={`text-[13px] leading-relaxed line-clamp-2 transition-colors duration-200 ${
-                                  isSelected ? 'text-gray-600 font-normal' : 'text-gray-400 font-light'
-                                }`}
-                              >
-                                &ldquo;{proj.quote || proj.description}&rdquo;
-                              </p>
-                            </div>
-
-                            <div className="shrink-0 text-right">
-                              <span
-                                className={`block text-[12px] font-mono transition-colors duration-200 ${
-                                  isSelected ? 'text-[#141414] font-semibold' : 'text-gray-400'
-                                }`}
-                              >
-                                {proj.year || '2024'}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => openContactModal('Header Inquiry')}
+                  className="min-h-8 px-3.5 rounded-full bg-[#141414] hover:bg-[#FF5500] text-white text-[11.5px] font-medium transition-colors cursor-pointer relative after:absolute after:-inset-y-1.5 after:inset-x-0"
+                >
+                  Let&apos;s talk
+                </button>
               </div>
+            </div>
+          </header>
 
-                {/* ── SKILLSTREAK BANNER (Exact Desktop Theme & Aesthetic) ── */}
-                <div className="mt-5 space-y-2 select-none">
-                  <div className="relative rounded-3xl bg-gradient-to-b from-white via-[#FFFDFB] to-[#FFF8F2] border border-black/[0.08] shadow-[0_10px_30px_rgba(255,85,0,0.06)] overflow-hidden p-5 sm:p-7">
-                    {/* Top ambient orange blur accent */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-orange-100/50 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+          {/* ─── MAIN CONTENT SURFACE (No overflow-hidden/transform ancestors so pin-scrolling works 100%) ─── */}
+          <main id="main-content" className="relative flex flex-col bg-white">
+            {/* ══════ SECTION 1: HERO STAGE & IDENTITY (akoder.xyz #hero) ══════ */}
+            <div id="hero" className="scroll-mt-16 bg-white pb-6 overflow-x-clip">
+              <HeroCanvasBanner
+                heroTitle={sections?.hero?.title || 'ghiffa.dev'}
+                instagramHandle={sections?.hero?.content?.instagram_value || '@haikaljibraan'}
+              />
 
-                    <div className="relative z-10 space-y-4">
-                      {/* Figma Dashed Bounding Box (Exact Desktop Signature) */}
-                      <div className="relative inline-block border border-dashed border-gray-400 px-3.5 py-1.5 rounded-[1px] select-none self-start">
-                        {/* 4 Corner Handles */}
-                        <span className="absolute -top-1 -left-1 w-1.5 h-1.5 bg-gray-800 border border-white rounded-[1px]" />
-                        <span className="absolute -top-1 -right-1 w-1.5 h-1.5 bg-gray-800 border border-white rounded-[1px]" />
-                        <span className="absolute -bottom-1 -left-1 w-1.5 h-1.5 bg-gray-800 border border-white rounded-[1px]" />
-                        <span className="absolute -bottom-1 -right-1 w-1.5 h-1.5 bg-gray-800 border border-white rounded-[1px]" />
-                        {/* 4 Midpoint Handles */}
-                        <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-gray-800 border border-white rounded-[1px]" />
-                        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-gray-800 border border-white rounded-[1px]" />
-                        <span className="absolute top-1/2 -left-1 -translate-y-1/2 w-1.5 h-1.5 bg-gray-800 border border-white rounded-[1px]" />
-                        <span className="absolute top-1/2 -right-1 -translate-y-1/2 w-1.5 h-1.5 bg-gray-800 border border-white rounded-[1px]" />
-
-                        <h3 className="text-[22px] min-[360px]:text-[26px] sm:text-[32px] font-bold tracking-tight text-[#111111] leading-none">
-                          {sections?.skillstreak?.title || 'skillstreak.id'}
-                        </h3>
-                      </div>
-
-                      {/* Primary Bold Lead Text */}
-                      <p className="text-[#18181B] text-[14.5px] sm:text-[16px] font-medium leading-[1.5] max-w-xl">
-                        {sections?.skillstreak?.content?.heading ||
-                          'The fastest path from zero to deployable engineer, built like a game and engineered for the real world.'}
-                      </p>
-
-                      {/* Secondary Description */}
-                      <p className="text-[#666666] text-[12.5px] sm:text-[13px] leading-[1.6] max-w-lg">
-                        {sections?.skillstreak?.content?.desc ||
-                          'Most developers quit because learning feels like a grind with no visible progress. skillstreak.id changes the feedback loop with XP rewards, daily streak accountability, and real-time code evaluations.'}
-                      </p>
-
-                      {/* Fiery Skillstreak Orange Pill CTA Button */}
-                      <div className="pt-1 flex items-center gap-3">
-                        <a
-                          href={sections?.skillstreak?.content?.cta_url || 'https://skillstreak.web.id'}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 bg-[#FF5500] hover:bg-[#E64D00] text-white text-[13px] font-semibold px-6 py-2.5 rounded-full shadow-lg shadow-orange-600/25 transition-all duration-200 active:scale-95 cursor-pointer"
-                        >
-                          <span>{sections?.skillstreak?.content?.cta_text || 'Get Early Access'}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-
-                      {/* Desktop Signature Dark MacBook Frame */}
-                      <div className="pt-3 sm:pt-4 overflow-hidden pointer-events-none select-none">
-                        <div className="w-full max-w-[440px] mx-auto">
-                          {/* Dark MacBook Lid / Screen Frame */}
-                          <div className="bg-[#0e0e10] p-2 sm:p-2.5 rounded-t-[14px] sm:rounded-t-[18px] border-2 border-[#262628] shadow-2xl relative">
-                            {/* Camera Notch */}
-                            <div className="w-10 sm:w-12 h-1.5 sm:h-2 bg-[#0e0e10] mx-auto rounded-b-md flex items-center justify-center -mt-1 mb-1 z-20 relative">
-                              <div className="w-1 h-1 rounded-full bg-[#1c1c20]" />
-                            </div>
-
-                            {/* Screen with skillstreak-dekstop.webp */}
-                            <div
-                              className="w-full rounded-[6px] sm:rounded-[8px] overflow-hidden relative shadow-inner bg-[#141416]"
-                              style={{ aspectRatio: '16/10' }}
-                            >
-                              <picture>
-                                <source srcSet="/skillstreak-dekstop.webp" type="image/webp" />
-                                <img
-                                  src="/skillstreak-dekstop.png"
-                                  alt="Skillstreak Desktop Platform"
-                                  className="w-full h-full object-cover object-top select-none pointer-events-none"
-                                  loading="lazy"
-                                />
-                              </picture>
-                            </div>
-                          </div>
-
-                          {/* Laptop Base / Deck with center thumb indent */}
-                          <div
-                            className="h-[12px] sm:h-[15px] -mx-1.5 sm:-mx-2 rounded-b-[12px] sm:rounded-b-[14px] border-t border-[#303034] shadow-md flex items-center justify-center relative z-10"
-                            style={{ background: 'linear-gradient(to bottom, #242426 0%, #151517 100%)' }}
-                          >
-                            <div className="w-10 sm:w-12 h-1 rounded-full bg-[#08080a]" />
-                          </div>
-                        </div>
-                      </div>
+              <section className="relative z-20 px-5 pt-0 space-y-3.5">
+                {/* Clean Overlapping Avatar */}
+                <div className="flex items-end justify-between -mt-7 sm:-mt-8">
+                  <div className="relative shrink-0 select-none">
+                    <div className="w-15 h-15 sm:w-17 sm:h-17 rounded-2xl bg-[#FFF2EB] ring-4 ring-white shadow-md overflow-hidden">
+                      <img
+                        src="/id-card-front.png"
+                        alt={fullName}
+                        fetchPriority="high"
+                        className="w-full h-full object-cover object-[50%_22%] scale-[1.45]"
+                      />
                     </div>
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white"
+                    />
+                  </div>
+                </div>
+
+                {/* Name + Peace Hand Sticker + Location Row */}
+                <div className="space-y-1.5 pt-0.5">
+                  <div className="flex flex-wrap items-center justify-between sm:justify-start gap-x-4 gap-y-1">
+                    <div className="flex min-w-0 items-center gap-1.5 text-[20px] sm:text-[23px] font-bold tracking-[-0.03em] text-[#141414] leading-tight">
+                      <span className="text-balance">{fullName}</span>
+                      <PeaceHandSticker className="w-5 h-5 shrink-0" />
+                    </div>
+
+                    <span aria-hidden="true" className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-gray-200" />
+
+                    <button
+                      type="button"
+                      onClick={() => openContactModal('Location Inquiry')}
+                      className="group inline-flex min-h-7 items-center gap-1.5 text-[12px] sm:text-[13px] text-[#71717A] hover:text-[#141414] transition-colors cursor-pointer"
+                    >
+                      <EarthSticker className="w-4 h-4 shrink-0" />
+                      <span>Kuningan, Indonesia</span>
+                    </button>
                   </div>
 
-                  {/* Subtext below card (matching desktop) */}
-                  <p className="text-[11.5px] text-gray-500 font-medium pl-1 leading-relaxed">
-                    * Early members receive Founder Badge + lifetime discounted access on skillstreak.id
+                  <p className="text-[12px] sm:text-[12.5px] font-mono text-[#71717A]">
+                    {roleTitle}
                   </p>
                 </div>
-              </div>
-            )}
 
-            {/* ══════ TAB 2: CREDENTIALS & CERTIFICATIONS (portfolios.here scrolling spotlight) ══════ */}
-            {activeTab === 'certs' && (
-              <div className="space-y-6 animate-in fade-in duration-200">
-                {/* ── SPOTLIGHT PREVIEW CARD FOR CREDENTIALS ── */}
-                <div
-                  ref={stickyCardRef}
-                  className="sticky top-14 z-20 bg-white/98 backdrop-blur-md pt-2 pb-3.5 space-y-2.5 border-b border-gray-100 shadow-[0_4px_16px_rgba(0,0,0,0.02)]"
-                >
-                  {/* Full Landscape Certificate Sheet with Desktop Glossy Coating & Textures */}
-                  <div
-                    onClick={() => setCertModalItem(activeCert)}
-                    className="relative aspect-[1.414/1] w-full rounded-2xl overflow-hidden bg-[#FBF8F1] border border-black/8 cursor-pointer group transition-all select-none"
-                    style={{
-                      boxShadow:
-                        '0 2px 4px rgba(60,45,20,0.06), 0 8px 22px -4px rgba(60,45,20,0.16), 0 22px 38px -14px rgba(0,0,0,0.20)'
-                    }}
+                {/* Headline & Concise Bio */}
+                <div className="space-y-2 pt-0.5">
+                  <h1 className="text-[18px] sm:text-[20px] font-bold leading-[1.2] tracking-tight text-[#141414] text-balance">
+                    <span>Building systems bridging</span>{' '}
+                    <span className="text-[#FF5500]">bits and atoms</span>.
+                  </h1>
+
+                  <p className="text-[13px] sm:text-[14px] leading-[1.65] text-[#52525B] text-pretty">
+                    Most days, I&apos;m turning rough ideas into production systems — shipping enterprise web platforms, fintech credit engines, and custom LoRa/PCB telemetry while building{' '}
+                    <a
+                      href="https://skillstreak.web.id"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[#141414] underline decoration-[#FF5500]/55 underline-offset-4 hover:text-[#FF5500] hover:decoration-[#FF5500] transition-colors"
+                    >
+                      skillstreak.id
+                    </a>
+                    .
+                  </p>
+                </div>
+
+                {/* Clean 2-Button Action Row */}
+                <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => openContactModal('Direct Inquiry')}
+                    className="group min-h-11 px-4 rounded-xl bg-[#141414] hover:bg-[#27272A] text-white text-[12.5px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-2xs"
                   >
-                    {/* Stacked Full Landscape Certificate Document Images (100% complete, uncropped, instant GPU crossfade) */}
-                    {certificatesList.map((cert, idx) => (
-                      <img
-                        key={cert.id || idx}
-                        src={getOptimizedImageUrl(cert.image, 800)}
-                        alt={cert.title}
-                        className={`absolute inset-0 w-full h-full object-contain sm:object-cover select-none transition-all duration-300 ease-out will-change-[opacity,transform] ${
-                          idx === selectedCertIdx
-                            ? 'opacity-100 scale-100 z-10'
-                            : 'opacity-0 scale-[0.98] z-0 pointer-events-none'
+                    <Mail className="w-3.5 h-3.5 transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5" aria-hidden="true" />
+                    <span>Get in touch</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="group min-h-11 px-3.5 rounded-xl bg-white hover:bg-[#FAFAFA] text-[#141414] border border-dashed border-gray-300 hover:border-[#FF5500] text-[12px] font-mono font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                        <span className="text-emerald-700">Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-gray-400 shrink-0 transition-transform duration-200 motion-safe:group-hover:scale-110" aria-hidden="true" />
+                        <span className="truncate">{emailAddress}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </section>
+            </div>
+
+            {/* ══════ SECTION 2A: SELECTED WORKS — PIN SCROLLING SPOTLIGHT ══════ */}
+            <div id="works" className="scroll-mt-16 border-t border-dashed border-gray-200 pt-6 pb-8">
+              <div className="px-5 mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <h2 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-[#141414]">
+                    Selected Works
+                  </h2>
+                  <WorkFolderSticker label={`${projectsList.length} Builds`} isOpen={true} accent="#FF5500" />
+                </div>
+                <Link
+                  to="/works"
+                  className="group inline-flex min-h-8 items-center gap-1 text-[12px] font-medium text-[#71717A] hover:text-[#FF5500] transition-colors"
+                >
+                  <span>All</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              {/* Bounded Pin-Scroll Wrapper for Works */}
+              <div ref={worksSectionRef} className="relative px-5">
+                {/* Sticky Pinned Spotlight Preview Card */}
+                {activeWork && (
+                  <div
+                    ref={worksStickyRef}
+                    className="sticky top-[52px] z-20 bg-white/96 backdrop-blur-md pt-2 pb-3.5 space-y-2.5 border-b border-dashed border-gray-200 shadow-[0_6px_18px_rgba(0,0,0,0.025)]"
+                  >
+                    <div
+                      onClick={() => {
+                        const slug = activeWork.slug || slugify(activeWork.title);
+                        navigate(`/work/${slug}`);
+                      }}
+                      className="relative aspect-[16/9] max-h-[200px] sm:max-h-[245px] w-full rounded-2xl overflow-hidden bg-[#FAFAFA] border border-gray-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.06)] cursor-pointer group"
+                    >
+                      {projectsList.map((proj, idx) => (
+                        <img
+                          key={proj.id || idx}
+                          src={getOptimizedImageUrl(proj.image_url, 750)}
+                          alt={proj.title}
+                          className={`absolute inset-0 w-full h-full object-cover select-none transition-all duration-300 ease-out will-change-[opacity,transform] ${
+                            idx === selectedWorkIdx
+                              ? 'opacity-100 scale-100 z-10'
+                              : 'opacity-0 scale-[0.98] z-0 pointer-events-none'
+                          }`}
+                          loading="eager"
+                        />
+                      ))}
+                    </div>
+
+                    <div className="space-y-1 min-h-[54px]">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-[15.5px] sm:text-[16.5px] font-bold text-[#141414] tracking-tight truncate">
+                          <span className="text-gray-400 font-normal mr-1.5">Meet</span>
+                          <span>{activeWork.short_title || activeWork.title}</span>
+                        </p>
+
+                        {activeWork.link && activeWork.link !== '#' ? (
+                          <a
+                            href={activeWork.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[12px] sm:text-[12.5px] font-medium text-[#141414] hover:text-[#FF5500] inline-flex items-center gap-1 transition-colors shrink-0"
+                          >
+                            <span>Visit Website</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const slug = activeWork.slug || slugify(activeWork.title);
+                              navigate(`/work/${slug}`);
+                            }}
+                            className="text-[12px] sm:text-[12.5px] font-medium text-[#141414] hover:text-[#FF5500] inline-flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
+                          >
+                            <span>Case Study</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+
+                      <p className="text-[12.5px] text-[#52525B] leading-[1.5] line-clamp-2">
+                        {activeWork.quote || activeWork.description}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Scroll-Tracked Works Focus List */}
+                <div className="divide-y divide-gray-100 pt-2 pb-10">
+                  {projectsList.map((proj, idx) => {
+                    const isSelected = idx === selectedWorkIdx;
+                    return (
+                      <div
+                        key={proj.id || idx}
+                        id={`works-pin-row-${idx}`}
+                        onClick={() => handleWorkRowTap(idx)}
+                        className={`py-4 transition-all duration-300 ease-out cursor-pointer select-none group ${
+                          isSelected
+                            ? 'opacity-100 translate-x-1.5 pl-1'
+                            : 'opacity-35 hover:opacity-75 translate-x-0'
                         }`}
-                        loading="eager"
-                      />
-                    ))}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <h3
+                                className={`text-[15px] tracking-tight leading-snug transition-colors text-balance ${
+                                  isSelected ? 'font-bold text-[#141414]' : 'font-medium text-gray-500 group-hover:text-black'
+                                }`}
+                              >
+                                {proj.title}
+                              </h3>
+                              <span
+                                aria-hidden="true"
+                                className={`w-1.5 h-1.5 rounded-full bg-[#FF5500] shrink-0 transition-all duration-300 ${
+                                  isSelected ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
+                                }`}
+                              />
+                            </div>
+                            <p
+                              className={`text-[12.5px] leading-relaxed line-clamp-2 ${
+                                isSelected ? 'text-[#52525B]' : 'text-gray-400'
+                              }`}
+                            >
+                              {proj.quote || proj.description}
+                            </p>
+                          </div>
 
-                    {/* Warm cotton-stock undertone */}
-                    <div className="absolute inset-0 pointer-events-none mix-blend-multiply bg-[#F3E9D2] opacity-[0.20] z-20" />
+                          <span
+                            className={`shrink-0 text-[11.5px] font-mono ${
+                              isSelected ? 'text-[#141414] font-semibold' : 'text-gray-400'
+                            }`}
+                          >
+                            {proj.year || '2025'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
 
-                    {/* Cotton mottling texture (desktop CertPaper) */}
+            {/* ══════ SECTION 2B: CREDENTIALS & CERTIFICATIONS — PIN SCROLLING SPOTLIGHT ══════ */}
+            <div id="credentials" className="scroll-mt-16 border-t border-dashed border-gray-200 pt-6 pb-8">
+              <div className="px-5 mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <h2 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-[#141414]">
+                    Credentials
+                  </h2>
+                  <WorkFolderSticker label={`${certificatesList.length} Verified`} isOpen={true} accent="#FF5500" />
+                </div>
+                <span className="font-mono text-[11px] text-[#71717A]">Certs &amp; IP</span>
+              </div>
+
+              {/* Bounded Pin-Scroll Wrapper for Certificates */}
+              <div ref={certsSectionRef} className="relative px-5">
+                {/* Sticky Pinned Landscape Glossy Certificate Sheet */}
+                {activeCert && (
+                  <div
+                    ref={certsStickyRef}
+                    className="sticky top-[52px] z-20 bg-white/96 backdrop-blur-md pt-2 pb-3.5 border-b border-dashed border-gray-200 shadow-[0_6px_18px_rgba(0,0,0,0.025)]"
+                  >
                     <div
-                      className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-[0.25] z-20"
-                      style={{ backgroundImage: COTTON_MOTTLE, backgroundSize: '400px 400px' }}
-                    />
-
-                    {/* Paper fibres texture (desktop CertPaper) */}
-                    <div
-                      className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-[0.16] z-20"
-                      style={{ backgroundImage: FIBER_NOISE, backgroundSize: '240px 240px' }}
-                    />
-
-                    {/* Micro coating grain (desktop GlossyBrochure) */}
-                    <div
-                      className="absolute inset-0 pointer-events-none opacity-[0.05] mix-blend-overlay z-20"
-                      style={{ backgroundImage: COAT_GRAIN, backgroundSize: '160px 160px' }}
-                    />
-
-                    {/* Broad environment light reflection (top-left lit) */}
-                    <div
-                      className="absolute inset-0 pointer-events-none z-20"
-                      style={{
-                        background:
-                          'linear-gradient(155deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.14) 25%, rgba(255,255,255,0) 45%, rgba(0,0,0,0) 72%, rgba(80,60,30,0.08) 100%)'
-                      }}
-                    />
-
-                    {/* Sharp specular streak — sweeps across on active item change & on hover */}
-                    <div
-                      key={`streak-${selectedCertIdx}`}
-                      className="absolute -inset-y-12 -left-[70%] w-[60%] pointer-events-none rotate-[20deg] z-20 animate-[certGloss_1s_cubic-bezier(0.22,1,0.36,1)_forwards] group-hover:translate-x-[360%] group-active:translate-x-[360%] transition-transform duration-1000"
-                      style={{
-                        background:
-                          'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.45) 45%, rgba(255,255,255,0.92) 50%, rgba(255,255,255,0.45) 55%, rgba(255,255,255,0) 100%)',
-                        mixBlendMode: 'soft-light'
-                      }}
-                    />
-
-                    {/* Static secondary glint on top-right */}
-                    <div
-                      className="absolute top-[6%] right-[-18%] w-[65%] h-[24%] pointer-events-none rotate-[-22deg] opacity-60 z-20"
-                      style={{
-                        background: 'radial-gradient(closest-side, rgba(255,255,255,0.50), rgba(255,255,255,0))'
-                      }}
-                    />
-
-                    {/* Realistic paper edge bevel & highlight */}
-                    <div
-                      className="absolute inset-0 pointer-events-none rounded-2xl z-25"
+                      onClick={() => setCertModalItem(activeCert)}
+                      className="relative aspect-[1.414/1] w-full rounded-2xl overflow-hidden bg-[#FBF8F1] border border-black/8 cursor-pointer group select-none"
                       style={{
                         boxShadow:
-                          'inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 0 0.5px rgba(80,60,30,0.12), inset 0 0 18px rgba(120,95,50,0.08)'
+                          '0 2px 4px rgba(60,45,20,0.06), 0 8px 22px -4px rgba(60,45,20,0.16), 0 22px 38px -14px rgba(0,0,0,0.18)'
                       }}
-                    />
+                    >
+                      {certificatesList.map((cert, idx) => (
+                        <img
+                          key={cert.id || idx}
+                          src={getOptimizedImageUrl(cert.image, 800)}
+                          alt={cert.title}
+                          className={`absolute inset-0 w-full h-full object-contain sm:object-cover select-none transition-all duration-300 ease-out will-change-[opacity,transform] ${
+                            idx === selectedCertIdx
+                              ? 'opacity-100 scale-100 z-10'
+                              : 'opacity-0 scale-[0.98] z-0 pointer-events-none'
+                          }`}
+                          loading="eager"
+                        />
+                      ))}
 
-                    {/* Floating 'View Document ↗' pill inside certificate card */}
-                    <div className="absolute bottom-3 right-3 z-30 pointer-events-none">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/75 text-white text-[11.5px] font-medium backdrop-blur-md shadow-sm transition-transform duration-200 group-hover:scale-105">
-                        <span>View Document</span>
-                        <span aria-hidden="true" className="text-[#FF5500]">↗</span>
-                      </span>
+                      {/* Desktop CertPaper & GlossyBrochure Layers */}
+                      <div className="absolute inset-0 pointer-events-none mix-blend-multiply bg-[#F3E9D2] opacity-[0.18] z-20" />
+                      <div
+                        className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-[0.22] z-20"
+                        style={{ backgroundImage: COTTON_MOTTLE, backgroundSize: '400px 400px' }}
+                      />
+                      <div
+                        className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-[0.14] z-20"
+                        style={{ backgroundImage: FIBER_NOISE, backgroundSize: '240px 240px' }}
+                      />
+                      <div
+                        className="absolute inset-0 pointer-events-none opacity-[0.05] mix-blend-overlay z-20"
+                        style={{ backgroundImage: COAT_GRAIN, backgroundSize: '160px 160px' }}
+                      />
+                      <div
+                        className="absolute inset-0 pointer-events-none z-20"
+                        style={{
+                          background:
+                            'linear-gradient(155deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.14) 25%, rgba(255,255,255,0) 45%, rgba(0,0,0,0) 72%, rgba(80,60,30,0.08) 100%)'
+                        }}
+                      />
+
+                      {/* Animated Specular Gloss Streak on Pin Focus Change */}
+                      <div
+                        key={`cert-streak-${selectedCertIdx}`}
+                        className="absolute -inset-y-12 -left-[70%] w-[60%] pointer-events-none rotate-[20deg] z-20 motion-safe:animate-[certGloss_1s_cubic-bezier(0.22,1,0.36,1)_forwards]"
+                        style={{
+                          background:
+                            'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.45) 45%, rgba(255,255,255,0.92) 50%, rgba(255,255,255,0.45) 55%, rgba(255,255,255,0) 100%)',
+                          mixBlendMode: 'soft-light'
+                        }}
+                      />
+
+                      <div className="absolute bottom-3 right-3 z-30 pointer-events-none">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/75 text-white text-[11px] font-medium backdrop-blur-md shadow-xs">
+                          <span>View Document</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-[#FF5500]" aria-hidden="true" />
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
 
-                {/* ── FOCUS LIST FOR CERTIFICATES ── */}
-                <div className="space-y-2 pt-1">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-gray-400 font-semibold">
-                      National Qualifications &amp; Intellectual Property
-                    </span>
-                    <SparkleStarSticker />
-                  </div>
-
-                  <div className="divide-y divide-gray-100">
-                    {certificatesList.map((cert, idx) => {
-                      const isSelected = idx === selectedCertIdx;
-                      return (
-                        <div
-                          key={cert.id || idx}
-                          id={`certs-row-${idx}`}
-                          onClick={() => handleItemClick('certs', idx)}
-                          className={`py-3.5 transition-all duration-300 ease-out cursor-pointer select-none group border-b border-gray-100 last:border-b-0 ${
-                            isSelected
-                              ? 'opacity-100 translate-x-1.5 pl-1.5'
-                              : 'opacity-35 hover:opacity-70 translate-x-0'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0 space-y-1">
-                              <div className="flex items-center gap-2">
-                                <h3
-                                  className={`text-[15px] tracking-tight leading-snug transition-colors duration-200 ${
-                                    isSelected
-                                      ? 'font-bold text-[#141414]'
-                                      : 'font-medium text-gray-500 group-hover:text-black'
-                                  }`}
-                                >
-                                  {cert.title}
-                                </h3>
-                                <span
-                                  className={`w-1.5 h-1.5 rounded-full bg-[#FF5500] transition-all duration-300 ${
-                                    isSelected ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
-                                  }`}
-                                />
-                              </div>
-                              <p
-                                className={`text-[13px] leading-relaxed line-clamp-1 transition-colors duration-200 ${
-                                  isSelected ? 'text-gray-600 font-normal' : 'text-gray-400 font-light'
+                {/* Scroll-Tracked Certificates Focus List (Clean, no duplicate Verified/Institution labels) */}
+                <div className="divide-y divide-gray-100 pt-2 pb-10">
+                  {certificatesList.map((cert, idx) => {
+                    const isSelected = idx === selectedCertIdx;
+                    return (
+                      <div
+                        key={cert.id || idx}
+                        id={`certs-pin-row-${idx}`}
+                        onClick={() => handleCertRowTap(idx)}
+                        className={`py-4 transition-all duration-300 ease-out cursor-pointer select-none group ${
+                          isSelected
+                            ? 'opacity-100 translate-x-1.5 pl-1'
+                            : 'opacity-35 hover:opacity-75 translate-x-0'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <h3
+                                className={`text-[14.5px] sm:text-[15px] tracking-tight leading-snug transition-colors text-balance ${
+                                  isSelected ? 'font-bold text-[#141414]' : 'font-medium text-gray-500 group-hover:text-black'
                                 }`}
                               >
-                                &ldquo;{cert.quote}&rdquo;
-                              </p>
-                            </div>
-
-                            <div className="shrink-0 text-right">
+                                {cert.title}
+                              </h3>
                               <span
-                                className={`block text-[12px] font-mono transition-colors duration-200 ${
-                                  isSelected ? 'text-[#141414] font-semibold' : 'text-gray-400'
+                                aria-hidden="true"
+                                className={`w-1.5 h-1.5 rounded-full bg-[#FF5500] shrink-0 transition-all duration-300 ${
+                                  isSelected ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
+                                }`}
+                              />
+                            </div>
+                            {cert.institution && (
+                              <p
+                                className={`text-[12.5px] leading-relaxed line-clamp-1 ${
+                                  isSelected ? 'text-[#52525B]' : 'text-gray-400'
                                 }`}
                               >
-                                {cert.period}
-                              </span>
-                            </div>
+                                {cert.institution}
+                              </p>
+                            )}
                           </div>
+
+                          <span
+                            className={`shrink-0 text-[11.5px] font-mono ${
+                              isSelected ? 'text-[#141414] font-semibold' : 'text-gray-400'
+                            }`}
+                          >
+                            {cert.period}
+                          </span>
                         </div>
-                      );
-                    })}
-                  </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            )}
+            </div>
 
-            {/* ══════ TAB 3: SERVICES & ENGINEERING CAPABILITIES ══════ */}
-            {activeTab === 'services' && (
-              <div className="space-y-4 animate-in fade-in duration-200">
-                <div className="flex items-center justify-between px-0.5">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-gray-400 font-semibold">
-                    Capabilities &amp; Specialized Engineering
-                  </span>
-                  <ChipMascotSticker />
+            {/* ══════ SECTION 3: CAPABILITIES & SERVICES (Exact Desktop Orange Grid Banner Cards!) ══════ */}
+            <ScrollReveal delay={0.04} y={18}>
+              <div id="services" className="scroll-mt-16 border-t border-dashed border-gray-200 px-5 py-7 space-y-4 overflow-x-clip">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-[20px] sm:text-[24px] font-bold tracking-tight text-[#141414] text-balance">
+                    {servicesContent.heading || 'Everything you need to ship.'}
+                  </h2>
                 </div>
-                <div
-                  className={`grid gap-3.5 ${
-                    isTabletTier ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'
-                  }`}
-                >
-                  {/* Card 1: Mobile App Services (Desktop Card 1) */}
-                  <div className="bg-skillstreak-orange-grid text-white rounded-2xl p-5 sm:p-6 flex flex-col justify-between shadow-xs overflow-hidden group">
-                    <div className="space-y-2">
-                      <h3 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-white leading-tight">
-                        {sections?.services?.content?.card1_title || 'Mobile app services'}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Card 1: Mobile App Services (Desktop Banner Card 1) */}
+                  <div className={`${serviceCardBase} flex flex-col justify-between`}>
+                    <div className="relative z-10 p-6 pb-2">
+                      <h3 className="text-[21px] sm:text-[23px] font-semibold leading-[1.15] tracking-tight text-white mb-2 text-balance">
+                        {servicesContent.card1_title || 'Mobile app services'}
                       </h3>
-                      <p className="text-[12.5px] sm:text-[13px] text-white/85 leading-relaxed">
-                        {sections?.services?.content?.card1_desc ||
+                      <p className="text-white/88 text-[13px] leading-relaxed mb-4 text-pretty">
+                        {servicesContent.card1_desc ||
                           'Crafting intuitive, responsive, and high-performance mobile applications across iOS & Android.'}
                       </p>
-                      <ul className="space-y-2 pt-2">
-                        <CheckItem>iOS &amp; Android from one codebase</CheckItem>
-                        <CheckItem>Pixel-perfect UI &amp; smooth motion</CheckItem>
-                        <CheckItem>Fast, offline-ready experience</CheckItem>
-                        <CheckItem>Store deployment included</CheckItem>
+                      <ul className="space-y-2">
+                        <ServiceCheckItem>iOS &amp; Android from one codebase</ServiceCheckItem>
+                        <ServiceCheckItem>Pixel-perfect UI &amp; smooth motion</ServiceCheckItem>
+                        <ServiceCheckItem>Fast, offline-ready experience</ServiceCheckItem>
+                        <ServiceCheckItem>Store deployment included</ServiceCheckItem>
                       </ul>
                     </div>
-                    <div className="relative mt-4 -mb-2 flex justify-center">
+
+                    <div className="relative mt-3 flex justify-center overflow-hidden">
                       <img
                         src="/mobile.svg"
                         alt="Mobile App Services Mockup"
-                        width="200"
-                        height="390"
-                        className="w-[170px] sm:w-[190px] h-auto drop-shadow-xl select-none pointer-events-none translate-y-3 group-hover:translate-y-1 transition-transform duration-300"
+                        width="210"
+                        height="410"
+                        className="w-[185px] sm:w-[205px] h-auto translate-y-[14%] drop-shadow-2xl select-none pointer-events-none transition-transform duration-500 ease-out motion-safe:group-hover:translate-y-[8%]"
                         loading="lazy"
                       />
                     </div>
                   </div>
 
-                  {/* Card 2: Web Development (Desktop Card 2) */}
-                  <div className="bg-skillstreak-orange-grid text-white rounded-2xl p-5 sm:p-6 flex flex-col justify-between shadow-xs overflow-hidden group">
-                    <div className="space-y-2">
-                      <h3 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-white leading-tight">
-                        {sections?.services?.content?.card2_title || 'Web development'}
+                  {/* Card 2: Web Development (Desktop Banner Card 2) */}
+                  <div className={`${serviceCardBase} flex flex-col justify-between`}>
+                    <div className="relative z-10 p-6 pb-2">
+                      <h3 className="text-[21px] sm:text-[23px] font-semibold leading-[1.15] tracking-tight text-white text-balance">
+                        {servicesContent.card2_title || 'Web development'}
                       </h3>
-                      <p className="text-[12.5px] sm:text-[13px] text-white/85 leading-relaxed">
-                        {sections?.services?.content?.card2_desc ||
+                      <p className="mt-2 text-[13px] leading-relaxed text-white/88 text-pretty">
+                        {servicesContent.card2_desc ||
                           'Self-manageable websites & web apps on modern stacks — fast, secure, built to scale.'}
                       </p>
                     </div>
-                    <div className="relative mt-5 -mb-2 flex justify-center">
+
+                    <div className="relative mt-4 px-5 flex justify-center overflow-hidden">
                       <img
                         src="/dekstop.svg"
                         alt="Web Development Services Desktop Mockup"
                         width="300"
                         height="190"
-                        className="w-full max-w-[270px] sm:max-w-[300px] h-auto drop-shadow-xl select-none pointer-events-none translate-y-2 group-hover:translate-y-0 transition-transform duration-300"
+                        className="w-full max-w-[290px] h-auto translate-y-[12%] drop-shadow-2xl select-none pointer-events-none transition-transform duration-500 ease-out motion-safe:group-hover:translate-y-[6%]"
                         loading="lazy"
                       />
                     </div>
                   </div>
 
-                  {/* Card 3: Tech Stack (Desktop Card 3) */}
-                  <div className="bg-skillstreak-orange-grid text-white rounded-2xl p-5 sm:p-6 flex flex-col justify-between shadow-xs">
-                    <div className="space-y-2">
-                      <h3 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-white leading-tight">
-                        {sections?.services?.content?.stack_title || 'Built to ship. Made to last.'}
+                  {/* Card 3: Built to Ship / Tech Stack (Desktop Banner Card 3) */}
+                  <div className={`${serviceCardBase} flex flex-col justify-between p-6`}>
+                    <div>
+                      <h3 className="text-[21px] sm:text-[23px] font-semibold leading-[1.15] tracking-tight text-white text-balance">
+                        {servicesContent.stack_title || 'Built to ship. Made to last.'}
                       </h3>
-                      <p className="text-[12.5px] sm:text-[13px] text-white/85 leading-relaxed">
-                        {sections?.services?.content?.stack_desc ||
+                      <p className="mt-2 text-[13px] leading-relaxed text-white/88 text-pretty">
+                        {servicesContent.stack_desc ||
                           'One engineer across the whole stack — app, web, and the hardware underneath.'}
                       </p>
                     </div>
-                    <div className="pt-6 pb-2 flex items-end justify-around">
-                      <StackTile icon={`${DEVICON}/flutter/flutter-original.svg`} label="Mobile" rotate="-rotate-[3deg]" />
-                      <StackTile icon={`${DEVICON}/react/react-original.svg`} label="Web" rotate="rotate-[2deg]" />
-                      <StackTile icon={`${DEVICON}/arduino/arduino-original.svg`} label="IoT" rotate="-rotate-[2deg]" />
+
+                    <div className="pt-6 pb-1 flex items-end justify-around">
+                      <ServiceStackTile icon={`${DEVICON}/flutter/flutter-original.svg`} label="Mobile" rotate="-rotate-[4deg]" />
+                      <ServiceStackTile icon={`${DEVICON}/react/react-original.svg`} label="Web" rotate="rotate-[3deg]" />
+                      <ServiceStackTile icon={`${DEVICON}/arduino/arduino-original.svg`} label="IoT" rotate="-rotate-[2deg]" />
                     </div>
                   </div>
 
-                  {/* Card 4: IoT & Hardware Services (Desktop Card 4) */}
-                  <div className="bg-skillstreak-orange-grid text-white rounded-2xl p-5 sm:p-6 flex flex-col justify-between shadow-xs">
-                    <div className="space-y-2">
-                      <h3 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-white leading-tight">
-                        {sections?.services?.content?.card3_title || 'IoT & hardware services'}
+                  {/* Card 4: IoT & Hardware Services + 3D PCB (Desktop Banner Card 4) */}
+                  <div className={`${serviceCardBase} sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 items-center`}>
+                    <div className="relative z-10 p-6">
+                      <h3 className="text-[21px] sm:text-[23px] font-semibold leading-[1.15] tracking-tight text-white text-balance">
+                        {servicesContent.card3_title || 'IoT & hardware services'}
                       </h3>
-                      <p className="text-[12.5px] sm:text-[13px] text-white/85 leading-relaxed">
-                        {sections?.services?.content?.card3_desc ||
+                      <p className="mt-2 text-[13px] leading-relaxed text-white/88 text-pretty">
+                        {servicesContent.card3_desc ||
                           'Custom PCB schematic & layout, embedded firmware, sensor telemetry, and continuous support — from prototype to production.'}
                       </p>
-                    </div>
-                    <div className="pt-4">
                       <button
                         type="button"
                         onClick={handleCopyEmail}
-                        className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white text-[#141414] hover:bg-white/95 shadow-md font-mono text-[11.5px] transition-all cursor-pointer active:scale-95"
+                        className="mt-5 min-h-11 inline-flex items-center gap-2.5 pl-4 pr-2.5 py-2 rounded-xl bg-white text-[#141414] hover:bg-white/95 shadow-md font-mono text-[12px] transition-colors cursor-pointer"
+                        aria-label="Copy contact email"
                       >
                         <span className="font-semibold">{emailAddress}</span>
-                        <span className="w-5 h-5 rounded-md bg-[#FF5500]/10 text-[#FF5500] flex items-center justify-center">
-                          {copiedEmail ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                        <span className="w-7 h-7 rounded-lg bg-[#FF5500]/10 text-[#FF5500] flex items-center justify-center">
+                          {copiedEmail ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
                         </span>
                       </button>
                     </div>
+
+                    <div className="relative h-[220px] w-full flex items-center justify-center">
+                      <ErrorBoundary
+                        fallback={
+                          <div className="relative w-full h-[220px] flex items-center justify-center">
+                            <PcbSkeleton />
+                          </div>
+                        }
+                      >
+                        <Suspense
+                          fallback={
+                            <div className="relative w-full h-[220px] flex items-center justify-center">
+                              <PcbSkeleton />
+                            </div>
+                          }
+                        >
+                          <PcbViewer3D />
+                        </Suspense>
+                      </ErrorBoundary>
+                    </div>
                   </div>
                 </div>
+              </div>
+            </ScrollReveal>
 
-                {/* Career Experience & Milestones List */}
-                <div className="space-y-2 pt-4">
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-gray-400 font-semibold mb-2">
-                    Career Milestones &amp; Work History
-                  </div>
+            {/* ══════ SECTION 4: STACK (akoder.xyz #skills Dashed Pill Rows in ghiffa.dev Theme) ══════ */}
+            <ScrollReveal delay={0.04} y={18}>
+              <div id="stack" className="scroll-mt-16 border-t border-dashed border-gray-200 pt-6 pb-2">
+                <h2 className="px-5 mb-2 text-[18px] sm:text-[20px] font-bold tracking-tight text-[#141414]">
+                  Stack
+                </h2>
 
-                  <div className="divide-y divide-gray-100">
-                    {experiencesList.map((exp, idx) => (
-                      <div key={exp.id || idx} className="py-3.5 first:pt-1">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0 space-y-0.5">
-                            <h4 className="text-[15px] font-bold text-[#141414] leading-snug">
-                              {exp.role}
-                            </h4>
-                            <p className="text-[13px] text-gray-600 font-medium">
-                              {exp.company}
-                            </p>
-                            <p className="text-[12.5px] text-gray-400 leading-relaxed pt-0.5">
-                              &ldquo;{exp.quote}&rdquo;
-                            </p>
+                <div className="divide-y divide-gray-100">
+                  {STACK_GROUPS.map((group) => (
+                    <div
+                      key={group.index}
+                      className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-5 px-5 py-3.5"
+                    >
+                      <span className="shrink-0 sm:w-36 font-mono text-[11.5px] tracking-wider text-[#71717A]">
+                        {group.index} {group.label}
+                      </span>
+                      <div className="flex flex-wrap gap-2 flex-1">
+                        {group.items.map((tech) => (
+                          <span
+                            key={tech.name}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-gray-300 bg-white px-2.5 py-1 text-[12.5px] font-medium text-[#3F3F46] hover:border-[#FF5500] hover:text-[#141414] transition-colors select-none"
+                          >
+                            <img
+                              src={tech.icon}
+                              alt=""
+                              aria-hidden="true"
+                              loading="lazy"
+                              className="w-3.5 h-3.5 object-contain shrink-0"
+                            />
+                            <span>{tech.name}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </ScrollReveal>
+
+            {/* ══════ SECTION 5: SOCIALS (akoder.xyz #socials Blueprint Grid) ══════ */}
+            <ScrollReveal delay={0.04} y={18}>
+              <div id="socials" className="scroll-mt-16 border-t border-dashed border-gray-200 pt-6">
+                <h2 className="px-5 mb-3 text-[18px] sm:text-[20px] font-bold tracking-tight text-[#141414]">
+                  Socials
+                </h2>
+
+                <div className="grid grid-cols-1 min-[430px]:grid-cols-2 border-t border-gray-100">
+                  {socialCells.map((cell) => {
+                    const Inner = (
+                      <div className="relative flex items-center gap-3 overflow-hidden p-4 transition-colors group-hover:bg-[#FAFAFA]">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-architectural-dots opacity-35 transition-opacity group-hover:opacity-85"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-gray-200/55"
+                        />
+
+                        <div className="relative z-10 flex w-full items-center gap-3">
+                          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white ring-1 ring-gray-200/80 transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5">
+                            {cell.icon}
                           </div>
-                          <span className="shrink-0 text-[11.5px] font-mono text-gray-400">
-                            {exp.year || exp.period}
+                          <div className="flex min-w-0 flex-col text-left">
+                            <span className="text-[13.5px] font-semibold leading-none text-[#141414]">
+                              {cell.label}
+                            </span>
+                            <span className="mt-1 truncate font-mono text-[11.5px] text-[#71717A]">
+                              {cell.handle}
+                            </span>
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            className="ml-auto shrink-0 text-gray-400 transition-all duration-200 group-hover:text-[#FF5500] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                          >
+                            {cell.isCopy ? (
+                              copiedEmail ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )
+                            ) : (
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            )}
                           </span>
                         </div>
                       </div>
-                    ))}
+                    );
+
+                    if (cell.onClick) {
+                      return (
+                        <button
+                          key={cell.id}
+                          type="button"
+                          onClick={cell.onClick}
+                          className="group block w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#FF5500]"
+                        >
+                          {Inner}
+                        </button>
+                      );
+                    }
+
+                    return (
+                      <a
+                        key={cell.id}
+                        href={cell.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group block focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#FF5500]"
+                      >
+                        {Inner}
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            </ScrollReveal>
+
+            {/* ══════ SECTION 6: ABOUT & PROFESSIONAL JOURNEY (akoder.xyz #about Peeking Mascots + Desktop Selection Header) ══════ */}
+            <ScrollReveal delay={0.04} y={18}>
+              <div id="about" className="relative scroll-mt-16 border-t border-dashed border-gray-200 pt-9 pb-6 mt-8">
+                {/* Interactive Peeking Ledge Mascots sitting right on the dashed border */}
+                <div className="absolute -top-[42px] left-5 z-20">
+                  <LedgeBitBotMascot
+                    swapped={leftMascotSwapped}
+                    onClick={() => setLeftMascotSwapped((v) => !v)}
+                  />
+                </div>
+                <div className="absolute -top-[42px] right-5 z-20">
+                  <LedgeSparkMascot
+                    swapped={rightMascotSwapped}
+                    onClick={() => setRightMascotSwapped((v) => !v)}
+                  />
+                </div>
+
+                {/* Desktop Signature Figma Selection-Highlighted Heading */}
+                <div className="px-5 mb-4">
+                  <div className="inline-flex items-center relative select-none">
+                    <div className="absolute -left-[2px] top-0 bottom-0 flex flex-col items-center" aria-hidden="true">
+                      <div className="w-2 h-2 rounded-full bg-[#FF5500] ring-2 ring-white -translate-y-1/2" />
+                      <div className="w-[2px] flex-1 bg-[#FF5500]" />
+                    </div>
+                    <div className="bg-[#FFF2EB] border-y border-[#FF5500]/30 px-3.5 py-1.5">
+                      <h2 className="text-[19px] sm:text-[22px] font-bold tracking-tight text-[#141414] leading-none">
+                        {sections?.about?.title || 'About Me'}
+                      </h2>
+                    </div>
+                    <div className="absolute -right-[2px] top-0 bottom-0 flex flex-col items-center" aria-hidden="true">
+                      <div className="w-[2px] flex-1 bg-[#FF5500]" />
+                      <div className="w-2 h-2 rounded-full bg-[#FF5500] ring-2 ring-white translate-y-1/2" />
+                    </div>
                   </div>
                 </div>
 
-                {/* Academic Background & Education */}
-                <div className="space-y-2 pt-4 border-t border-gray-100">
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-gray-400 font-semibold mb-2">
-                    Academic Background &amp; Education
+                {/* akoder.xyz Bulleted Story with Inline Figma Vector Illustrations */}
+                <ul className="list-disc space-y-2.5 px-5 pl-9 text-[13.5px] sm:text-[14.5px] leading-[1.75] text-[#52525B] marker:text-[#FF5500]/60">
+                  <li className="pl-1 text-pretty">
+                    <span className="font-semibold text-[#141414]">I&apos;m Haikal. I engineer web &amp; fintech platforms</span>
+                    <InlineWebIllustration />
+                    from system architecture and clean UI tokens to real enterprise deployments.
+                  </li>
+                  <li className="pl-1 text-pretty">
+                    <span className="font-semibold text-[#141414]">I bridge software with custom IoT hardware</span>
+                    <InlineHardwareIllustration />
+                    designing PCB schematics, ESP32 firmware, and long-range LoRa telemetry networks.
+                  </li>
+                  <li className="pl-1 text-pretty">
+                    <span className="font-semibold text-[#141414]">Right now, I&apos;m building interactive developer tools</span>
+                    <InlineShipIllustration />
+                    and shipping production software across Taiwan &amp; Indonesia.
+                  </li>
+                </ul>
+
+                {/* Synchronized Professional Journey & Education */}
+                <div className="mt-6 px-5 pt-5 border-t border-dashed border-gray-200 space-y-5">
+                  <div>
+                    <div className="flex items-center justify-between mb-2.5">
+                      <h3 className="text-[13px] font-mono uppercase tracking-wider text-[#141414] font-semibold">
+                        Professional Journey
+                      </h3>
+                      <span className="text-[11px] font-mono text-[#71717A]">{experiencesList.length} roles</span>
+                    </div>
+
+                    <div className="divide-y divide-gray-100">
+                      {experiencesList.map((exp, idx) => (
+                        <div key={exp.id || idx} className="py-3 first:pt-1 last:pb-0">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <h4 className="text-[14px] font-semibold text-[#141414] leading-snug">
+                                {exp.role}
+                              </h4>
+                              <p className="text-[12.5px] text-[#52525B] font-medium">
+                                {exp.company}
+                              </p>
+                              {(exp.description || exp.quote) && (
+                                <p className="mt-1 text-[12px] text-[#71717A] leading-relaxed line-clamp-2 text-pretty">
+                                  {exp.description || exp.quote}
+                                </p>
+                              )}
+                            </div>
+                            <span className="shrink-0 font-mono text-[11px] text-[#71717A] pt-0.5">
+                              {exp.year || exp.period}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
-                  <div className="divide-y divide-gray-100">
-                    {educationList.map((edu, idx) => (
-                      <div key={edu.id || idx} className="py-3 first:pt-1">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0 space-y-0.5">
-                            <h4 className="text-[14.5px] font-bold text-[#141414] leading-snug">
+                  <div className="pt-4 border-t border-gray-100">
+                    <h3 className="text-[13px] font-mono uppercase tracking-wider text-[#141414] font-semibold mb-2.5">
+                      Education
+                    </h3>
+                    <div className="divide-y divide-gray-100">
+                      {educationList.map((edu, idx) => (
+                        <div key={edu.id || idx} className="py-2.5 first:pt-1 last:pb-0 flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h4 className="text-[13.5px] font-semibold text-[#141414] leading-snug">
                               {edu.title}
                             </h4>
-                            <p className="text-[13px] text-gray-600 font-medium">
+                            <p className="text-[12.5px] text-[#71717A]">
                               {edu.institution}
                             </p>
                           </div>
-                          <span className="shrink-0 text-[11.5px] font-mono text-gray-400">
+                          <span className="shrink-0 font-mono text-[11px] text-[#71717A]">
                             {edu.period}
                           </span>
                         </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ScrollReveal>
+
+            {/* ══════ SECTION 7: SKILLSTREAK SHOWCASE (Desktop Signature Card) ══════ */}
+            <ScrollReveal delay={0.04} y={18}>
+              <div id="skillstreak" className="scroll-mt-16 border-t border-dashed border-gray-200 px-5 py-6 overflow-x-clip">
+                <div className="relative rounded-3xl bg-gradient-to-b from-white via-[#FFFDFB] to-[#FFF6EE] border border-gray-200/90 shadow-[0_8px_28px_rgba(255,85,0,0.06)] overflow-hidden p-5 sm:p-6">
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-0 right-0 w-48 h-48 bg-orange-100/50 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16"
+                  />
+
+                  <div className="relative z-10 space-y-3.5">
+                    <div className="relative inline-block border border-dashed border-gray-400 px-3 py-1 rounded-[2px] select-none">
+                      <span className="absolute -top-1 -left-1 w-1.5 h-1.5 bg-gray-800 border border-white" />
+                      <span className="absolute -top-1 -right-1 w-1.5 h-1.5 bg-gray-800 border border-white" />
+                      <span className="absolute -bottom-1 -left-1 w-1.5 h-1.5 bg-gray-800 border border-white" />
+                      <span className="absolute -bottom-1 -right-1 w-1.5 h-1.5 bg-gray-800 border border-white" />
+                      <h3 className="text-[20px] sm:text-[24px] font-bold tracking-tight text-[#111111] leading-none">
+                        {sections?.skillstreak?.title || 'skillstreak.id'}
+                      </h3>
+                    </div>
+
+                    <p className="text-[#18181B] text-[14px] sm:text-[15px] font-medium leading-[1.45] text-balance">
+                      {sections?.skillstreak?.content?.heading ||
+                        'The fastest path from zero to deployable engineer, built like a game and engineered for the real world.'}
+                    </p>
+
+                    <p className="text-[#666666] text-[12.5px] leading-[1.6] text-pretty">
+                      {sections?.skillstreak?.content?.desc ||
+                        'XP rewards, daily streak accountability, and real-time code evaluations designed to keep builders consistent.'}
+                    </p>
+
+                    <div className="pt-0.5">
+                      <a
+                        href={sections?.skillstreak?.content?.cta_url || 'https://skillstreak.web.id'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-10 items-center gap-1.5 bg-[#FF5500] hover:bg-[#E64D00] text-white text-[12.5px] font-semibold px-5 py-2 rounded-full shadow-md shadow-orange-600/20 transition-colors"
+                      >
+                        <span>{sections?.skillstreak?.content?.cta_text || 'Get Early Access'}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
+
+                    <div className="pt-2 pointer-events-none select-none">
+                      <div className="w-full max-w-[400px] mx-auto">
+                        <div className="bg-[#0e0e10] p-2 rounded-t-[13px] border-2 border-[#262628] shadow-xl">
+                          <div
+                            className="w-full rounded-[6px] overflow-hidden bg-[#141416]"
+                            style={{ aspectRatio: '16/10' }}
+                          >
+                            <picture>
+                              <source srcSet="/skillstreak-dekstop.webp" type="image/webp" />
+                              <img
+                                src="/skillstreak-dekstop.png"
+                                alt="Skillstreak Platform Preview"
+                                className="w-full h-full object-cover object-top"
+                                loading="lazy"
+                              />
+                            </picture>
+                          </div>
+                        </div>
+                        <div
+                          className="h-[10px] -mx-1.5 rounded-b-[10px] border-t border-[#303034]"
+                          style={{ background: 'linear-gradient(to bottom, #242426 0%, #151517 100%)' }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ScrollReveal>
+
+            {/* ══════ SECTION 8: WRITING & ARTICLES (Clean akoder.xyz List + See All Bar) ══════ */}
+            <ScrollReveal delay={0.04} y={18}>
+              <div id="writing" className="scroll-mt-16 border-t border-dashed border-gray-200 pt-6">
+                <h2 className="px-5 mb-3 text-[18px] sm:text-[20px] font-bold tracking-tight text-[#141414]">
+                  Writing
+                </h2>
+
+                <div className="divide-y divide-gray-100 border-t border-gray-100">
+                  {articlesList.slice(0, 4).map((art, idx) => (
+                    <Link
+                      key={art.id || idx}
+                      to={`/article/${art.slug}`}
+                      className="group flex items-center gap-3.5 px-5 py-3.5 hover:bg-[#FAFAFA] transition-colors"
+                    >
+                      {art.cover_image && (
+                        <div className="w-14 h-11 rounded-lg overflow-hidden bg-gray-100 border border-gray-200/80 shrink-0">
+                          <img
+                            src={getOptimizedImageUrl(art.cover_image, 220)}
+                            alt=""
+                            aria-hidden="true"
+                            loading="lazy"
+                            className="w-full h-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
+                          />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-[13.5px] sm:text-[14px] font-semibold leading-snug text-[#141414] group-hover:text-[#FF5500] transition-colors text-balance">
+                          {art.title}
+                        </h3>
+                        <p className="mt-0.5 text-[12px] text-[#71717A] truncate">
+                          {art.quote || art.description}
+                        </p>
+                      </div>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#FF5500] transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                      />
+                    </Link>
+                  ))}
+                </div>
+
+                <div className="flex justify-center items-center border-t border-gray-100 py-3.5">
+                  <Link
+                    to="/articles"
+                    className="inline-flex min-h-9 items-center gap-1.5 text-[12px] font-medium text-[#71717A] hover:text-[#141414] transition-colors"
+                  >
+                    <span>See all articles</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </ScrollReveal>
+
+            {/* ══════ SECTION 9: GITHUB ACTIVITY MATRIX (akoder.xyz #github in Skillstreak Orange) ══════ */}
+            <ScrollReveal delay={0.04} y={18}>
+              <div id="github" className="scroll-mt-16 border-t border-dashed border-gray-200 px-5 py-6 space-y-3">
+                <div className="flex items-center justify-between text-[12px]">
+                  <span className="font-mono text-[#52525B]">
+                    <strong className="text-[#141414] font-bold">
+                      {sections?.hero?.content?.github_contributions || '4,622+'}
+                    </strong>{' '}
+                    contributions
+                  </span>
+                  <a
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono text-[11px] text-[#71717A] hover:text-[#FF5500] transition-colors"
+                  >
+                    @{sections?.hero?.content?.github_value || 'ghiffa08'}
+                  </a>
+                </div>
+
+                <div className="w-full overflow-hidden">
+                  <div className="grid grid-cols-[repeat(24,minmax(0,1fr))] gap-[3px] sm:gap-[3.5px]">
+                    {CONTRIBUTION_MATRIX.map((col, wIdx) => (
+                      <div key={wIdx} className="flex flex-col gap-[3px] sm:gap-[3.5px]">
+                        {col.map((lvl, dIdx) => (
+                          <div
+                            key={dIdx}
+                            className={`aspect-square w-full rounded-full ${LEVEL_COLORS[lvl]}`}
+                          />
+                        ))}
                       </div>
                     ))}
                   </div>
                 </div>
-              </div>
-            )}
 
-            {/* ══════ TAB 4: WRITING & JOURNAL (portfolios.here scrolling spotlight) ══════ */}
-            {activeTab === 'writing' && (
-              <div className="space-y-6 animate-in fade-in duration-200">
-                {/* ── SPOTLIGHT PREVIEW CARD FOR ARTICLES ── */}
-                <div
-                  ref={stickyCardRef}
-                  className="sticky top-14 z-20 bg-white/98 backdrop-blur-md pt-2 pb-3.5 space-y-2.5 border-b border-gray-100 shadow-[0_4px_16px_rgba(0,0,0,0.02)]"
-                >
-                  <div
-                    onClick={() => navigate(`/article/${activeArticle.slug}`)}
-                    className="relative aspect-[16/9] max-h-[195px] sm:max-h-[240px] w-full rounded-2xl overflow-hidden bg-[#FAFAFA] border border-gray-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.06)] cursor-pointer group transition-all"
-                  >
-                    {/* Stacked Pre-rendered Article Cover Images (instant GPU crossfade) */}
-                    {articlesList.map((art, idx) => (
-                      <img
-                        key={art.id || idx}
-                        src={getOptimizedImageUrl(art.cover_image, 700)}
-                        alt={art.title}
-                        className={`absolute inset-0 w-full h-full object-cover select-none transition-all duration-300 ease-out will-change-[opacity,transform] ${
-                          idx === selectedArticleIdx
-                            ? 'opacity-100 scale-100 z-10'
-                            : 'opacity-0 scale-[0.98] z-0 pointer-events-none'
-                        }`}
-                        loading="eager"
-                      />
-                    ))}
-                  </div>
-
-                  <div className="space-y-1 min-h-[58px]">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-[16px] sm:text-[17px] font-bold text-[#141414] tracking-tight truncate">
-                        <span className="text-gray-400 font-normal mr-1.5">Read</span>
-                        <span key={activeArticle.id || activeArticle.title} className="animate-in fade-in duration-200 inline-block">
-                          {activeArticle.short_title || activeArticle.title}
-                        </span>
-                      </p>
-
-                      <Link
-                        to={`/article/${activeArticle.slug}`}
-                        className="text-[12.5px] sm:text-[13px] font-medium text-[#141414] hover:text-[#FF5500] inline-flex items-center gap-1 transition-colors shrink-0"
-                      >
-                        <span>Read Article</span>
-                        <span aria-hidden="true">↗</span>
-                      </Link>
-                    </div>
-
-                    <p
-                      key={`quote-${activeArticle.id || activeArticle.title}`}
-                      className="text-[12.5px] sm:text-[13px] text-[#52525B] leading-[1.5] font-normal italic line-clamp-2 animate-in fade-in duration-200"
-                    >
-                      &ldquo;{activeArticle.quote}&rdquo;
-                    </p>
-                  </div>
-                </div>
-
-                {/* ── FOCUS LIST FOR ARTICLES ── */}
-                <div className="space-y-2 pt-1">
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-gray-400 font-semibold mb-2">
-                    Technical Insights &amp; Publications
-                  </div>
-
-                  <div className="divide-y divide-gray-100">
-                    {articlesList.map((art, idx) => {
-                      const isSelected = idx === selectedArticleIdx;
-                      return (
-                        <div
-                          key={art.id || idx}
-                          id={`writing-row-${idx}`}
-                          onClick={() => handleItemClick('writing', idx)}
-                          className={`py-3.5 transition-all duration-300 ease-out cursor-pointer select-none group border-b border-gray-100 last:border-b-0 ${
-                            isSelected
-                              ? 'opacity-100 translate-x-1.5 pl-1.5'
-                              : 'opacity-35 hover:opacity-70 translate-x-0'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0 space-y-1">
-                              <div className="flex items-center gap-2">
-                                <h3
-                                  className={`text-[15px] tracking-tight leading-snug transition-colors duration-200 ${
-                                    isSelected
-                                      ? 'font-bold text-[#141414]'
-                                      : 'font-medium text-gray-500 group-hover:text-black'
-                                  }`}
-                                >
-                                  {art.title}
-                                </h3>
-                                <span
-                                  className={`w-1.5 h-1.5 rounded-full bg-[#FF5500] transition-all duration-300 ${
-                                    isSelected ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
-                                  }`}
-                                />
-                              </div>
-                              <p
-                                className={`text-[13px] leading-relaxed line-clamp-1 transition-colors duration-200 ${
-                                  isSelected ? 'text-gray-600 font-normal' : 'text-gray-400 font-light'
-                                }`}
-                              >
-                                &ldquo;{art.quote}&rdquo;
-                              </p>
-                            </div>
-
-                            <div className="shrink-0 text-right">
-                              <span
-                                className={`block text-[12px] font-mono transition-colors duration-200 ${
-                                  isSelected ? 'text-[#141414] font-semibold' : 'text-gray-400'
-                                }`}
-                              >
-                                {art.year || '2026'}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                <div className="flex items-center justify-end gap-1.5 text-[10.5px] font-mono text-[#71717A]">
+                  <span>Less</span>
+                  {LEVEL_COLORS.map((cls, i) => (
+                    <span key={i} className={`w-2 h-2 rounded-full ${cls}`} />
+                  ))}
+                  <span>More</span>
                 </div>
               </div>
-            )}
+            </ScrollReveal>
+          </main>
+
+          {/* ─── 10. INSTAGRAM JOURNAL SECTION (100% Real API via useInstagramFeed) ─── */}
+          {(sections?.instagram || DEFAULT_LANDING_SECTIONS.instagram)?.is_active !== false && (
+            <div className="border-t border-dashed border-gray-200 overflow-x-clip">
+              <InstagramPostsSection
+                sectionData={sections?.instagram || DEFAULT_LANDING_SECTIONS.instagram}
+              />
+            </div>
+          )}
+
+          {/* ─── 11. COMMUNICATION MATTERS CTA SECTION ─── */}
+          <div className="border-t border-dashed border-gray-200 overflow-x-clip">
+            <CommunicationCtaSection
+              emailAddress={emailAddress}
+              onOpenContact={openContactModal}
+              sectionData={sections?.cta || DEFAULT_LANDING_SECTIONS.cta}
+            />
           </div>
 
-          {/* ── 5. ACTIVITY MATRIX (Portfolios.here / Louisavisse bottom block) ── */}
-          <div className="pt-4 border-t border-gray-100 space-y-3">
-            <div className="flex items-center justify-between text-[12px] text-gray-500">
-              <span className="font-mono text-gray-600 font-medium">
-                <strong className="text-[#141414] font-bold font-mono">
-                  {sections?.hero?.content?.github_contributions || '4,622+'}
-                </strong>{' '}
-                contributions in 2026
-              </span>
-              <a
-                href={sections?.hero?.content?.github_url || 'https://github.com/ghiffa08'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono text-[11px] text-gray-400 hover:text-[#FF5500] transition-colors"
-              >
-                @{sections?.hero?.content?.github_value || 'ghiffa08'}
-              </a>
-            </div>
-
-            <div className="w-full overflow-hidden">
-              <div className="grid grid-cols-[repeat(22,minmax(0,1fr))] gap-[3.5px] sm:gap-[4px]">
-                {CONTRIBUTION_MATRIX.map((col, wIdx) => (
-                  <div key={wIdx} className="flex flex-col gap-[3.5px] sm:gap-[4px]">
-                    {col.map((lvl, dIdx) => (
-                      <div
-                        key={dIdx}
-                        className={`aspect-square w-full rounded-[2.5px] ${LEVEL_COLORS[lvl]}`}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-1.5 text-[11px] text-gray-400">
-              <span>Less</span>
-              {LEVEL_COLORS.map((cls, i) => (
-                <span key={i} className={`w-2.5 h-2.5 rounded-[2.5px] ${cls}`} />
-              ))}
-              <span>More</span>
-            </div>
+          {/* ─── 12. SIGNATURE DESKTOP SUNSET FOOTER ─── */}
+          <div className={isSimulatedFrame ? 'rounded-b-[30px] overflow-hidden' : ''}>
+            <PortfolioFooter
+              emailAddress={emailAddress}
+              onOpenContact={openContactModal}
+              sectionData={sections?.footer || DEFAULT_LANDING_SECTIONS.footer}
+            />
           </div>
-        </main>
-
-        {/* ─── 6. INSTAGRAM JOURNAL SECTION (Desktop Theme Aligned - Real API with useInstagramFeed) ─── */}
-        {(sections?.instagram || DEFAULT_LANDING_SECTIONS.instagram)?.is_active !== false && (
-          <InstagramPostsSection sectionData={sections?.instagram || DEFAULT_LANDING_SECTIONS.instagram} />
-        )}
-
-        {/* ─── 7. COMMUNICATION MATTERS CTA SECTION (Desktop Theme Aligned) ─── */}
-        <CommunicationCtaSection
-          emailAddress={emailAddress}
-          onOpenContact={openContactModal}
-          sectionData={sections?.cta || DEFAULT_LANDING_SECTIONS.cta}
-        />
-
-        {/* ─── 8. SIGNATURE DESKTOP THEME SUNSET FOOTER ─── */}
-        <PortfolioFooter
-          emailAddress={emailAddress}
-          onOpenContact={openContactModal}
-          sectionData={sections?.footer || DEFAULT_LANDING_SECTIONS.footer}
-        />
+        </div>
       </div>
 
       {/* Modals */}
@@ -1720,7 +1835,7 @@ export default function DemoAdaptivePage() {
 
       <CertificateModal item={certModalItem} onClose={() => setCertModalItem(null)} />
 
-      {/* Discreet Viewport Switcher */}
+      {/* Viewport Switcher */}
       {renderDemoSwitcherBar()}
     </div>
   );

@@ -10,7 +10,9 @@ const localInstagramApi = () => ({
       // Handle the API path
       if (req.url.startsWith('/api/instagram')) {
         try {
-          const { default: handler } = await import('./api/instagram.js');
+          const latestEnv = loadEnv(server.config.mode, process.cwd(), '');
+          process.env.IG_ACCESS_TOKEN = latestEnv.IG_ACCESS_TOKEN || latestEnv.VITE_INSTAGRAM_TOKEN;
+          const { default: handler } = await import(`./api/instagram.js?t=${Date.now()}`);
           
           // Mimic Vercel/Express response API surface
           res.status = (statusCode) => {

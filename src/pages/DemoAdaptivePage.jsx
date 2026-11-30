@@ -1687,7 +1687,9 @@ export default function DemoAdaptivePage() {
         </main>
 
         {/* ─── 6. INSTAGRAM JOURNAL SECTION (Desktop Theme Aligned - Real API with useInstagramFeed) ─── */}
-        <InstagramPostsSection sectionData={sections?.instagram || DEFAULT_LANDING_SECTIONS.instagram} />
+        {(sections?.instagram || DEFAULT_LANDING_SECTIONS.instagram)?.is_active !== false && (
+          <InstagramPostsSection sectionData={sections?.instagram || DEFAULT_LANDING_SECTIONS.instagram} />
+        )}
 
         {/* ─── 7. COMMUNICATION MATTERS CTA SECTION (Desktop Theme Aligned) ─── */}
         <CommunicationCtaSection

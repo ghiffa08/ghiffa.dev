@@ -27,7 +27,6 @@ const ArticleDetailPage = lazy(() => import('./pages/ArticleDetailPage'));
 const WorksPage = lazy(() => import('./pages/WorksPage'));
 const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
 const VisualBuilder = lazy(() => import('./pages/admin/VisualBuilder'));
-const DemoAdaptivePage = lazy(() => import('./pages/DemoAdaptivePage'));
 
 // Brand Splash Screen matching identical hero coordinates down to the subpixel
 const BrandSplashScreen = () => (
@@ -112,11 +111,6 @@ export default function App() {
     <Routes>
       {/* Public Routes */}
       <Route path="/" element={<Portfolio />} />
-      <Route path="/demo" element={
-        <Suspense fallback={<BrandSplashScreen />}>
-          <DemoAdaptivePage />
-        </Suspense>
-      } />
       <Route path="/article/:slug" element={
         <Suspense fallback={<BrandSplashScreen />}>
           <ArticleDetailPage />

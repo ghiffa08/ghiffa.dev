@@ -1,0 +1,310 @@
+{
+  "exported_at": "2026-12-14T16:10:57.845Z",
+  "articles": [
+    {
+      "id": "5d232ae6-7e78-4f9f-be0f-1e3543b75783",
+      "title": "Menyambut Skillstreak.id: Platform Belajar Coding yang Gak Bikin Bosan",
+      "slug": "menyambut-skillstreak-id-beta",
+      "description": "Versi Beta Segera Hadir untuk Mengubah Cara Kita Belajar Software Engineering",
+      "content": "<p>Halo semuanya! Pernah merasa bosan saat belajar coding? Sering kehilangan motivasi di tengah jalan karena materi yang terasa monoton dan tidak ada progres yang terlihat jelas? Jika iya, kamu tidak sendirian. Banyak developer pemula hingga menengah yang sering mengalami hal yang sama. Berangkat dari pengalaman inilah, saya sedang menyiapkan sesuatu yang baru dan berbeda untuk kalian semua. Perkenalkan, **Skillstreak.id**. Skillstreak bukan sekadar platform kursus online biasa. Ini adalah tempat di mana belajar software engineering dirancang agar terasa lebih seru layaknya bermain game, tapi dengan hasil akhir berupa keahlian yang nyata dan siap diterapkan di dunia kerja. Tujuan utamanya cukup sederhana, yaitu membuat proses belajar coding jadi lebih menyenangkan, terukur, dan konsisten. Lalu, apa saja yang membedakan platform ini dari yang lain? **1. Sistem Reward XP dan Leveling** Setiap kali kamu menguasai konsep baru, menyelesaikan modul, atau memecahkan tantangan koding, kamu akan mendapatkan Experience Points (XP). Semakin banyak XP yang terkumpul, level profilmu akan semakin naik. Sistem ini akan memberikan gambaran progres belajar yang jelas sekaligus memuaskan. **2. Mesin Streak Harian** Konsistensi adalah kunci utama untuk mahir dalam software engineering. Platform ini dilengkapi dengan sistem streak harian yang akan memotivasi kamu untuk terus berlatih setiap hari. Membangun kebiasaan ngoding akan terasa jauh lebih alami dengan kerangka akuntabilitas yang terstruktur ini. **3. Evaluator Kode Langsung** Kamu tidak perlu lagi berpindah antar aplikasi atau membuka editor eksternal. Kode yang kamu tulis bisa langsung dieksekusi secara real time langsung di dalam browser. Kamu akan mendapatkan umpan balik instan dan validasi otomatis yang membuat alur belajar jadi jauh lebih efisien. **4. Papan Peringkat Liga** Bagi kamu yang menyukai kompetisi yang sehat, akan ada fitur liga koding mingguan. Kamu bisa bersaing dengan para pembelajar lain, meraih peringkat terbaik, dan menunjukkan progres belajarmu secara terbuka kepada komunitas. Saat ini, Skillstreak.web.id masih dalam tahap penyempurnaan dengan status *Coming Soon*. Namun kabar baiknya, **versi Beta** dari platform ini akan diluncurkan sebentar lagi! Pada peluncuran Beta nanti, saya akan mengundang sejumlah pengguna awal untuk langsung mencoba pengalaman belajar di dalamnya. Ini adalah kesempatan yang sangat bagus untuk mendapatkan akses lebih awal sekaligus memberikan masukan berharga bagi pengembangan platform ke depannya. Khusus untuk para member awal yang ikut berpartisipasi di fase ini, akan ada apresiasi istimewa berupa **Tester Badge** dan **diskon akses seumur hidup**. Jadi, pastikan kamu terus memantau update selanjutnya ya. Persiapkan dirimu untuk mencoba jalur tercepat dari pemula menuju engineer yang siap kerja. Mari kita ubah cara belajar coding menjadi sebuah rutinitas yang adiktif, seru, dan berdampak nyata. Sampai jumpa di fase Beta Skillstreak.web.id!</p>",
+      "cover_image": "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1786878850/oydozz6hekvhctyio9yg.png",
+      "read_time": "3 min",
+      "status": "published",
+      "published_at": "2026-08-16T08:52:16.483558+00:00",
+      "created_at": "2026-08-16T08:48:58.405056+00:00",
+      "claps_count": 143,
+      "tags": []
+    },
+    {
+      "id": "2ee77991-c4c4-4000-8154-c0da63b958a0",
+      "title": "Welcome to ghiffa.dev",
+      "slug": "welcome-to-ghiffa.dev",
+      "description": "Welcome to my digital playground. A quick dive into who I am, the vibes behind this site, and the tech stack running the show.",
+      "content": "<p>Yo, welcome to *ghiffa.dev*. If you're reading this, you've officially landed on my corner of the internet. I'm **Haikal Jibran Al-Ghiffarry**, and this is my digital playground where I drop my thoughts, experiments, and projects. ### What's the vibe here? I wanted to build something that feels premium but stays true to my engineering roots. No clutter, no noise - just straight-up *Swiss Design* with a minimalist, editorial magazine aesthetic. I'm talking about off-white paper vibes, crisp hairlines, and typography that hits different. It's built to look exclusive and avant-garde, but functional at its core. ### Under the Hood Since we're all about that engineering life, let's talk tech stack. I didn't just want it to look good; I wanted it to feel buttery smooth and incredibly snappy. Here's what's powering this setup: - **Frontend Core:** React 19 bolted onto Vite for that instant HMR and lightning-fast build time. - **Styling:** Tailwind CSS v4 to keep the grid system tight and the UI pixel-perfect without bloating the codebase. - **The Sauce (Motion &amp; 3D):** GSAP v3 for the slick text reveals, Lenis to make the scrolling feel like flipping through a high-end magazine, and Three.js running those interactive background elements. - **Backend &amp; Data:** Supabase handles the heavy lifting for the database, while SWR keeps the data fetching and caching on point. ### What's Next? This space is going to be my living journal. I'll be dropping insights, deep dives into my projects (like *Digital Bank Raksa* and *LSP SCADA*), and basically just building in public. So yeah, feel free to stick around, explore the portfolio, and hit me up if you want to connect or collaborate. Let's keep shipping. 🚀</p>",
+      "cover_image": "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1786879160/oslgl5w432fjmnojpeqj.png",
+      "read_time": "3 min read",
+      "status": "published",
+      "published_at": "2026-08-05T09:39:17.927+00:00",
+      "created_at": "2026-08-05T09:39:18.020093+00:00",
+      "claps_count": 89,
+      "tags": []
+    }
+  ],
+  "projects": [
+    {
+      "id": "9415be69-677e-45cc-95c2-00dcfb3904ae",
+      "title": "AgriNex Smart Drip System",
+      "category": "IoT & Smart Agriculture",
+      "description": "Enterprise IoT irrigation system with ESP32/LoRa sensor network, real-time monitoring dashboard, and automated control for precision agriculture.",
+      "content": "## Project Overview\nArchitected and developed AgriNex Smart Drip — a production-grade IoT irrigation platform integrating embedded sensor networks with web-based monitoring and control dashboard for precision agriculture applications.\n\n## Hardware Architecture\n- **ESP32 Microcontrollers**: Main control units for sensor processing and irrigation logic\n- **LoRa Mesh Network**: Long-range wireless communication for distributed sensor deployment\n- **Multi-Sensor Integration**: Soil moisture, temperature, humidity, light intensity sensors\n- **Automated Relay Control**: Solenoid valve actuation for precision drip irrigation\n- **WebSerial Firmware Flasher**: Browser-based ESP32 firmware update tool (no IDE required)\n\n## Software Stack\n- **Laravel 12 Backend**: API server, database management, business logic\n- **Alpine.js Frontend**: Reactive UI components with minimal overhead\n- **TailwindCSS**: Neumorphism design system for intuitive operator interface\n- **WebSocket (Reverb)**: Real-time sensor data streaming and device control\n- **MySQL Database**: Time-series sensor data storage with optimized indexing\n- **Asia/Jakarta Timezone**: Centralized datetime handling via DateTimeHelper/Util\n\n## Key Features\n- **Real-Time Monitoring**: Live sensor telemetry with WebSocket updates\n- **Device Management**: Multi-device dashboard with status monitoring\n- **Irrigation Scheduling**: Time-based and sensor-threshold automated watering\n- **Historical Analytics**: Time-series data visualization with dynamic filtering\n- **Web-Based Firmware Flashing**: Over-the-air ESP32 firmware updates via WebSerial API\n- **Responsive Dashboard**: Mobile-optimized for field operator access\n\n## Technical Challenges Solved\n- **LoRa Node Synchronization**: Resolved FreeRTOS race condition causing missed interrupts\n- **Timezone Consistency**: Migrated historical data +7 hours and enforced WIB across stack\n- **Production Database Adaptation**: Hybrid migration approach handling schema drift\n- **Alpine.js Modal Blank Screen**: Removed x-transition conflicting with reactive state\n\n## Impact\nDeployed at smartdrip-system.agrinex.io serving agricultural operations with automated irrigation control, reducing water waste and improving crop yield through data-driven precision agriculture.\n\n## Live Deployment\n- Production: https://smartdrip-system.agrinex.io/\n- GitHub: https://github.com/ghiffa08/agrinex-web",
+      "image_url": "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1794579076/pwm0xapugpil7cza8onc.png",
+      "tech_stack": [
+        "ESP32",
+        "LoRa",
+        "Arduino",
+        "IoT",
+        "Sensor Networks",
+        "Laravel 12",
+        "Alpine.js",
+        "TailwindCSS",
+        "WebSocket",
+        "Reverb",
+        "MySQL",
+        "WebSerial API",
+        "FreeRTOS",
+        "Real-time Systems",
+        "Smart Agriculture",
+        "Firmware Development"
+      ],
+      "client": "AgriNex / Personal R&D",
+      "year": "2026",
+      "link": null,
+      "github_url": null,
+      "created_at": "2026-07-23T22:38:09.837427+00:00",
+      "image_urls": [
+        "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1794579076/pwm0xapugpil7cza8onc.png"
+      ],
+      "order_index": 1
+    },
+    {
+      "id": "0bdd376e-49b4-4345-a20e-ea286ae347be",
+      "title": "PASTII - Platform Absensi HIMA-TI",
+      "category": "Mobile App & IoT",
+      "description": "Modern attendance platform for HIMA-TI UNIKU with GPS geofencing, biometric authentication, and offline capability.",
+      "content": "## Project Overview\nBuilt PASTII (Platform Absensi HIMA-TI) — a modern attendance system that eliminates manual paper-based processes and prevents proxy attendance through smart technology integration.\n\n## Key Features\n- **GPS Geofencing**: Location-based check-in validation ensuring physical presence at event location\n- **Biometric Security**: Fingerprint/Face ID authentication for account protection\n- **Offline-First Architecture**: Attendance recording works without internet connection\n- **Real-time Notifications**: Push notifications via Firebase Cloud Messaging for event reminders\n- **Dynamic History with Maps**: Attendance history with static map visualization\n- **Export Capability**: Easy attendance report export for event organizers\n\n## Technical Implementation\n- **Flutter SDK**: Cross-platform mobile app (Android + Web PWA for iOS)\n- **Supabase**: Backend database and authentication\n- **Deno Edge Functions**: Serverless backend logic\n- **Riverpod State Management**: Predictable state handling\n- **Maps & Geolocation API**: Location tracking and visualization\n\n## Impact\nEliminated \"titip absen\" (proxy attendance) culture at HIMA-TI UNIKU through technology-enforced accountability. Simplified event management for organizers with automated attendance tracking and reporting.\n\n## Live Deployment\n- Web App: https://pastii-hima-ti.vercel.app/\n- Target Users: HIMA-TI UNIKU members and event organizers",
+      "image_url": "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1794578525/pil9wywtzan5ke9cecgl.png",
+      "tech_stack": [
+        "Flutter",
+        "Dart",
+        "Supabase",
+        "Deno",
+        "Edge Functions",
+        "Firebase Cloud Messaging",
+        "GPS Geofencing",
+        "Biometric Auth",
+        "Riverpod",
+        "Maps API",
+        "Mobile Development",
+        "PWA"
+      ],
+      "client": "HIMA-TI Universitas Kuningan",
+      "year": "2025",
+      "link": null,
+      "github_url": null,
+      "created_at": "2026-07-23T22:38:09.837427+00:00",
+      "image_urls": [
+        "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1794578525/pil9wywtzan5ke9cecgl.png"
+      ],
+      "order_index": 2
+    },
+    {
+      "id": "648069f7-ca3b-4b21-a151-0244bae5b6d7",
+      "title": "Game Edukasi Harta Karun Angka",
+      "category": "Game Development & Education",
+      "description": "Interactive RPG math-education game registered as official Intellectual Property under DGIP Indonesia.",
+      "content": "## Project Overview\nCo-designed an interactive RPG-based math education game — \"Harta Karun Angka\" — combining gamification with learning to make mathematics engaging for students.\n\n## Intellectual Property\n- **Copyright Registration:** EC002025094494\n- **Issued by:** Directorate General of Intellectual Property (DGIP), Indonesia\n- **Registered:** July 2025\n\n## Role & Contribution\n- Co-designed game mechanics and educational content\n- Contributed to game development and interactive UX\n- Managed intellectual property registration process\n\n## Impact\nOfficially recognized intellectual property contribution to educational technology in Indonesia.",
+      "image_url": "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1792693042/dpcidlezzj6ejfypzz6d.png",
+      "tech_stack": [
+        "Game Development",
+        "Educational Technology",
+        "RPG Design",
+        "Copyright IP"
+      ],
+      "client": "Academic / Research",
+      "year": "2025",
+      "link": null,
+      "github_url": null,
+      "created_at": "2026-07-23T22:14:36.274299+00:00",
+      "image_urls": [
+        "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1792693042/dpcidlezzj6ejfypzz6d.png"
+      ],
+      "order_index": 3
+    },
+    {
+      "id": "b91dcc5e-2969-4c43-8239-7476d8f028c6",
+      "title": "HIMA-TI Official Website",
+      "category": "Web Development & Organization",
+      "description": "Official website for HIMA-TI Universitas Kuningan featuring AI assistant, organizational structure, and member portal.",
+      "content": "## Project Overview\nDeveloped the official website for HIMA-TI (Himpunan Mahasiswa Teknik Informatika) Kabinet Perkasa, Universitas Kuningan — serving as the digital hub for organizational information, activities, and member engagement.\n\n## Key Features\n- **Aira AI Assistant**: Intelligent chatbot assistant answering questions about Kabinet Perkasa, organizational structure, divisions, and contact information\n- **Organizational Dashboard**: Public-facing information about leadership, divisions, and programs\n- **Statistics Visualization**: Real-time organizational metrics and activity tracking\n- **Product Showcase**: Dedicated section highlighting HIMA-TI developed products and services\n- **Aspiration Portal**: Member feedback and suggestion submission system\n- **Member Portal**: Authenticated access for internal organizational management\n- **Responsive Design**: Mobile-first approach ensuring accessibility across devices\n\n## Technical Implementation\n- Modern web framework with server-side rendering\n- AI chatbot integration for interactive user experience\n- Role-based access control for member portal\n- Analytics integration for organizational insights\n\n## Impact\nCentralized digital presence for HIMA-TI UNIKU, improving information accessibility for students and facilitating organizational transparency. Enhanced member engagement through interactive features and streamlined communication channels.\n\n## Live Deployment\n- Production URL: https://hima-ti.uniku.ac.id/\n- Serves: HIMA-TI members, Universitas Kuningan students, and general public",
+      "image_url": "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1784847169/pkqbivei2jssfpz0xi4t.png",
+      "tech_stack": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "AI Chatbot",
+        "SSR",
+        "Authentication",
+        "Analytics",
+        "Web Development",
+        "UI/UX Design"
+      ],
+      "client": "HIMA-TI Universitas Kuningan",
+      "year": "2025",
+      "link": null,
+      "github_url": null,
+      "created_at": "2026-07-23T22:38:09.837427+00:00",
+      "image_urls": [
+        "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1784847169/pkqbivei2jssfpz0xi4t.png"
+      ],
+      "order_index": 4
+    },
+    {
+      "id": "4c6eb465-7017-4fd6-96df-b57312f30f5b",
+      "title": "LSP SCADA APP",
+      "category": "Imported from LinkedIn",
+      "description": "Sebagai pengembang web di LSP-P1 SMKN 2 Kuningan, saya merancang dan membangun LSP SCADA App, sebuah platform digital inovatif yang merevolusi proses sertifikasi profesi siswa.",
+      "content": "Proyek ini bertujuan untuk mendigitalisasi seluruh alur sertifikasi, dari pendaftaran hingga penerbitan sertifikat, yang sebelumnya dilakukan secara manual. Dengan LSP SCADA App, siswa dapat mengajukan permohonan sertifikasi, mengunggah dokumen persyaratan, dan memantau status aplikasi mereka secara real-time. Aplikasi ini juga menyediakan modul untuk asesor dalam melakukan penilaian dan verifikasi secara efisien. Hasilnya adalah proses sertifikasi yang jauh lebih cepat, transparan, dan efisien, mendukung SMKN 2 Kuningan dalam menghasilkan lulusan yang siap bersaing di dunia kerja dengan kualifikasi profesional yang diakui.",
+      "image_url": "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1784847522/zsduwkchm0bxqythrgcp.png",
+      "tech_stack": [
+        ""
+      ],
+      "client": "Personal / Imported",
+      "year": "2024",
+      "link": null,
+      "github_url": null,
+      "created_at": "2026-07-10T07:27:36.690898+00:00",
+      "image_urls": [
+        "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1784847522/zsduwkchm0bxqythrgcp.png"
+      ],
+      "order_index": 5
+    },
+    {
+      "id": "964a97f1-fc9b-4e29-85ef-fd47cc965a66",
+      "title": "Digital Bank Raksa",
+      "category": "PROYEK KOMERSIAL",
+      "description": "Sistem perbankan online untuk penanganan pengaduan nasabah, pengajuan kredit secara digital, serta pembukaan rekening.",
+      "content": "Di era di mana waktu menjadi aset paling berharga, efisiensi dalam mengelola keuangan bukan lagi sekadar pilihan, melainkan sebuah kebutuhan. Selama ini, kita terbiasa meluangkan waktu khusus di tengah kesibukan hanya untuk datang ke kantor cabang, mengantre, dan mengisi tumpukan formulir fisik demi membuka rekening tabungan atau mengajukan kredit. Tidak jarang pula, aktivitas harian kita terhenti sejenak ketika tim marketing kami datang melakukan kunjungan door-to-door untuk membantu proses administrasi Anda secara manual. Kami sangat menghargai setiap jabat tangan dan interaksi personal tersebut, namun kami juga memahami bahwa mobilitas Anda begitu tinggi dan berharga.  \n\nSebagai bentuk komitmen nyata untuk tumbuh bersama kesejahteraan masyarakat, PT. BPR Raksa Wacana Agri Purnama mengambil langkah strategis yang adaptif. Melalui kehadiran platform Digital Bank Raksa, kami merancang ulang seluruh ekosistem layanan perbankan tradisional menjadi lebih modern, responsif, dan mudah diakses. Langkah digitalisasi ini bukan berarti kami mengurangi esensi kedekatan dengan nasabah, melainkan cara kami untuk selalu hadir 24/7 di sisi Anda. Kami ingin memastikan bahwa kehangatan dan keamanan layanan yang biasa Anda rasakan di kantor cabang kini dapat bermigrasi dengan sempurna ke dalam layar ponsel Anda.\n\nKini, kenyamanan finansial mutlak ada di tangan Anda tanpa batas jarak dan waktu. Mulai dari pembukaan rekening tabungan baru, pengajuan deposito, hingga layanan pengaduan nasabah dapat diselesaikan hanya dalam beberapa ketukan jari secara online. Anda tidak perlu lagi cemas memikirkan berkas fisik yang tertinggal atau mencocokkan waktu dengan jam kerja kantor. Format platform yang intuitif dan aman ini memastikan seluruh data administratif diproses secara instan, transparan, dan rahasia, memberikan Anda kendali penuh atas keputusan finansial harian secara mandiri.\n\nLebih jauh lagi, bagi Anda yang sedang merencanakan ekspansi usaha atau pemenuhan kebutuhan personal, platform ini terintegrasi langsung dengan sistem Kredit Raksa Analytica. Melalui backend analitis yang pintar, proses pengajuan kredit konsumtif kini menjadi jauh lebih praktis dan objektif. Tim marketing kami tidak lagi harus mendatangi rumah Anda secara manual hanya untuk mengumpulkan berkas; Anda cukup mengunggah dokumen persyaratan langsung ke sistem, dan tim analis kami akan segera melakukan tindak lanjut dengan cepat. Bersama Digital Bank Raksa, mari kita tinggalkan kerumitan cara lama dan melangkah pasti menuju masa depan perbankan yang lebih cerdas, ringkas, dan tepercaya.",
+      "image_url": "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783668568/cpezjuo93lqirexqkvzb.png",
+      "tech_stack": [
+        "PHP",
+        "LARAVEL",
+        "MYSQL"
+      ],
+      "client": "Bank Raksa Indonesia",
+      "year": "2024",
+      "link": "https://e-digital-bank.rwap.co.id/",
+      "github_url": null,
+      "created_at": "2026-05-29T17:09:03.264075+00:00",
+      "image_urls": [
+        "https://res.cloudinary.com/tabpnp3a/image/upload/f_auto,q_auto/v1783668568/cpezjuo93lqirexqkvzb.png"
+      ],
+      "order_index": 6
+    },
+    {
+      "id": "3e882d70-18a3-4ab8-ba4e-b5cd1d3c1c36",
+      "title": "Smart Coffee Monitoring (IoT)",
+      "category": "IoT & Smart Agriculture",
+      "description": "IoT-based drip irrigation and monitoring system that bridges embedded hardware and web software to increase coffee farmer productivity.",
+      "content": "## Project Overview\nCo-developed an IoT-based drip irrigation and monitoring system — sensors and embedded controllers on the atoms side, a web dashboard on the bits side — that measurably increased productivity for coffee farmers.\n\n## Hardware Components\n- Embedded controllers (ESP32/Arduino)\n- Soil moisture sensors\n- Environmental monitoring sensors (temperature, humidity)\n- Automated drip irrigation system\n- LoRa network integration for remote connectivity\n\n## Software Components\n- Real-time web dashboard for monitoring\n- Data visualization and analytics\n- Remote control interface\n- Alert system for critical conditions\n\n## Impact\nMeasurably increased productivity for coffee farmers through automated irrigation scheduling and real-time environmental monitoring.",
+      "image_url": "",
+      "tech_stack": [
+        "ESP32",
+        "Arduino",
+        "IoT",
+        "LoRa",
+        "Sensor Integration",
+        "Laravel",
+        "PHP",
+        "MySQL",
+        "JavaScript",
+        "Real-time Dashboard"
+      ],
+      "client": "Research Project",
+      "year": "2024",
+      "link": null,
+      "github_url": null,
+      "created_at": "2026-07-23T22:14:36.274299+00:00",
+      "image_urls": [],
+      "order_index": 7
+    },
+    {
+      "id": "4179be9a-c38d-4c92-8528-ad1682ff40d2",
+      "title": "HaiPOS",
+      "category": "Point of Sale & Business",
+      "description": "Independently developed Point-of-Sale application for local retail management.",
+      "content": "## Project Overview\nIndependently developed HaiPOS — a Point-of-Sale application designed for local retail management, streamlining inventory tracking, transaction recording, and sales reporting for small businesses.\n\n## Key Features\n- Real-time transaction processing\n- Inventory management and stock tracking\n- Sales analytics and reporting dashboard\n- User-friendly interface for non-technical operators\n\n## Role & Contribution\n- Full-stack development (solo project)\n- Requirements gathering from local retail users\n- UI/UX design and implementation\n- Deployment and user support\n\n## Impact\nProvided local businesses with an affordable, custom-built POS solution replacing manual paper-based tracking.",
+      "image_url": "",
+      "tech_stack": [
+        "Laravel",
+        "PHP",
+        "MySQL",
+        "JavaScript",
+        "POS System",
+        "Full-Stack"
+      ],
+      "client": "Personal Project",
+      "year": "2024",
+      "link": null,
+      "github_url": null,
+      "created_at": "2026-07-23T22:14:36.274299+00:00",
+      "image_urls": [],
+      "order_index": 8
+    },
+    {
+      "id": "bd9e7beb-29a3-4fe4-bbe5-e89c481cf463",
+      "title": "Plesiranku",
+      "category": "Web Platform & Tourism",
+      "description": "Tourism web platform promoting regional destinations in Kuningan, West Java.",
+      "content": "## Project Overview\nIndependently developed Plesiranku — a tourism web platform dedicated to promoting regional destinations in Kuningan, West Java, providing travelers with comprehensive information about local attractions.\n\n## Key Features\n- Destination listing with detailed information\n- Interactive location mapping\n- Photo galleries and visitor reviews\n- Responsive design for mobile travelers\n\n## Role & Contribution\n- Full-stack development (solo project)\n- Content curation for local destinations\n- UI/UX design with mobile-first approach\n- Deployment and maintenance\n\n## Impact\nPromoted regional tourism in Kuningan through digital channels, supporting local tourism economy.",
+      "image_url": "",
+      "tech_stack": [
+        "Laravel",
+        "PHP",
+        "MySQL",
+        "JavaScript",
+        "Tailwind CSS",
+        "Web Development"
+      ],
+      "client": "Personal Project",
+      "year": "2024",
+      "link": null,
+      "github_url": null,
+      "created_at": "2026-07-23T22:14:36.274299+00:00",
+      "image_urls": [],
+      "order_index": 9
+    },
+    {
+      "id": "0c46aa2a-a573-44bc-aea8-fa4dc3859113",
+      "title": "REThreee (Eco-Friendly Marketplace)",
+      "category": "Business & Social Impact",
+      "description": "Co-founded digital marketplace connecting recycled-product artisans to buyers. Winner of Business Plan Competition and Astra Vocapreneur finalist.",
+      "content": "## Project Overview\nCo-founded and built REThreee — a digital marketplace connecting recycled-product artisans to conscious buyers, promoting circular economy and sustainable living.\n\n## Key Achievements\n- **1st Place Winner** — Business Plan Competition, Universitas Kuningan (Mar 2023)\n- **Finalist** — Astra Vocapreneur Program, PT Astra International Tbk (Jul 2023)\n\n## Role & Contribution\n- Co-founder and full-stack developer\n- Built the marketplace platform from concept to MVP\n- Developed business model and go-to-market strategy\n- Led digital strategy and UI/UX design\n\n## Impact\nEmpowered local recycled-product artisans with a digital sales channel, bridging sustainability with technology.",
+      "image_url": "",
+      "tech_stack": [
+        "Laravel",
+        "PHP",
+        "MySQL",
+        "JavaScript",
+        "Figma",
+        "UI/UX Design"
+      ],
+      "client": "Personal / Co-Founded",
+      "year": "2023",
+      "link": null,
+      "github_url": null,
+      "created_at": "2026-07-23T22:14:36.274299+00:00",
+      "image_urls": [],
+      "order_index": 10
+    },
+    {
+      "id": "cbb64db2-1305-4b0b-8500-65bfa5621629",
+      "title": "Kredit Raksa Analytica",
+      "category": "PROYEK KOMERSIAL",
+      "description": "Otomatisasi Analisis Kelayakan Kredit yang Presisi dan Objektif",
+      "content": "Sebagai pengembang di balik platform ini, saya menyadari bahwa hambatan terbesar dalam proses pengajuan kredit konsumtif tradisional terletak pada lamanya waktu yang dihabiskan untuk melakukan validasi berkas secara manual. Oleh karena itu, saya merancang Kredit Raksa Analytica sebagai mesin pintar berbasis web yang berfungsi menyederhanakan, mempercepat, dan meningkatkan akurasi penilaian kelayakan setiap calon nasabah. Aplikasi ini tidak sekadar menyimpan data, melainkan bekerja aktif memproses indikator keuangan krusial untuk menghasilkan keputusan kredit yang jauh lebih terukur, cepat, dan bebas dari bias penilaian manusia.  \n\nFokus utama yang saya bangun dalam sistem ini adalah kemampuan komputasi untuk menganalisis kapasitas bayar (repayment capacity) calon nasabah secara mendalam. Kredit Raksa Analytica secara otomatis mengalkulasi rasio utang terhadap pendapatan, melacak riwayat finansial, hingga mengukur nilai likuiditas dari agunan yang dijaminkan. Melalui pendekatan berbasis data ini, sistem dapat langsung memetakan profil risiko nasabah dan memberikan rekomendasi keputusan yang objektif, sehingga risiko terjadinya kredit bermasalah (NPL) dapat ditekan sejak tahap awal pengajuan.  \n\nTidak hanya menilai aspek kelayakan dasar, saya juga menyuntikkan algoritma khusus untuk menentukan batas nominal kredit (plafon) yang ideal bagi setiap individu. Berdasarkan kalkulasi silang antara nilai pasar agunan yang disesuaikan (haircut) dengan sisa pendapatan bersih nasabah, aplikasi ini akan merekomendasikan angka nominal pengajuan yang paling aman dan rasional. Fitur penentuan kelayakan nominal ini memastikan bahwa fasilitas kredit konsumtif yang diberikan benar-benar sesuai dengan kapasitas riil nasabah, menjaga keseimbangan likuiditas bank, sekaligus melindungi nasabah dari risiko gagal bayar di kemudian hari.  \n\nDengan mengintegrasikan seluruh alur kerja ini ke dalam satu dasbor yang dinamis, saya berhasil memangkas birokrasi peninjauan kredit yang tadinya memakan waktu berhari-hari menjadi jauh lebih ringkas. Kredit Raksa Analytica adalah solusi teknologi yang saya bangun untuk mentransformasi sistem analisis konvensional menjadi sebuah ekosistem digital yang cerdas. Melalui aplikasi ini, saya ingin memastikan bahwa PT. BPR Raksa Wacana Agri Purnama memiliki keunggulan kompetitif dalam menyalurkan kredit konsumtif secara aman, efisien, dan tepat sasaran.  ",
+      "image_url": "https://myciozcwwvziuqlqxhpq.supabase.co/storage/v1/object/public/portfolio-media/projects/0.2161669911915305.avif",
+      "tech_stack": [
+        "PHP",
+        "LARAVEL",
+        "MYSQL"
+      ],
+      "client": "PT. BPR Raksa Wacana Agri Purnama",
+      "year": "2023",
+      "link": "#",
+      "github_url": "",
+      "created_at": "2026-05-30T12:08:23.580542+00:00",
+      "image_urls": [],
+      "order_index": 11
+    }
+  ]
+}

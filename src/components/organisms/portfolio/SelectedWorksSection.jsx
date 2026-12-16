@@ -225,133 +225,162 @@ function PostageStampSticker({ className = '' }) {
   );
 }
 
-// Mini Glossy Flame Sticker
-function MiniFlameIcon({ className = 'w-5 h-5' }) {
+// Mini HD Glossy Flame Emoji (Borderless 3D Clearcoat)
+function MiniFlameIcon({ className = 'w-8 h-8' }) {
   return (
     <svg className={className} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="miniFlameOuter" x1="20" y1="8" x2="44" y2="58" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FF922B" />
-          <stop offset="55%" stopColor="#FF5500" />
-          <stop offset="100%" stopColor="#C92A2A" />
-        </linearGradient>
-        <linearGradient id="miniFlameInner" x1="26" y1="28" x2="34" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFF3BF" />
-          <stop offset="100%" stopColor="#FCC419" />
+        <radialGradient id="miniFlameOuter" cx="38%" cy="32%" r="72%">
+          <stop offset="0%" stopColor="#FFB84D" />
+          <stop offset="45%" stopColor="#FF6200" />
+          <stop offset="100%" stopColor="#C81E1E" />
+        </radialGradient>
+        <radialGradient id="miniFlameInner" cx="42%" cy="35%" r="65%">
+          <stop offset="0%" stopColor="#FFFBEB" />
+          <stop offset="55%" stopColor="#FFE066" />
+          <stop offset="100%" stopColor="#F59F00" />
+        </radialGradient>
+        <linearGradient id="miniFlameShine" x1="16" y1="10" x2="40" y2="48" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="white" stopOpacity="0.65" />
+          <stop offset="55%" stopColor="white" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path
-        d="M32 6 C32 6 48 22 48 37 C48 49 39 58 28 58 C17 58 12 48 12 38 C12 27 22 18 24 10 C24 10 30 16 30 22 C30 15 32 6 32 6 Z"
+        d="M32 5 C32 5 50 21 50 37 C50 50 40 59 29 59 C17 59 11 49 11 38 C11 26 21 17 24 9 C24 9 30 15 30 22 C30 14 32 5 32 5 Z"
         fill="url(#miniFlameOuter)"
-        stroke="white"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
       />
       <path
-        d="M30 28 C30 28 38 36 38 44 C38 50 34 54 28 54 C23 54 20 49 20 44 C20 38 26 34 30 28 Z"
+        d="M30 27 C30 27 40 35 40 44 C40 51 35 55 29 55 C23 55 19 50 19 44 C19 37 26 33 30 27 Z"
         fill="url(#miniFlameInner)"
       />
-      <ellipse cx="26" cy="30" rx="3.5" ry="6" transform="rotate(-15 26 30)" fill="white" opacity="0.45" />
+      <path
+        d="M32 7 C32 7 44 19 46 31 C40 24 31 23 24 32 C17 40 16 48 16 48 C13 44 13 36 16 28 C19 20 24 14 25 11 C25 11 30 17 30 22 C30 15 32 7 32 7 Z"
+        fill="url(#miniFlameShine)"
+      />
+      <ellipse cx="25" cy="34" rx="2.6" ry="5.5" transform="rotate(-14 25 34)" fill="white" opacity="0.55" />
     </svg>
   );
 }
 
-// Mini Glossy Purple Star Sticker
-function MiniStarIcon({ className = 'w-5 h-5' }) {
+// Mini HD Glossy Purple Star Emoji (Borderless 3D Clearcoat)
+function MiniStarIcon({ className = 'w-8 h-8' }) {
   return (
     <svg className={className} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="miniStarGrad" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#A5B4FC" />
-          <stop offset="50%" stopColor="#6366F1" />
-          <stop offset="100%" stopColor="#4338CA" />
+        <radialGradient id="miniStarGrad" cx="34%" cy="24%" r="75%">
+          <stop offset="0%" stopColor="#C7D2FE" />
+          <stop offset="42%" stopColor="#6366F1" />
+          <stop offset="100%" stopColor="#3730A3" />
+        </radialGradient>
+        <linearGradient id="miniStarShine" x1="32" y1="6" x2="32" y2="38" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="white" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path
-        d="M32 6 L39 23 L57 25 L43 37 L47 55 L32 45 L17 55 L21 37 L7 25 L25 23 Z"
+        d="M32 5 L40 22 L59 25 L45 38 L48 57 L32 47 L16 57 L19 38 L5 25 L24 22 Z"
         fill="url(#miniStarGrad)"
-        stroke="white"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
       />
-      <path d="M32 10 L36 22 L20 25 Z" fill="white" opacity="0.32" />
-      <circle cx="27" cy="31" r="2.4" fill="white" />
-      <circle cx="37" cy="31" r="2.4" fill="white" />
+      <path
+        d="M32 6 L39 22 L56 25 L43 32 C37 29 27 29 21 32 L8 25 L25 22 Z"
+        fill="url(#miniStarShine)"
+      />
+      <circle cx="26.5" cy="33" r="2.7" fill="#1E1B4B" />
+      <circle cx="37.5" cy="33" r="2.7" fill="#1E1B4B" />
+      <circle cx="25.6" cy="32" r="1" fill="white" />
+      <circle cx="36.6" cy="32" r="1" fill="white" />
     </svg>
   );
 }
 
-// Mini Glossy Berries Icon
-function MiniBerriesIcon({ className = 'w-5 h-5' }) {
+// Mini HD Glossy Berries Emoji (Borderless 3D Clearcoat)
+function MiniBerriesIcon({ className = 'w-8 h-8' }) {
   return (
     <svg className={className} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <radialGradient id="berryBlue" cx="35%" cy="30%" r="65%">
-          <stop offset="0%" stopColor="#A5B4FC" />
-          <stop offset="60%" stopColor="#6366F1" />
-          <stop offset="100%" stopColor="#3730A3" />
+        <radialGradient id="berryBlue" cx="32%" cy="26%" r="72%">
+          <stop offset="0%" stopColor="#C7D2FE" />
+          <stop offset="45%" stopColor="#6366F1" />
+          <stop offset="100%" stopColor="#312E81" />
         </radialGradient>
-        <radialGradient id="berryRed" cx="35%" cy="30%" r="65%">
-          <stop offset="0%" stopColor="#FDA4AF" />
-          <stop offset="60%" stopColor="#F43F5E" />
-          <stop offset="100%" stopColor="#BE123C" />
+        <radialGradient id="berryRed" cx="32%" cy="26%" r="72%">
+          <stop offset="0%" stopColor="#FECDD3" />
+          <stop offset="45%" stopColor="#F43F5E" />
+          <stop offset="100%" stopColor="#9F1239" />
         </radialGradient>
+        <linearGradient id="berryLeaf" x1="24" y1="14" x2="42" y2="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#6EE7B7" />
+          <stop offset="55%" stopColor="#10B981" />
+          <stop offset="100%" stopColor="#047857" />
+        </linearGradient>
       </defs>
-      <circle cx="26" cy="36" r="14" fill="url(#berryBlue)" stroke="white" strokeWidth="3" />
-      <circle cx="43" cy="38" r="11" fill="url(#berryRed)" stroke="white" strokeWidth="3" />
-      <ellipse cx="21" cy="30" rx="4" ry="2.2" transform="rotate(-30 21 30)" fill="white" opacity="0.65" />
-      <ellipse cx="39" cy="33" rx="3" ry="1.8" transform="rotate(-30 39 33)" fill="white" opacity="0.65" />
-      <ellipse cx="32" cy="19" rx="8" ry="4.5" transform="rotate(-18 32 19)" fill="#10B981" />
+      <ellipse cx="34" cy="18" rx="9" ry="4.8" transform="rotate(-20 34 18)" fill="url(#berryLeaf)" />
+      <ellipse cx="31" cy="16.8" rx="4.5" ry="1.6" transform="rotate(-20 31 16.8)" fill="white" opacity="0.45" />
+      <circle cx="24" cy="38" r="15.5" fill="url(#berryBlue)" />
+      <circle cx="43" cy="40" r="12.5" fill="url(#berryRed)" />
+      <ellipse cx="18.5" cy="31" rx="4.8" ry="2.6" transform="rotate(-32 18.5 31)" fill="white" opacity="0.72" />
+      <ellipse cx="38.5" cy="34" rx="3.8" ry="2" transform="rotate(-32 38.5 34)" fill="white" opacity="0.72" />
     </svg>
   );
 }
 
-// Mini Glossy Purple Cat Icon
-function MiniPurpleCatIcon({ className = 'w-5 h-5' }) {
+// Mini HD Glossy Purple Cat Emoji (Borderless 3D Clearcoat)
+function MiniPurpleCatIcon({ className = 'w-8 h-8' }) {
   return (
     <svg className={className} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <radialGradient id="miniCatGrad" cx="35%" cy="28%" r="70%">
-          <stop offset="0%" stopColor="#A5B4FC" />
-          <stop offset="55%" stopColor="#6366F1" />
-          <stop offset="100%" stopColor="#3730A3" />
+        <radialGradient id="miniCatGrad" cx="34%" cy="24%" r="74%">
+          <stop offset="0%" stopColor="#C7D2FE" />
+          <stop offset="45%" stopColor="#6366F1" />
+          <stop offset="100%" stopColor="#312E81" />
         </radialGradient>
+        <linearGradient id="miniCatShine" x1="32" y1="10" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="white" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
+        </linearGradient>
       </defs>
       <path
-        d="M14 26 L18 10 L29 19 C31 18 33 18 35 19 L46 10 L50 26 C55 33 55 43 49 50 C41 56 23 56 15 50 C9 43 9 33 14 26 Z"
+        d="M12 26 L17 8 L29 18 C31 17 33 17 35 18 L47 8 L52 26 C57 34 57 45 50 52 C41 59 23 59 14 52 C7 45 7 34 12 26 Z"
         fill="url(#miniCatGrad)"
-        stroke="white"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
       />
-      <ellipse cx="28" cy="24" rx="10" ry="4.5" fill="white" opacity="0.3" />
-      <circle cx="25" cy="35" r="2.6" fill="white" />
-      <circle cx="39" cy="35" r="2.6" fill="white" />
+      <ellipse cx="32" cy="24" rx="16" ry="7.5" fill="url(#miniCatShine)" />
+      <circle cx="24" cy="36" r="3.4" fill="white" />
+      <circle cx="40" cy="36" r="3.4" fill="white" />
+      <circle cx="23.5" cy="36" r="1.8" fill="#1E1B4B" />
+      <circle cx="39.5" cy="36" r="1.8" fill="#1E1B4B" />
+      <circle cx="22.8" cy="35.1" r="0.7" fill="white" />
+      <circle cx="38.8" cy="35.1" r="0.7" fill="white" />
     </svg>
   );
 }
 
-// Mini Glossy Globe Icon with Cute Eyes
-function MiniGlobeIcon({ className = 'w-5 h-5' }) {
+// Mini HD Glossy Globe Emoji (Borderless 3D Clearcoat)
+function MiniGlobeIcon({ className = 'w-8 h-8' }) {
   return (
     <svg className={className} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <radialGradient id="miniGlobeGrad" cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="65%" stopColor="#E0F2FE" />
-          <stop offset="100%" stopColor="#BAE6FD" />
+        <radialGradient id="miniGlobeGrad" cx="32%" cy="24%" r="74%">
+          <stop offset="0%" stopColor="#93C5FD" />
+          <stop offset="48%" stopColor="#3B82F6" />
+          <stop offset="100%" stopColor="#1D4ED8" />
         </radialGradient>
+        <linearGradient id="miniGlobeShine" x1="32" y1="8" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="white" stopOpacity="0.68" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
+        </linearGradient>
       </defs>
-      <circle cx="32" cy="32" r="22" fill="url(#miniGlobeGrad)" stroke="#2563EB" strokeWidth="3.5" />
-      <ellipse cx="32" cy="32" rx="11" ry="22" stroke="#2563EB" strokeWidth="2.5" />
-      <line x1="10" y1="32" x2="54" y2="32" stroke="#2563EB" strokeWidth="2.5" />
-      <line x1="13" y1="21" x2="51" y2="21" stroke="#2563EB" strokeWidth="2" />
-      <line x1="13" y1="43" x2="51" y2="43" stroke="#2563EB" strokeWidth="2" />
-      <ellipse cx="25" cy="20" rx="8" ry="4" transform="rotate(-20 25 20)" fill="white" opacity="0.7" />
-      <circle cx="27" cy="29" r="3.5" fill="white" stroke="#1E3A8A" strokeWidth="2" />
-      <circle cx="37" cy="29" r="3.5" fill="white" stroke="#1E3A8A" strokeWidth="2" />
-      <circle cx="27.5" cy="29" r="1.5" fill="#1E3A8A" />
-      <circle cx="37.5" cy="29" r="1.5" fill="#1E3A8A" />
+      <circle cx="32" cy="32" r="24" fill="url(#miniGlobeGrad)" />
+      <ellipse cx="32" cy="32" rx="11.5" ry="23" stroke="white" strokeOpacity="0.45" strokeWidth="2" />
+      <line x1="9" y1="32" x2="55" y2="32" stroke="white" strokeOpacity="0.45" strokeWidth="2" />
+      <line x1="12" y1="21" x2="52" y2="21" stroke="white" strokeOpacity="0.35" strokeWidth="1.6" />
+      <line x1="12" y1="43" x2="52" y2="43" stroke="white" strokeOpacity="0.35" strokeWidth="1.6" />
+      <ellipse cx="30" cy="18" rx="14" ry="8" fill="url(#miniGlobeShine)" />
+      <circle cx="26" cy="31" r="3.4" fill="white" />
+      <circle cx="38" cy="31" r="3.4" fill="white" />
+      <circle cx="26.5" cy="31" r="1.7" fill="#1E3A8A" />
+      <circle cx="38.5" cy="31" r="1.7" fill="#1E3A8A" />
+      <circle cx="25.8" cy="30.2" r="0.7" fill="white" />
+      <circle cx="37.8" cy="30.2" r="0.7" fill="white" />
     </svg>
   );
 }
@@ -493,39 +522,12 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
                   <CoralCatPocketSticker className="w-full h-full" />
                 </div>
 
-                {/* Bottom-Left 3 Overlapping Circular Sticker Pills + Count */}
+                {/* Bottom-Left 3 Standalone HD Glossy Mini Emojis + Count */}
                 <div className="absolute bottom-4 left-4 sm:bottom-5 sm:left-5 flex items-center gap-3">
-                  <div className="flex items-center -space-x-2.5">
-                    <div
-                      className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full border-[2.5px] border-white ring-1 ring-black/[0.06] flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-0.5"
-                      style={{
-                        background: 'radial-gradient(circle at 32% 25%, #FFF1F7 0%, #FCE7F3 52%, #F9A8D4 100%)',
-                        boxShadow: '0 4px 10px rgba(0,0,0,0.12), inset 0 2px 3px rgba(255,255,255,0.95), inset 0 -2px 4px rgba(190,24,93,0.16)'
-                      }}
-                    >
-                      <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0.5 h-3.5 rounded-full bg-gradient-to-b from-white/85 to-white/0" />
-                      <MiniBerriesIcon className="w-5 h-5 relative z-10 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)]" />
-                    </div>
-                    <div
-                      className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full border-[2.5px] border-white ring-1 ring-black/[0.06] flex items-center justify-center transition-transform duration-300 delay-75 group-hover:-translate-y-1"
-                      style={{
-                        background: 'radial-gradient(circle at 32% 25%, #F5F7FF 0%, #E0E7FF 52%, #A5B4FC 100%)',
-                        boxShadow: '0 4px 10px rgba(0,0,0,0.12), inset 0 2px 3px rgba(255,255,255,0.95), inset 0 -2px 4px rgba(67,56,202,0.18)'
-                      }}
-                    >
-                      <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0.5 h-3.5 rounded-full bg-gradient-to-b from-white/85 to-white/0" />
-                      <MiniStarIcon className="w-5 h-5 relative z-10 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)]" />
-                    </div>
-                    <div
-                      className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full border-[2.5px] border-white ring-1 ring-black/[0.06] flex items-center justify-center transition-transform duration-300 delay-150 group-hover:-translate-y-0.5"
-                      style={{
-                        background: 'radial-gradient(circle at 32% 25%, #F0FDF4 0%, #DCFCE7 52%, #86EFAC 100%)',
-                        boxShadow: '0 4px 10px rgba(0,0,0,0.12), inset 0 2px 3px rgba(255,255,255,0.95), inset 0 -2px 4px rgba(21,128,61,0.16)'
-                      }}
-                    >
-                      <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0.5 h-3.5 rounded-full bg-gradient-to-b from-white/85 to-white/0" />
-                      <MiniFlameIcon className="w-5 h-5 relative z-10 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)]" />
-                    </div>
+                  <div className="flex items-center gap-1.5">
+                    <MiniBerriesIcon className="w-7 h-7 sm:w-8 sm:h-8 -rotate-6 drop-shadow-[0_4px_6px_rgba(79,70,229,0.22)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-12" />
+                    <MiniStarIcon className="w-7 h-7 sm:w-8 sm:h-8 rotate-3 drop-shadow-[0_4px_6px_rgba(99,102,241,0.24)] transition-transform duration-300 delay-75 group-hover:-translate-y-1 group-hover:rotate-12" />
+                    <MiniFlameIcon className="w-7 h-7 sm:w-8 sm:h-8 -rotate-3 drop-shadow-[0_4px_6px_rgba(234,88,12,0.26)] transition-transform duration-300 delay-150 group-hover:-translate-y-0.5 group-hover:scale-105" />
                   </div>
                   <span className="text-[11px] font-mono font-medium text-gray-500 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 flex items-center gap-1">
                     Explore {projectsList.length} works <ArrowUpRight className="w-3.5 h-3.5 text-[#FF5500]" />
@@ -617,39 +619,12 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
                   <PostageStampSticker className="w-full h-full" />
                 </div>
 
-                {/* Bottom-Left 3 Overlapping Circular Sticker Pills + Count */}
+                {/* Bottom-Left 3 Standalone HD Glossy Mini Emojis + Count */}
                 <div className="absolute bottom-4 left-4 sm:bottom-5 sm:left-5 flex items-center gap-3">
-                  <div className="flex items-center -space-x-2.5">
-                    <div
-                      className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full border-[2.5px] border-white ring-1 ring-black/[0.06] flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-0.5"
-                      style={{
-                        background: 'radial-gradient(circle at 32% 25%, #FFF7ED 0%, #FFEDD5 52%, #FDBA74 100%)',
-                        boxShadow: '0 4px 10px rgba(0,0,0,0.12), inset 0 2px 3px rgba(255,255,255,0.95), inset 0 -2px 4px rgba(194,65,12,0.16)'
-                      }}
-                    >
-                      <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0.5 h-3.5 rounded-full bg-gradient-to-b from-white/85 to-white/0" />
-                      <MiniPurpleCatIcon className="w-5 h-5 relative z-10 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)]" />
-                    </div>
-                    <div
-                      className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full border-[2.5px] border-white ring-1 ring-black/[0.06] flex items-center justify-center transition-transform duration-300 delay-75 group-hover:-translate-y-1"
-                      style={{
-                        background: 'radial-gradient(circle at 32% 25%, #EFF6FF 0%, #DBEAFE 52%, #93C5FD 100%)',
-                        boxShadow: '0 4px 10px rgba(0,0,0,0.12), inset 0 2px 3px rgba(255,255,255,0.95), inset 0 -2px 4px rgba(29,78,216,0.16)'
-                      }}
-                    >
-                      <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0.5 h-3.5 rounded-full bg-gradient-to-b from-white/85 to-white/0" />
-                      <MiniGlobeIcon className="w-5 h-5 relative z-10 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)]" />
-                    </div>
-                    <div
-                      className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full border-[2.5px] border-white ring-1 ring-black/[0.06] flex items-center justify-center transition-transform duration-300 delay-150 group-hover:-translate-y-0.5"
-                      style={{
-                        background: 'radial-gradient(circle at 32% 25%, #FAF5FF 0%, #F3E8FF 52%, #D8B4FE 100%)',
-                        boxShadow: '0 4px 10px rgba(0,0,0,0.12), inset 0 2px 3px rgba(255,255,255,0.95), inset 0 -2px 4px rgba(126,34,206,0.16)'
-                      }}
-                    >
-                      <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0.5 h-3.5 rounded-full bg-gradient-to-b from-white/85 to-white/0" />
-                      <MiniFlameIcon className="w-5 h-5 relative z-10 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)]" />
-                    </div>
+                  <div className="flex items-center gap-1.5">
+                    <MiniPurpleCatIcon className="w-7 h-7 sm:w-8 sm:h-8 -rotate-6 drop-shadow-[0_4px_6px_rgba(79,70,229,0.24)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-12" />
+                    <MiniGlobeIcon className="w-7 h-7 sm:w-8 sm:h-8 rotate-3 drop-shadow-[0_4px_6px_rgba(37,99,235,0.24)] transition-transform duration-300 delay-75 group-hover:-translate-y-1 group-hover:rotate-12" />
+                    <MiniFlameIcon className="w-7 h-7 sm:w-8 sm:h-8 -rotate-3 drop-shadow-[0_4px_6px_rgba(234,88,12,0.26)] transition-transform duration-300 delay-150 group-hover:-translate-y-0.5 group-hover:scale-105" />
                   </div>
                   <span className="text-[11px] font-mono font-medium text-gray-500 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 flex items-center gap-1">
                     View {bentoCertificates.length} credentials <ArrowUpRight className="w-3.5 h-3.5 text-[#FF5500]" />

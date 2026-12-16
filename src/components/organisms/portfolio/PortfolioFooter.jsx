@@ -2,105 +2,121 @@ import React from 'react';
 import { ArrowUp } from 'lucide-react';
 import { ScrollReveal } from '../../atoms/ScrollReveal';
 
-/* ─── HD Contoured Die-Cut Vinyl Programming Stickers ────────────────────── */
+/* ─── HD Glossy Clearcoat Die-Cut Vinyl Stickers (Lanyard Finish) ────────── */
 
 const stickerWrapperClass =
-  'filter drop-shadow-[0_2px_2px_rgba(0,0,0,0.36)] drop-shadow-[0_12px_22px_rgba(120,25,0,0.28)] hover:scale-110 transition-transform duration-300 cursor-pointer select-none';
+  'filter drop-shadow-[0_2px_3px_rgba(0,0,0,0.34)] drop-shadow-[0_14px_24px_rgba(120,25,0,0.30)] hover:scale-110 hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer select-none';
 
-// 1. React Sticker (True Atom-Shaped Contoured Die-Cut Vinyl Sticker)
+// 1. React Sticker (HD Clearcoat Epoxy Atom Die-Cut Vinyl Sticker)
 function ReactSticker({ className = '' }) {
   return (
     <div className={`${stickerWrapperClass} ${className}`}>
-      <svg width="100%" height="100%" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg width="100%" height="100%" viewBox="0 0 140 144" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="reactCoreGrad" x1="20" y1="20" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#282C34" />
-            <stop offset="100%" stopColor="#12151C" />
+          <radialGradient id="reactCoreGrad" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#323846" />
+            <stop offset="55%" stopColor="#1A1E28" />
+            <stop offset="100%" stopColor="#0D1017" />
+          </radialGradient>
+          <linearGradient id="reactCyanGrad" x1="20" y1="20" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#B8F4FF" />
+            <stop offset="45%" stopColor="#00E0FF" />
+            <stop offset="100%" stopColor="#0094D4" />
           </linearGradient>
-          <linearGradient id="reactCyanGrad" x1="25" y1="25" x2="115" y2="115" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#7CE8FF" />
-            <stop offset="50%" stopColor="#00D8FF" />
-            <stop offset="100%" stopColor="#00A8E8" />
+          <linearGradient id="reactVinylGloss" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="white" stopOpacity="0.72" />
+            <stop offset="28%" stopColor="white" stopOpacity="0.24" />
+            <stop offset="44%" stopColor="white" stopOpacity="0" />
+            <stop offset="84%" stopColor="black" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="white" stopOpacity="0.22" />
           </linearGradient>
-          <linearGradient id="reactVinylGloss" x1="15" y1="15" x2="95" y2="95" gradientUnits="userSpaceOnUse">
+          <linearGradient id="reactDomeShine" x1="70" y1="16" x2="70" y2="74" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="white" stopOpacity="0.52" />
-            <stop offset="32%" stopColor="white" stopOpacity="0.18" />
-            <stop offset="48%" stopColor="white" stopOpacity="0" />
-            <stop offset="100%" stopColor="black" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="white" stopOpacity="0" />
           </linearGradient>
           <clipPath id="reactStickerClip">
-            <ellipse cx="70" cy="70" rx="50" ry="24" />
-            <ellipse cx="70" cy="70" rx="50" ry="24" transform="rotate(60 70 70)" />
-            <ellipse cx="70" cy="70" rx="50" ry="24" transform="rotate(120 70 70)" />
+            <ellipse cx="70" cy="70" rx="51" ry="25" />
+            <ellipse cx="70" cy="70" rx="51" ry="25" transform="rotate(60 70 70)" />
+            <ellipse cx="70" cy="70" rx="51" ry="25" transform="rotate(120 70 70)" />
           </clipPath>
         </defs>
 
-        {/* 3D Vinyl Paper Thickness Rim (bottom-right offset) */}
-        <g transform="translate(0, 2.5)" stroke="#CBD5E1" strokeWidth="22" fill="#CBD5E1" strokeLinejoin="round">
+        {/* 3D PVC Vinyl Thickness Rim */}
+        <g transform="translate(0, 3.2)" stroke="#B8C4D4" strokeWidth="23" fill="#B8C4D4" strokeLinejoin="round">
           <ellipse cx="70" cy="70" rx="44" ry="18" />
           <ellipse cx="70" cy="70" rx="44" ry="18" transform="rotate(60 70 70)" />
           <ellipse cx="70" cy="70" rx="44" ry="18" transform="rotate(120 70 70)" />
         </g>
 
         {/* Pure White Die-Cut PVC Vinyl Border */}
-        <g stroke="#FFFFFF" strokeWidth="20" fill="#FFFFFF" strokeLinejoin="round">
+        <g stroke="#FFFFFF" strokeWidth="21" fill="#FFFFFF" strokeLinejoin="round">
           <ellipse cx="70" cy="70" rx="44" ry="18" />
           <ellipse cx="70" cy="70" rx="44" ry="18" transform="rotate(60 70 70)" />
           <ellipse cx="70" cy="70" rx="44" ry="18" transform="rotate(120 70 70)" />
         </g>
 
         {/* Inner Dark Atom Silhouette Base */}
-        <g stroke="url(#reactCoreGrad)" strokeWidth="8" fill="url(#reactCoreGrad)" strokeLinejoin="round">
+        <g stroke="url(#reactCoreGrad)" strokeWidth="8.5" fill="url(#reactCoreGrad)" strokeLinejoin="round">
           <ellipse cx="70" cy="70" rx="44" ry="18" />
           <ellipse cx="70" cy="70" rx="44" ry="18" transform="rotate(60 70 70)" />
           <ellipse cx="70" cy="70" rx="44" ry="18" transform="rotate(120 70 70)" />
         </g>
 
         {/* Official HD React Atomic Orbits */}
-        <ellipse cx="70" cy="70" rx="42" ry="16" stroke="url(#reactCyanGrad)" strokeWidth="4.8" />
-        <ellipse cx="70" cy="70" rx="42" ry="16" transform="rotate(60 70 70)" stroke="url(#reactCyanGrad)" strokeWidth="4.8" />
-        <ellipse cx="70" cy="70" rx="42" ry="16" transform="rotate(120 70 70)" stroke="url(#reactCyanGrad)" strokeWidth="4.8" />
+        <ellipse cx="70" cy="70" rx="42" ry="16" stroke="url(#reactCyanGrad)" strokeWidth="5" />
+        <ellipse cx="70" cy="70" rx="42" ry="16" transform="rotate(60 70 70)" stroke="url(#reactCyanGrad)" strokeWidth="5" />
+        <ellipse cx="70" cy="70" rx="42" ry="16" transform="rotate(120 70 70)" stroke="url(#reactCyanGrad)" strokeWidth="5" />
 
         {/* Glowing Atomic Nucleus */}
-        <circle cx="70" cy="70" r="8.5" fill="url(#reactCyanGrad)" />
-        <circle cx="67.5" cy="67.5" r="2.8" fill="white" opacity="0.75" />
+        <circle cx="70" cy="70" r="9" fill="url(#reactCyanGrad)" />
+        <circle cx="67.2" cy="67.2" r="3.2" fill="white" opacity="0.88" />
 
-        {/* Laminated Vinyl Gloss Sheen Overlay */}
-        <rect x="0" y="0" width="140" height="140" fill="url(#reactVinylGloss)" clipPath="url(#reactStickerClip)" pointerEvents="none" />
+        {/* HD Clearcoat Epoxy Dome & Dual Diagonal Reflection Streaks */}
+        <g clipPath="url(#reactStickerClip)" pointerEvents="none">
+          <rect x="0" y="0" width="140" height="140" fill="url(#reactVinylGloss)" />
+          <ellipse cx="64" cy="40" rx="46" ry="22" fill="url(#reactDomeShine)" />
+          <path d="M12 10 L62 10 L26 132 L10 132 Z" fill="white" opacity="0.22" />
+          <path d="M72 10 L82 10 L46 132 L36 132 Z" fill="white" opacity="0.14" />
+        </g>
       </svg>
     </div>
   );
 }
 
-// 2. JavaScript Sticker (Official HD Devicon JS with Vinyl Gloss & 3D Paper Edge)
+// 2. JavaScript Sticker (HD Clearcoat Enamel JS with Specular Dome & 3D PVC Edge)
 function JavaScriptSticker({ className = '' }) {
   return (
     <div className={`${stickerWrapperClass} ${className}`}>
-      <svg width="100%" height="100%" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg width="100%" height="100%" viewBox="0 0 140 144" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="jsGoldGrad" x1="20" y1="20" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFEA3D" />
-            <stop offset="55%" stopColor="#F7DF1E" />
-            <stop offset="100%" stopColor="#E2C700" />
+          <radialGradient id="jsGoldGrad" cx="32%" cy="24%" r="78%">
+            <stop offset="0%" stopColor="#FFF066" />
+            <stop offset="52%" stopColor="#F7DF1E" />
+            <stop offset="100%" stopColor="#D4B800" />
+          </radialGradient>
+          <linearGradient id="jsVinylGloss" x1="12" y1="8" x2="112" y2="118" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="white" stopOpacity="0.78" />
+            <stop offset="28%" stopColor="white" stopOpacity="0.26" />
+            <stop offset="45%" stopColor="white" stopOpacity="0" />
+            <stop offset="86%" stopColor="black" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="white" stopOpacity="0.24" />
           </linearGradient>
-          <linearGradient id="jsVinylGloss" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="white" stopOpacity="0.6" />
-            <stop offset="30%" stopColor="white" stopOpacity="0.22" />
-            <stop offset="46%" stopColor="white" stopOpacity="0" />
-            <stop offset="100%" stopColor="black" stopOpacity="0.08" />
+          <linearGradient id="jsDomeShine" x1="70" y1="20" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="white" stopOpacity="0.62" />
+            <stop offset="100%" stopColor="white" stopOpacity="0" />
           </linearGradient>
           <clipPath id="jsStickerClip">
             <rect x="14" y="14" width="112" height="112" rx="26" />
           </clipPath>
         </defs>
 
-        {/* 3D Vinyl Paper Thickness Rim */}
-        <rect x="14" y="16.5" width="112" height="112" rx="26" fill="#CBD5E1" />
+        {/* 3D PVC Vinyl Thickness Rim */}
+        <rect x="14" y="17.5" width="112" height="112" rx="26" fill="#B8C4D4" />
 
         {/* Pure White Die-Cut PVC Vinyl Base */}
         <rect x="14" y="14" width="112" height="112" rx="26" fill="#FFFFFF" />
-        {/* Subtle Inner Print Cut Line */}
-        <rect x="22" y="22" width="96" height="96" rx="19" fill="url(#jsGoldGrad)" stroke="#FFFBEB" strokeWidth="1.5" />
+        {/* Enamel Gold Core */}
+        <rect x="22" y="22" width="96" height="96" rx="19" fill="url(#jsGoldGrad)" />
 
         {/* Official HD Devicon JavaScript Vector Typography */}
         <g transform="translate(14, 14) scale(0.84)">
@@ -114,17 +130,21 @@ function JavaScriptSticker({ className = '' }) {
           />
         </g>
 
-        {/* Glossy Vinyl Lamination Reflection Streak */}
+        {/* HD Clearcoat Epoxy Dome & Dual Diagonal Gloss Sheen */}
         <g clipPath="url(#jsStickerClip)" pointerEvents="none">
           <rect x="14" y="14" width="112" height="112" fill="url(#jsVinylGloss)" />
-          <path d="M10 14 L78 14 L34 126 L10 126 Z" fill="white" opacity="0.16" />
+          <ellipse cx="70" cy="34" rx="52" ry="22" fill="url(#jsDomeShine)" />
+          <path d="M8 14 L64 14 L26 126 L8 126 Z" fill="white" opacity="0.26" />
+          <path d="M74 14 L84 14 L46 126 L36 126 Z" fill="white" opacity="0.16" />
         </g>
+        {/* Crisp Specular Inner Bevel */}
+        <rect x="22" y="22" width="96" height="96" rx="19" stroke="white" strokeOpacity="0.65" strokeWidth="1.5" fill="none" />
       </svg>
     </div>
   );
 }
 
-// 3. Python Sticker (Official HD 3D-Gradient Snakes with True Contoured Die-Cut Border)
+// 3. Python Sticker (HD Clearcoat Epoxy Snakes with True Contoured Die-Cut Border)
 function PythonSticker({ className = '' }) {
   const topSnake =
     'M63.391 1.988c-4.222.02-8.252.379-11.8 1.007-10.45 1.846-12.346 5.71-12.346 12.837v9.411h24.693v3.137H29.977c-7.176 0-13.46 4.313-15.426 12.521-2.268 9.405-2.368 15.275 0 25.096 1.755 7.311 5.947 12.519 13.124 12.519h8.491V67.234c0-8.151 7.051-15.34 15.426-15.34h24.665c6.866 0 12.346-5.654 12.346-12.548V15.833c0-6.693-5.646-11.72-12.346-12.837-4.244-.706-8.645-1.027-12.866-1.008zM50.037 9.557c2.55 0 4.634 2.117 4.634 4.721 0 2.593-2.083 4.69-4.634 4.69-2.56 0-4.633-2.097-4.633-4.69-.001-2.604 2.073-4.721 4.633-4.721z';
@@ -133,33 +153,40 @@ function PythonSticker({ className = '' }) {
 
   return (
     <div className={`${stickerWrapperClass} ${className}`}>
-      <svg width="100%" height="100%" viewBox="0 0 148 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg width="100%" height="100%" viewBox="0 0 148 152" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="pyBlueGrad" x1="19" y1="12" x2="82" y2="78" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#5A9FD4" />
-            <stop offset="100%" stopColor="#306998" />
+          <radialGradient id="pyBlueGrad" cx="35%" cy="22%" r="78%">
+            <stop offset="0%" stopColor="#72B8EE" />
+            <stop offset="55%" stopColor="#387EB8" />
+            <stop offset="100%" stopColor="#24537A" />
+          </radialGradient>
+          <radialGradient id="pyYellowGrad" cx="65%" cy="35%" r="75%">
+            <stop offset="0%" stopColor="#FFF08A" />
+            <stop offset="55%" stopColor="#FFD43B" />
+            <stop offset="100%" stopColor="#E0A800" />
+          </radialGradient>
+          <linearGradient id="pyVinylGloss" x1="0" y1="0" x2="115" y2="115" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="white" stopOpacity="0.68" />
+            <stop offset="32%" stopColor="white" stopOpacity="0.22" />
+            <stop offset="48%" stopColor="white" stopOpacity="0" />
+            <stop offset="86%" stopColor="black" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="white" stopOpacity="0.22" />
           </linearGradient>
-          <linearGradient id="pyYellowGrad" x1="95" y1="96" x2="55" y2="48" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFD43B" />
-            <stop offset="100%" stopColor="#FFE873" />
-          </linearGradient>
-          <linearGradient id="pyVinylGloss" x1="0" y1="0" x2="110" y2="110" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="white" stopOpacity="0.48" />
-            <stop offset="38%" stopColor="white" stopOpacity="0.14" />
-            <stop offset="50%" stopColor="white" stopOpacity="0" />
-            <stop offset="100%" stopColor="black" stopOpacity="0.08" />
-          </linearGradient>
+          <clipPath id="pySnakesClip">
+            <path d={topSnake} />
+            <path d={bottomSnake} />
+          </clipPath>
         </defs>
 
         <g transform="translate(10, 18)">
-          {/* 3D Paper Thickness Rim */}
-          <g transform="translate(0, 3)" stroke="#CBD5E1" strokeWidth="23" fill="#CBD5E1" strokeLinejoin="round" strokeLinecap="round">
+          {/* 3D PVC Paper Thickness Rim */}
+          <g transform="translate(0, 3.5)" stroke="#B8C4D4" strokeWidth="24" fill="#B8C4D4" strokeLinejoin="round" strokeLinecap="round">
             <path d={topSnake} />
             <path d={bottomSnake} />
           </g>
 
           {/* Pure White Die-Cut Vinyl Contour */}
-          <g stroke="#FFFFFF" strokeWidth="21" fill="#FFFFFF" strokeLinejoin="round" strokeLinecap="round">
+          <g stroke="#FFFFFF" strokeWidth="22" fill="#FFFFFF" strokeLinejoin="round" strokeLinecap="round">
             <path d={topSnake} />
             <path d={bottomSnake} />
           </g>
@@ -168,44 +195,54 @@ function PythonSticker({ className = '' }) {
           <path d={topSnake} fill="url(#pyBlueGrad)" />
           <path d={bottomSnake} fill="url(#pyYellowGrad)" />
 
-          {/* Specular Vinyl Gloss Highlight on Snakes */}
-          <path d={topSnake} fill="url(#pyVinylGloss)" pointerEvents="none" />
-          <path d={bottomSnake} fill="url(#pyVinylGloss)" pointerEvents="none" />
+          {/* HD Clearcoat Epoxy Gloss & Dual Diagonal Glare */}
+          <g clipPath="url(#pySnakesClip)" pointerEvents="none">
+            <rect x="0" y="0" width="128" height="120" fill="url(#pyVinylGloss)" />
+            <path d="M4 0 L54 0 L18 114 L0 114 Z" fill="white" opacity="0.24" />
+            <path d="M64 0 L74 0 L38 114 L28 114 Z" fill="white" opacity="0.15" />
+          </g>
+          <path d={topSnake} stroke="white" strokeOpacity="0.48" strokeWidth="1.2" fill="none" />
+          <path d={bottomSnake} stroke="white" strokeOpacity="0.42" strokeWidth="1.2" fill="none" />
         </g>
       </svg>
     </div>
   );
 }
 
-// 4. TypeScript Sticker (Official HD Devicon TS with Vinyl Gloss & 3D Paper Edge)
+// 4. TypeScript Sticker (HD Clearcoat Sapphire TS with Specular Dome & 3D PVC Edge)
 function TypeScriptSticker({ className = '' }) {
   return (
     <div className={`${stickerWrapperClass} ${className}`}>
-      <svg width="100%" height="100%" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg width="100%" height="100%" viewBox="0 0 140 144" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="tsBlueGrad" x1="20" y1="20" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#3B88D8" />
-            <stop offset="55%" stopColor="#3178C6" />
-            <stop offset="100%" stopColor="#235A97" />
+          <radialGradient id="tsBlueGrad" cx="30%" cy="22%" r="78%">
+            <stop offset="0%" stopColor="#5AA9FA" />
+            <stop offset="50%" stopColor="#3178C6" />
+            <stop offset="100%" stopColor="#1D4E89" />
+          </radialGradient>
+          <linearGradient id="tsVinylGloss" x1="12" y1="8" x2="112" y2="118" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="white" stopOpacity="0.72" />
+            <stop offset="28%" stopColor="white" stopOpacity="0.22" />
+            <stop offset="45%" stopColor="white" stopOpacity="0" />
+            <stop offset="86%" stopColor="black" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="white" stopOpacity="0.22" />
           </linearGradient>
-          <linearGradient id="tsVinylGloss" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="white" stopOpacity="0.55" />
-            <stop offset="30%" stopColor="white" stopOpacity="0.18" />
-            <stop offset="46%" stopColor="white" stopOpacity="0" />
-            <stop offset="100%" stopColor="black" stopOpacity="0.12" />
+          <linearGradient id="tsDomeShine" x1="70" y1="20" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="white" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="white" stopOpacity="0" />
           </linearGradient>
           <clipPath id="tsStickerClip">
             <rect x="14" y="14" width="112" height="112" rx="26" />
           </clipPath>
         </defs>
 
-        {/* 3D Vinyl Paper Thickness Rim */}
-        <rect x="14" y="16.5" width="112" height="112" rx="26" fill="#CBD5E1" />
+        {/* 3D PVC Vinyl Thickness Rim */}
+        <rect x="14" y="17.5" width="112" height="112" rx="26" fill="#B8C4D4" />
 
         {/* Pure White Die-Cut PVC Vinyl Base */}
         <rect x="14" y="14" width="112" height="112" rx="26" fill="#FFFFFF" />
-        {/* Royal Blue TS Core */}
-        <rect x="22" y="22" width="96" height="96" rx="19" fill="url(#tsBlueGrad)" stroke="#60A5FA" strokeWidth="1" strokeOpacity="0.4" />
+        {/* Sapphire TS Core */}
+        <rect x="22" y="22" width="96" height="96" rx="19" fill="url(#tsBlueGrad)" />
 
         {/* Official HD Devicon TypeScript Vector Typography */}
         <g transform="translate(14, 14) scale(0.84)">
@@ -215,39 +252,48 @@ function TypeScriptSticker({ className = '' }) {
           />
         </g>
 
-        {/* Glossy Vinyl Lamination Reflection Streak */}
+        {/* HD Clearcoat Epoxy Dome & Dual Diagonal Gloss Sheen */}
         <g clipPath="url(#tsStickerClip)" pointerEvents="none">
           <rect x="14" y="14" width="112" height="112" fill="url(#tsVinylGloss)" />
-          <path d="M10 14 L78 14 L34 126 L10 126 Z" fill="white" opacity="0.14" />
+          <ellipse cx="70" cy="34" rx="52" ry="22" fill="url(#tsDomeShine)" />
+          <path d="M8 14 L64 14 L26 126 L8 126 Z" fill="white" opacity="0.24" />
+          <path d="M74 14 L84 14 L46 126 L36 126 Z" fill="white" opacity="0.15" />
         </g>
+        {/* Crisp Specular Inner Bevel */}
+        <rect x="22" y="22" width="96" height="96" rx="19" stroke="white" strokeOpacity="0.6" strokeWidth="1.5" fill="none" />
       </svg>
     </div>
   );
 }
 
-// 5. C++ / Arduino Sticker (Official 3D-Faceted C++ Hexagon Shield Die-Cut Vinyl Sticker)
+// 5. C++ / Arduino Sticker (HD Clearcoat 3D-Faceted Hexagon Shield Vinyl Sticker)
 function ArduinoSticker({ className = '' }) {
   return (
     <div className={`${stickerWrapperClass} ${className}`}>
-      <svg width="100%" height="100%" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg width="100%" height="100%" viewBox="0 0 140 144" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="cppVinylGloss" x1="20" y1="15" x2="110" y2="115" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="white" stopOpacity="0.55" />
-            <stop offset="32%" stopColor="white" stopOpacity="0.18" />
-            <stop offset="48%" stopColor="white" stopOpacity="0" />
-            <stop offset="100%" stopColor="black" stopOpacity="0.14" />
+          <linearGradient id="cppVinylGloss" x1="16" y1="10" x2="112" y2="118" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="white" stopOpacity="0.72" />
+            <stop offset="30%" stopColor="white" stopOpacity="0.22" />
+            <stop offset="46%" stopColor="white" stopOpacity="0" />
+            <stop offset="86%" stopColor="black" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="white" stopOpacity="0.22" />
+          </linearGradient>
+          <linearGradient id="cppDomeShine" x1="70" y1="14" x2="70" y2="66" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="white" stopOpacity="0.56" />
+            <stop offset="100%" stopColor="white" stopOpacity="0" />
           </linearGradient>
           <clipPath id="cppHexClip">
             <path d="M70 12 L118 39.5 V94.5 L70 122 L22 94.5 V39.5 Z" />
           </clipPath>
         </defs>
 
-        {/* 3D Vinyl Paper Thickness Rim */}
+        {/* 3D PVC Vinyl Thickness Rim */}
         <path
-          d="M70 14.5 L118 42 V97 L70 124.5 L22 97 V42 Z"
-          fill="#CBD5E1"
-          stroke="#CBD5E1"
-          strokeWidth="16"
+          d="M70 15.5 L118 43 V98 L70 125.5 L22 98 V43 Z"
+          fill="#B8C4D4"
+          stroke="#B8C4D4"
+          strokeWidth="17"
           strokeLinejoin="round"
         />
 
@@ -256,16 +302,16 @@ function ArduinoSticker({ className = '' }) {
           d="M70 12 L118 39.5 V94.5 L70 122 L22 94.5 V39.5 Z"
           fill="#FFFFFF"
           stroke="#FFFFFF"
-          strokeWidth="15"
+          strokeWidth="15.5"
           strokeLinejoin="round"
         />
 
         {/* Official 3D-Faceted C++ Hexagon Shield */}
         <g clipPath="url(#cppHexClip)">
           {/* Top-Left Light Blue Facet */}
-          <path d="M70 12 L118 39.5 L70 67 L22 94.5 V39.5 Z" fill="#659AD2" />
+          <path d="M70 12 L118 39.5 L70 67 L22 94.5 V39.5 Z" fill="#6DA6E0" />
           {/* Bottom Dark Navy Facet */}
-          <path d="M70 67 L118 94.5 L70 122 L22 94.5 Z" fill="#004482" />
+          <path d="M70 67 L118 94.5 L70 122 L22 94.5 Z" fill="#003E75" />
           {/* Right Medium Royal Blue Facet */}
           <path d="M70 67 L118 39.5 V94.5 Z" fill="#00599C" />
 
@@ -280,10 +326,20 @@ function ArduinoSticker({ className = '' }) {
           {/* Plus 2 (+) */}
           <path d="M107 60 H111 V65 H116 V69 H111 V74 H107 V69 H102 V65 H107 V60 Z" fill="#FFFFFF" />
 
-          {/* Glossy Vinyl Lamination Sheen */}
+          {/* HD Clearcoat Epoxy Dome & Dual Diagonal Reflection Streaks */}
           <rect x="10" y="10" width="120" height="120" fill="url(#cppVinylGloss)" />
-          <path d="M15 10 L75 10 L35 125 L15 125 Z" fill="white" opacity="0.16" />
+          <ellipse cx="70" cy="30" rx="46" ry="20" fill="url(#cppDomeShine)" />
+          <path d="M12 10 L62 10 L26 125 L12 125 Z" fill="white" opacity="0.24" />
+          <path d="M72 10 L82 10 L46 125 L36 125 Z" fill="white" opacity="0.15" />
         </g>
+        {/* Crisp Specular Rim Bevel */}
+        <path
+          d="M70 12 L118 39.5 V94.5 L70 122 L22 94.5 V39.5 Z"
+          stroke="white"
+          strokeOpacity="0.55"
+          strokeWidth="1.5"
+          fill="none"
+        />
       </svg>
     </div>
   );

@@ -17,27 +17,15 @@ export const SkillstreakBannerSection = React.memo(function SkillstreakBannerSec
     >
       <div className="w-full max-w-[1280px] mx-auto">
         <ScrollReveal delay={0.05} y={36}>
-          {/* Folder-Styled Container (Matches SelectedWorksSection Tactile Cardstock Pocket) */}
-          <div className="group relative pt-3.5 sm:pt-4">
-            {/* Back Folder Flap / Wall */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-4 sm:inset-x-7 top-0 h-16 rounded-t-[28px] transition-transform duration-500 group-hover:-translate-y-0.5"
-              style={{
-                background: 'linear-gradient(180deg, #E8EAEE 0%, #DCDFE5 100%)',
-                boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.05)'
-              }}
-            />
-
-            {/* Front Tactile Cardstock Banner */}
-            <div
-              className="relative z-10 rounded-[26px] border border-black/[0.07] border-t-[2px] border-t-white overflow-hidden min-h-[460px] lg:h-[530px] flex items-center transition-shadow duration-500 group-hover:shadow-[0_-6px_20px_rgba(0,0,0,0.05),0_28px_50px_-12px_rgba(0,0,0,0.16)]"
-              style={{
-                background: 'linear-gradient(180deg, #FFFFFF 0%, #F7F8FA 45%, #EBEEF3 100%)',
-                boxShadow:
-                  '0 -4px 12px rgba(0,0,0,0.03), 0 20px 38px -12px rgba(0,0,0,0.12), 0 3px 8px rgba(0,0,0,0.04)'
-              }}
-            >
+          {/* Tactile Cardstock Banner (Same material & lighting as folder cards, pure banner shape) */}
+          <div
+            className="group relative rounded-[26px] border border-black/[0.07] border-t-[2px] border-t-white overflow-hidden min-h-[460px] lg:h-[530px] flex items-center transition-shadow duration-500 hover:shadow-[0_-6px_20px_rgba(0,0,0,0.05),0_28px_50px_-12px_rgba(0,0,0,0.16)]"
+            style={{
+              background: 'linear-gradient(180deg, #FFFFFF 0%, #F7F8FA 45%, #EBEEF3 100%)',
+              boxShadow:
+                '0 -4px 12px rgba(0,0,0,0.03), 0 20px 38px -12px rgba(0,0,0,0.12), 0 3px 8px rgba(0,0,0,0.04)'
+            }}
+          >
               {/* Subtle Paper Grain Texture */}
               <div
                 aria-hidden="true"
@@ -144,7 +132,6 @@ export const SkillstreakBannerSection = React.memo(function SkillstreakBannerSec
                   </div>
                 </div>
               </div>
-            </div>
           </div>
 
           {/* Subtext below card */}

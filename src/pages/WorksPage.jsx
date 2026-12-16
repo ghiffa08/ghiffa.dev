@@ -9,13 +9,6 @@ import { slugify } from '../utils/slugify';
 import { WorksHeader, PortfolioFooter } from '../components/organisms/portfolio';
 import { RefineImage } from '../components/RefineImage';
 
-const parseTechStack = (tech) => {
-  if (!tech) return [];
-  if (Array.isArray(tech)) return tech.map((t) => String(t).trim()).filter(Boolean);
-  if (typeof tech === 'string') return tech.split(',').map((t) => t.trim()).filter(Boolean);
-  return [];
-};
-
 export default function WorksPage() {
   const { data: settings } = useSupabaseSingle('general_settings');
   const { data: info } = useSupabaseSingle('personal_info');
@@ -250,13 +243,6 @@ export default function WorksPage() {
                           </span>
                         </div>
                       )}
-
-                      {/* Floating Category Tag */}
-                      {proj.category && (
-                        <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider text-gray-800 border border-black/5 shadow-2xs">
-                          {proj.category}
-                        </div>
-                      )}
                     </div>
 
                     {/* Metadata line */}
@@ -275,29 +261,6 @@ export default function WorksPage() {
                     <p className="text-[13px] sm:text-[13.5px] leading-relaxed text-[#71717A] line-clamp-3 font-normal mb-3">
                       {proj.description}
                     </p>
-
-                    {/* Tech stack badges snippet */}
-                    {(() => {
-                      const stack = parseTechStack(proj.tech_stack);
-                      if (stack.length === 0) return null;
-                      return (
-                        <div className="flex flex-wrap gap-1.5 mb-3">
-                          {stack.slice(0, 3).map((tech, i) => (
-                            <span
-                              key={i}
-                              className="font-mono text-[10px] px-2 py-0.5 rounded bg-gray-100 text-gray-600 border border-gray-200/60"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                          {stack.length > 3 && (
-                            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-gray-50 text-gray-400">
-                              +{stack.length - 3}
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })()}
 
                     {/* Action Link */}
                     <div className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-[#141414] group-hover:text-[#FF5500] transition-colors mt-auto pt-1">

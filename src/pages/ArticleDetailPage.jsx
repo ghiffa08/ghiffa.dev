@@ -190,13 +190,20 @@ export default function ArticleDetailPage() {
   const { data: settings } = useSupabaseSingle('general_settings');
   const { data: info } = useSupabaseSingle('personal_info');
 
-  const [article, setArticle] = useState(null);
-  const [moreArticles, setMoreArticles] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialArticleCache = useMemo(() => ArticleRepository.getCachedArticleBySlug(slug), [slug]);
+  const initialListCache = useMemo(() => ArticleRepository.getCachedArticles(), []);
+
+  const [article, setArticle] = useState(() => initialArticleCache.data || null);
+  const [moreArticles, setMoreArticles] = useState(() =>
+    initialListCache.data
+      ? initialListCache.data.filter((item) => item.slug !== slug).slice(0, 3)
+      : []
+  );
+  const [loading, setLoading] = useState(() => !initialArticleCache.data);
   const [notFound, setNotFound] = useState(false);
 
   // Medium Claps & Bookmark State
-  const [claps, setClaps] = useState(0);
+  const [claps, setClaps] = useState(() => initialArticleCache.data?.claps_count || 0);
   const [myClaps, setMyClaps] = useState(0);
   const [clapBubbles, setClapBubbles] = useState([]);
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -205,7 +212,11 @@ export default function ArticleDetailPage() {
 
   // Responses / Comments State
   const [showResponsesDrawer, setShowResponsesDrawer] = useState(false);
-  const [responses, setResponses] = useState([]);
+  const [responses, setResponses] = useState(() =>
+    initialArticleCache.data?.id
+      ? ArticleRepository.getCachedResponses(initialArticleCache.data.id).data || []
+      : []
+  );
   const [submittingResponse, setSubmittingResponse] = useState(false);
   const [newResponse, setNewResponse] = useState({ name: '', content: '' });
   const [isAdmin, setIsAdmin] = useState(false);
@@ -605,7 +616,7 @@ export default function ArticleDetailPage() {
     };
   }, []);
 
-  // Fetch Article, Saved State, Claps, and Responses
+  // Fetch Article, Saved State, Claps, and Responses (SWR cached + non-blocking secondary fetches)
   useEffect(() => {
     window.scrollTo(0, 0);
     isMountedRef.current = true;
@@ -616,63 +627,131 @@ export default function ArticleDetailPage() {
       isPlayingRef.current = false;
     }
 
+    let cancelled = false;
+
+    const applyArticleState = (data) => {
+      setArticle(data);
+      setNotFound(false);
+      setClaps(data.claps_count || 48);
+
+      // Auto-detect language
+      const detected = detectLanguage(`${data.title} ${data.description || ''} ${data.content || ''}`);
+      setSpeechLang(detected);
+
+      // Check if article is bookmarked in localStorage
+      try {
+        const saved = JSON.parse(localStorage.getItem('ghiffa_saved_articles') || '[]');
+        setIsBookmarked(saved.includes(slug));
+
+        const storedClaps = parseInt(localStorage.getItem(`ghiffa_claps_${data.id}`) || '0', 10);
+        setMyClaps(storedClaps);
+
+        const savedName = localStorage.getItem('ghiffa_reader_name') || '';
+        if (savedName) setNewResponse(prev => ({ ...prev, name: savedName }));
+      } catch {
+        // ignore localStorage errors
+      }
+    };
+
+    const loadSecondaryData = (articleId) => {
+      // Fetch responses in background (non-blocking)
+      if (articleId) {
+        const cachedResp = ArticleRepository.getCachedResponses(articleId);
+        if (cachedResp.data) {
+          setResponses(cachedResp.data);
+        }
+        if (!cachedResp.isFresh) {
+          ArticleRepository.getResponses(articleId, { forceRefresh: Boolean(cachedResp.data) })
+            .then((respList) => {
+              if (!cancelled) setResponses(respList || []);
+            })
+            .catch((err) => {
+              console.error('Failed to load responses:', err);
+            });
+        }
+      }
+
+      // Fetch more articles in background (non-blocking, hydrated from cache first)
+      const cachedList = ArticleRepository.getCachedArticles();
+      if (cachedList.data) {
+        const others = cachedList.data.filter((item) => item.slug !== slug).slice(0, 3);
+        setMoreArticles(others);
+      }
+      if (!cachedList.isFresh) {
+        ArticleRepository.getAllArticles(null, { forceRefresh: Boolean(cachedList.data) })
+          .then((all) => {
+            if (!cancelled) {
+              const others = (all || []).filter((item) => item.slug !== slug).slice(0, 3);
+              setMoreArticles(others);
+            }
+          })
+          .catch(() => {
+            // non-fatal
+          });
+      }
+    };
+
     async function fetchArticleAndMore() {
+      const cached = ArticleRepository.getCachedArticleBySlug(slug);
+
+      if (cached.data) {
+        // Instant 0ms render from memory or localStorage cache
+        applyArticleState(cached.data);
+        setLoading(false);
+        loadSecondaryData(cached.data.id);
+
+        // If still fresh in memory, skip redundant network fetch completely
+        if (cached.isFresh) return;
+
+        // Silent background SWR revalidation so fresh DB/CMS edits appear smoothly
+        try {
+          const fresh = await ArticleRepository.getArticleBySlug(slug, { forceRefresh: true });
+          if (!cancelled && fresh) {
+            const hasChanged =
+              fresh.content !== cached.data.content ||
+              fresh.title !== cached.data.title ||
+              fresh.description !== cached.data.description ||
+              fresh.claps_count !== cached.data.claps_count ||
+              fresh.read_time !== cached.data.read_time ||
+              fresh.cover_image !== cached.data.cover_image;
+            if (hasChanged) {
+              applyArticleState(fresh);
+            }
+          }
+        } catch {
+          // Keep cached data visible if offline/transient error
+        }
+        return;
+      }
+
+      // Cold miss: fetch only the article first so content renders after 1 RTT
       setLoading(true);
+      setNotFound(false);
       try {
         const data = await ArticleRepository.getArticleBySlug(slug);
+        if (cancelled) return;
+
         if (!data) {
           setNotFound(true);
         } else {
-          setArticle(data);
-          setNotFound(false);
-          setClaps(data.claps_count || 48);
-
-          // Auto-detect language
-          const detected = detectLanguage(`${data.title} ${data.description || ''} ${data.content || ''}`);
-          setSpeechLang(detected);
-
-          // Check if article is bookmarked in localStorage
-          try {
-            const saved = JSON.parse(localStorage.getItem('ghiffa_saved_articles') || '[]');
-            setIsBookmarked(saved.includes(slug));
-
-            const storedClaps = parseInt(localStorage.getItem(`ghiffa_claps_${data.id}`) || '0', 10);
-            setMyClaps(storedClaps);
-
-            const savedName = localStorage.getItem('ghiffa_reader_name') || '';
-            if (savedName) setNewResponse(prev => ({ ...prev, name: savedName }));
-          } catch {
-            // ignore localStorage errors
-          }
-
-          // Fetch responses
-          try {
-            const respList = await ArticleRepository.getResponses(data.id);
-            setResponses(respList || []);
-          } catch (err) {
-            console.error('Failed to load responses:', err);
-          }
-
-          // Fetch more articles
-          try {
-            const all = await ArticleRepository.getAllArticles(4);
-            const others = (all || []).filter((item) => item.slug !== slug).slice(0, 3);
-            setMoreArticles(others);
-          } catch {
-            // non-fatal
-          }
+          applyArticleState(data);
+          // Unblock main article render immediately; load comments & recommendations in parallel
+          setLoading(false);
+          loadSecondaryData(data.id);
+          return;
         }
       } catch (err) {
         console.error('Error fetching article:', err);
-        setNotFound(true);
+        if (!cancelled) setNotFound(true);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
 
     if (slug) fetchArticleAndMore();
 
     return () => {
+      cancelled = true;
       isMountedRef.current = false;
       isPlayingRef.current = false;
       clearTimeout(speechTimerRef.current);
@@ -1309,6 +1388,8 @@ export default function ArticleDetailPage() {
                   <Link
                     key={otherArticle.id || idx}
                     to={`/article/${otherArticle.slug}`}
+                    onMouseEnter={() => ArticleRepository.prefetchArticle(otherArticle.slug)}
+                    onFocus={() => ArticleRepository.prefetchArticle(otherArticle.slug)}
                     className="group bg-white p-5 rounded-2xl border border-gray-200/80 hover:border-gray-400 hover:shadow-xs transition-all flex flex-col"
                   >
                     <div className="aspect-[4/3] rounded-xl overflow-hidden bg-gray-100 mb-4 border border-black/5">

@@ -26,8 +26,9 @@ export default function ArticlesPage() {
   const { data: settings } = useSupabaseSingle('general_settings');
   const { data: info } = useSupabaseSingle('personal_info');
 
-  const [articles, setArticles] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCache = useMemo(() => ArticleRepository.getCachedArticles(), []);
+  const [articles, setArticles] = useState(() => initialCache.data || []);
+  const [loading, setLoading] = useState(() => !initialCache.data);
   const [searchQuery, setSearchQuery] = useState('');
 
   const email = info?.email || 'hello@ghiffa.dev';
@@ -36,18 +37,33 @@ export default function ArticlesPage() {
   useEffect(() => {
     window.scrollTo(0, 0);
 
+    // If memory cache is still fresh, skip redundant network fetch
+    if (initialCache.isFresh) return;
+
+    let cancelled = false;
+
     async function fetchArticles() {
       try {
-        const data = await ArticleRepository.getAllArticles();
-        setArticles(data);
+        const data = await ArticleRepository.getAllArticles(null, {
+          forceRefresh: Boolean(initialCache.data)
+        });
+        if (!cancelled) {
+          setArticles(data);
+        }
       } catch (err) {
         console.error('Error fetching articles:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
     fetchArticles();
-  }, []);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialCache]);
 
   // Filter articles by search query (memoized to avoid recalculation on unrelated state updates)
   const filtered = useMemo(() => {
@@ -167,6 +183,8 @@ export default function ArticlesPage() {
                 <ScrollReveal key={article.id || idx} delay={idx * 0.05} y={24}>
                   <Link
                     to={`/article/${article.slug}`}
+                    onMouseEnter={() => ArticleRepository.prefetchArticle(article.slug)}
+                    onFocus={() => ArticleRepository.prefetchArticle(article.slug)}
                     className="group flex flex-col cursor-pointer select-none"
                   >
                     {/* Visual Cover (matching Selected Works & Selected Articles, borderless) */}

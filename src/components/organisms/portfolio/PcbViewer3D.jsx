@@ -68,13 +68,17 @@ export function PcbViewer3D() {
     camera.position.set(0, 2.4, 4.2);
     camera.lookAt(0, 0, 0);
 
+    const isTouch =
+      typeof window !== 'undefined' &&
+      ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches);
+
     // ─── RENDERER ─────────────────────────────────────────────────────
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance'
+        antialias: !isTouch,
+        powerPreference: isTouch ? 'default' : 'high-performance'
       });
     } catch (e) {
       console.warn('WebGLRenderer context creation failed:', e);
@@ -82,14 +86,14 @@ export function PcbViewer3D() {
       return;
     }
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.35 : 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
     container.appendChild(renderer.domElement);
 
     // ─── ORBIT CONTROLS ───────────────────────────────────────────────
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
+    controls.enableDamping = !isTouch;
     controls.dampingFactor = 0.08;
     controls.enableZoom = false; // Disable scroll zoom so page scroll works naturally
     controls.enablePan = false;  // Keep model centered
@@ -97,10 +101,6 @@ export function PcbViewer3D() {
     controls.minPolarAngle = 0.08;
     controls.maxPolarAngle = Math.PI - 0.08;
     controls.target.set(0, 0, 0);
-
-    const isTouch =
-      typeof window !== 'undefined' &&
-      ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches);
 
     if (isTouch) {
       // By default on mobile, single finger scrolls page smoothly without blocking
@@ -111,7 +111,7 @@ export function PcbViewer3D() {
       };
     }
 
-    let autoRotate = true;
+    let autoRotate = !isTouch;
     let resumeTimer;
     // Pause auto-rotation when user is interacting via mouse/touch
     controls.addEventListener('start', () => {
@@ -220,6 +220,10 @@ export function PcbViewer3D() {
 
         innerGroup.add(model);
         setLoading(false);
+        renderer.render(scene, camera);
+        if (!isTouch && isVisibleRef.current) {
+          resumeRef.current?.();
+        }
       },
       undefined,
       (error) => {
@@ -229,19 +233,26 @@ export function PcbViewer3D() {
       }
     );
 
-    // ─── RENDER LOOP WITH GRACEFUL AUTO-ROTATION ──────────────────────
+    // ─── RENDER LOOP (CONTINUOUS ON DESKTOP, ON-DEMAND 0-FPS IDLE ON MOBILE) ──
     let animId = null;
     let isRunning = false;
-
     let lastTime = 0;
+
+    const renderOnce = () => {
+      if (!isDisposed) renderer.render(scene, camera);
+    };
+
+    if (isTouch) {
+      controls.addEventListener('change', renderOnce);
+    }
+
     const animate = now => {
-      if (!isVisibleRef.current || isDisposed) {
+      if (isTouch || !isVisibleRef.current || isDisposed) {
         isRunning = false;
         return;
       }
       animId = requestAnimationFrame(animate);
 
-      // Elegant gentle auto-rotation when idle
       const elapsed = Math.min(50, now - lastTime);
       lastTime = now;
       if (autoRotate) rootGroup.rotation.y += elapsed * 0.00021;
@@ -251,16 +262,16 @@ export function PcbViewer3D() {
     };
 
     resumeRef.current = () => {
-      if (!isRunning && isVisibleRef.current && !isDisposed) {
+      if (isTouch) {
+        renderOnce();
+        return;
+      }
+      if (!isRunning && isVisibleRef.current && !isDisposed && innerGroup.children.length > 0) {
         isRunning = true;
+        lastTime = performance.now();
         animId = requestAnimationFrame(animate);
       }
     };
-
-    if (isVisibleRef.current) {
-      isRunning = true;
-      animId = requestAnimationFrame(animate);
-    }
 
     // ─── RESIZE LISTENER ──────────────────────────────────────────────
     const handleResize = () => {
@@ -270,6 +281,7 @@ export function PcbViewer3D() {
       camera.aspect = newWidth / newHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(newWidth, newHeight);
+      if (isTouch && innerGroup.children.length > 0) renderOnce();
     };
 
     const resizeObserver = new ResizeObserver(handleResize);

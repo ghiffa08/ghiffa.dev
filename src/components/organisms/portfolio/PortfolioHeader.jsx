@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
+import { ProjectRepository } from '../../../repositories/ProjectRepository';
+import { ArticleRepository } from '../../../repositories/ArticleRepository';
 
-export function PortfolioHeader({
-  isBannerDark,
+const prefetchRouteData = (href) => {
+  if (href === '/works') ProjectRepository.prefetchProjects();
+  else if (href === '/articles') ArticleRepository.getAllArticles().catch(() => {});
+};
+
+export const PortfolioHeader = React.memo(function PortfolioHeader({
   onOpenContact
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -12,12 +18,12 @@ export function PortfolioHeader({
     { label: 'Works', href: '/works' },
     { label: 'Articles', href: '/articles' },
     { label: 'About', href: '/#about' },
-    { label: 'Links', href: '/links' },
+    { label: 'Links', href: '/links', externalApp: true },
   ];
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b bg-white/95 border-gray-100/80 text-[#111111]"
+      className="fixed top-0 left-0 right-0 z-50 bg-white md:bg-white/95 md:backdrop-blur-md border-b border-gray-100/80 text-[#111111]"
     >
       <div className="w-full site-shell h-[64px] sm:h-[72px] flex items-center justify-between">
         {/* Logo */}
@@ -31,7 +37,7 @@ export function PortfolioHeader({
         {/* Desktop & Tablet Sitelinks Navigation (Clean modern DM Sans) */}
         <nav aria-label="Main Navigation" className="site-nav hidden md:flex">
           {navItems.map((item) => (
-            item.href.startsWith('/#') ? (
+            item.externalApp ? (
               <a
                 key={item.label}
                 href={item.href}
@@ -43,6 +49,8 @@ export function PortfolioHeader({
               <Link
                 key={item.label}
                 to={item.href}
+                onMouseEnter={() => prefetchRouteData(item.href)}
+                onTouchStart={() => prefetchRouteData(item.href)}
                 className="text-[#52525B] hover:text-[#141414] transition-colors"
               >
                 {item.label}
@@ -55,11 +63,7 @@ export function PortfolioHeader({
         <div className="flex items-center gap-3">
           <button
             onClick={() => onOpenContact('Header Inquiry')}
-            className={`site-contact transition-all active:scale-95 cursor-pointer shadow-xs ${
-              isBannerDark
-                ? 'bg-[#18181B] text-white hover:bg-black'
-                : 'bg-[#18181B] text-white hover:bg-[#2a2a2a]'
-            }`}
+            className="site-contact bg-[#18181B] text-white hover:bg-[#2a2a2a] transition-colors active:scale-95 cursor-pointer shadow-xs"
           >
             Let&apos;s talk
           </button>
@@ -83,7 +87,7 @@ export function PortfolioHeader({
           className="md:hidden bg-white border-b border-gray-200 px-6 py-4 space-y-2 text-[14px] font-medium animate-in slide-in-from-top-2 duration-200"
         >
           {navItems.map((item) => (
-            item.href.startsWith('/#') ? (
+            item.externalApp ? (
               <a
                 key={item.label}
                 href={item.href}
@@ -96,6 +100,7 @@ export function PortfolioHeader({
               <Link
                 key={item.label}
                 to={item.href}
+                onTouchStart={() => prefetchRouteData(item.href)}
                 onClick={() => setMobileMenuOpen(false)}
                 className="block py-2 text-gray-700 hover:text-[#FF5500] border-b border-gray-100 last:border-b-0"
               >
@@ -106,6 +111,5 @@ export function PortfolioHeader({
         </nav>
       )}
     </header>
-
   );
-}
+});

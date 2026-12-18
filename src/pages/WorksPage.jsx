@@ -14,8 +14,9 @@ export default function WorksPage() {
   const { data: settings } = useSupabaseSingle('general_settings');
   const { data: info } = useSupabaseSingle('personal_info');
 
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCache = useMemo(() => ProjectRepository.getCachedProjects(), []);
+  const [projects, setProjects] = useState(() => initialCache.data || []);
+  const [loading, setLoading] = useState(() => !initialCache.data);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
@@ -23,20 +24,30 @@ export default function WorksPage() {
   const appName = settings?.app_name || 'ghiffa.dev';
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (initialCache.isFresh) return undefined;
 
+    let cancelled = false;
     async function fetchProjects() {
       try {
-        const data = await ProjectRepository.getAllProjects();
-        setProjects(data || []);
+        const data = await ProjectRepository.getAllProjects(null, {
+          forceRefresh: Boolean(initialCache.data)
+        });
+        if (!cancelled && data) {
+          setProjects(data);
+        }
       } catch (err) {
         console.error('Error fetching projects:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
     fetchProjects();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [initialCache]);
 
   // Extract unique categories
   const categories = useMemo(() => {
@@ -219,7 +230,12 @@ export default function WorksPage() {
               const projectSlug = slugify(proj.title);
 
               return (
-                <ScrollReveal key={proj.id || idx} delay={idx * 0.05} y={24}>
+                <ScrollReveal
+                  key={proj.id || idx}
+                  delay={(idx % 3) * 0.05}
+                  y={24}
+                  className={idx >= 3 ? 'cv-card' : ''}
+                >
                   <Link
                     to={`/project/${projectSlug}`}
                     className="group flex flex-col cursor-pointer select-none"
@@ -230,6 +246,7 @@ export default function WorksPage() {
                         <RefineImage
                           src={projImg}
                           alt={proj.title}
+                          priority={idx === 0}
                           aspectRatio="4 / 3"
                           radius={16}
                           className="w-full h-full"

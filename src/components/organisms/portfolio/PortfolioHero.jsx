@@ -1,10 +1,10 @@
 import { Sticker } from '../../atoms/Sticker';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, memo, Suspense, useEffect, useState } from 'react';
 import { ArrowUpRight, MousePointer2, X } from 'lucide-react';
 
 const HeroWorkspace = lazy(() => import('./HeroWorkspace'));
 
-export function PortfolioHero({ fullName, role, sectionData, isBuilderMode = false }) {
+export const PortfolioHero = memo(function PortfolioHero({ fullName, role, sectionData, isBuilderMode = false }) {
   const heroTitle = sectionData?.title || 'ghiffa.dev';
   const content = sectionData?.content || {};
   const [aiActive, setAiActive] = useState(false);
@@ -28,13 +28,14 @@ export function PortfolioHero({ fullName, role, sectionData, isBuilderMode = fal
     setCanvasState(reduced ? 'closed' : 'closing');
   }
 
-  // Parallax Scroll Animation for Hero Components (Floating upwards on scroll)
+  // Parallax Scroll Animation for Hero Components (Desktop only: keeps mobile touch scroll 100% compositor-native)
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return;
     const scroller = document.getElementById('builder-canvas-scroll') || window;
     const grid = document.getElementById('hero-canvas');
     const title = document.getElementById('hero-title-inner');
     const workspace = document.getElementById('hero-workspace-items');
+    if (!grid || !title || !workspace) return;
     let frame = 0;
 
     const update = () => {
@@ -71,9 +72,9 @@ export function PortfolioHero({ fullName, role, sectionData, isBuilderMode = fal
   return (
     <section className={`relative w-full h-svh min-h-[600px] sm:min-h-[700px] ${isBuilderMode ? 'pt-0' : 'pt-[64px] sm:pt-[72px]'} bg-architectural-dots overflow-hidden select-none ${aiActive ? 'ai-mode-active' : ''}`}>
       {/* Edge-to-Edge Full Viewport Interactive Canvas */}
-      <div id="hero-canvas" data-closing={closing || undefined} className="relative w-full h-full will-change-transform overflow-hidden max-w-full">
+      <div id="hero-canvas" data-closing={closing || undefined} className="relative w-full h-full md:will-change-transform overflow-hidden max-w-full">
         <div className="absolute top-[45%] -translate-y-1/2 z-20 w-full flex justify-center pointer-events-none">
-          <div id="hero-title-inner" className="relative will-change-transform pointer-events-auto">
+          <div id="hero-title-inner" className="relative md:will-change-transform pointer-events-auto">
             {!showWorkspace && (
               <div className="hero-detail absolute bottom-full mb-12 sm:mb-16 inset-x-0 flex justify-center">
                 <span className="text-sm sm:text-base font-medium tracking-tight text-neutral-800">
@@ -143,7 +144,7 @@ export function PortfolioHero({ fullName, role, sectionData, isBuilderMode = fal
           id="hero-workspace-items"
           hidden={!showWorkspace && !closing}
           inert={closing}
-          className="absolute inset-0 will-change-transform overflow-hidden"
+          className="absolute inset-0 md:will-change-transform overflow-hidden"
         >
           {(showWorkspace || closing) && (
             <div
@@ -166,4 +167,4 @@ export function PortfolioHero({ fullName, role, sectionData, isBuilderMode = fal
       </div>
     </section>
   );
-}
+});

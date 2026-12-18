@@ -180,7 +180,7 @@ export const SelectedArticlesSection = memo(function SelectedArticlesSection({ a
   }
 
   return (
-    <section id="articles" aria-labelledby="articles-heading" className="relative portfolio-section px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto">
+    <section id="articles" aria-labelledby="articles-heading" className="cv-section relative portfolio-section px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto">
       <div id="insights" className="absolute -top-24" />
       <div id="blog" className="absolute -top-24" />
       <ScrollReveal y={24} className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] items-center gap-x-4 gap-y-7 sm:gap-y-10">

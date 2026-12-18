@@ -1,13 +1,24 @@
-import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useMaintenanceMode } from './hooks/useMaintenanceMode';
+import { ProjectRepository } from './repositories/ProjectRepository';
+import { ArticleRepository } from './repositories/ArticleRepository';
 
-// Public Pages (Loaded synchronously for SEO/Performance)
+// Primary Public Pages (Eagerly bundled for 0ms instant SPA tab switching without splash flashes)
 import Portfolio from './pages/Portfolio';
+import WorksPage from './pages/WorksPage';
+import ArticlesPage from './pages/ArticlesPage';
 import ShortURLRedirect from './pages/ShortURLRedirect';
 import MaintenancePage from './pages/MaintenancePage';
 
-// Admin Pages (Lazy loaded to reduce main bundle size)
+// Public Detail Pages (Pre-warmed on idle for 0ms card transitions)
+const loadArticleDetailPage = () => import('./pages/ArticleDetailPage');
+const loadProjectDetailPage = () => import('./pages/ProjectDetailPage');
+const ArticleDetailPage = lazy(loadArticleDetailPage);
+const ProjectDetailPage = lazy(loadProjectDetailPage);
+const DemoAdaptivePage = lazy(() => import('./pages/DemoAdaptivePage'));
+
+// Admin Pages (Lazy loaded to keep public bundle lean)
 const Login = lazy(() => import('./pages/admin/Login'));
 const AppLayout = lazy(() => import('./components/admin-ui/AppLayout'));
 const DashboardHome = lazy(() => import('./pages/admin/DashboardHome'));
@@ -22,31 +33,45 @@ const QRCodeGenerator = lazy(() => import('./pages/admin/QRCodeGenerator'));
 const ArticlesManager = lazy(() => import('./pages/admin/ArticlesManager'));
 const CommentsManager = lazy(() => import('./pages/admin/CommentsManager'));
 const MessagesManager = lazy(() => import('./pages/admin/MessagesManager'));
-const ArticlesPage = lazy(() => import('./pages/ArticlesPage'));
-const ArticleDetailPage = lazy(() => import('./pages/ArticleDetailPage'));
-const WorksPage = lazy(() => import('./pages/WorksPage'));
-const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
 const VisualBuilder = lazy(() => import('./pages/admin/VisualBuilder'));
-const DemoAdaptivePage = lazy(() => import('./pages/DemoAdaptivePage'));
 
-// Brand Splash Screen matching identical hero coordinates down to the subpixel
-const BrandSplashScreen = () => (
-  <div className="fixed inset-0 z-[9999] bg-white select-none pointer-events-none">
-    <div className="relative w-full h-screen overflow-hidden select-none">
-      <div className="relative w-full h-full flex items-center justify-center">
-        <div className="z-20 px-4 w-full flex justify-center items-center">
-          <div className="will-change-transform">
-            <div className="px-6 sm:px-14 py-3 sm:py-6 overflow-visible relative border border-transparent flex items-center justify-center text-center">
-              <h1 className="text-[36px] min-[360px]:text-[44px] min-[400px]:text-[52px] sm:text-[88px] md:text-[116px] lg:text-[144px] font-bold tracking-[-0.04em] leading-none text-[#141414] select-none whitespace-nowrap block text-center m-0 p-0">
-                ghiffa.dev
-              </h1>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+// Minimal top progress bar for cold deep-link loads (never flashes a full-screen white splash during SPA navigation)
+const SpaRouteBar = () => (
+  <div className="fixed top-0 left-0 right-0 h-0.5 bg-[#FF5500] z-[9999] animate-pulse pointer-events-none" />
 );
+
+// Central SPA Scroll & Cross-Route Hash Anchor Manager
+function SpaScrollManager() {
+  const { pathname, hash, key } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const targetId = decodeURIComponent(hash.slice(1));
+      let attempts = 0;
+      let rafId = 0;
+
+      const tryScrollToHash = () => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        if (attempts < 15) {
+          attempts += 1;
+          rafId = requestAnimationFrame(tryScrollToHash);
+        }
+      };
+
+      rafId = requestAnimationFrame(tryScrollToHash);
+      return () => cancelAnimationFrame(rafId);
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    return undefined;
+  }, [pathname, hash, key]);
+
+  return null;
+}
 
 // Admin Loading Fallback
 const AdminLoader = () => (
@@ -58,54 +83,72 @@ const AdminLoader = () => (
 export default function App() {
   const { isMaintenanceMode, loading } = useMaintenanceMode();
 
+  // Pre-warm detail route chunks & SWR caches during browser idle time for 0ms SPA transitions
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.location.pathname.startsWith('/admin')) {
+      return undefined;
+    }
+
+    const warmSpaAssets = () => {
+      loadArticleDetailPage().catch(() => {});
+      loadProjectDetailPage().catch(() => {});
+      ProjectRepository.prefetchProjects();
+      const articlesCache = ArticleRepository.getCachedArticles();
+      if (!articlesCache.isFresh) {
+        ArticleRepository.getAllArticles().catch(() => {});
+      }
+    };
+
+    if ('requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(warmSpaAssets, { timeout: 2000 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timerId = setTimeout(warmSpaAssets, 1000);
+    return () => clearTimeout(timerId);
+  }, []);
+
   // Only block admin routes while checking maintenance mode; public pages render immediately
   if (loading && typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
     return <AdminLoader />;
   }
 
   return (
-    <Routes>
-      {isMaintenanceMode ? (
-        <Route path="*" element={<MaintenancePage />} />
-      ) : (
-        <>
-          <Route path="/" element={<Portfolio />} />
-          <Route path="/demo" element={
-            <Suspense fallback={<BrandSplashScreen />}>
-              <DemoAdaptivePage />
-            </Suspense>
-          } />
-          <Route path="/article/:slug" element={
-            <Suspense fallback={<BrandSplashScreen />}>
-              <ArticleDetailPage />
-            </Suspense>
-          } />
-          <Route path="/articles" element={
-            <Suspense fallback={<BrandSplashScreen />}>
-              <ArticlesPage />
-            </Suspense>
-          } />
-          <Route path="/works" element={
-            <Suspense fallback={<BrandSplashScreen />}>
-              <WorksPage />
-            </Suspense>
-          } />
-          <Route path="/projects" element={<Navigate to="/works" replace />} />
-          <Route path="/project/:slug" element={
-            <Suspense fallback={<BrandSplashScreen />}>
-              <ProjectDetailPage />
-            </Suspense>
-          } />
-          <Route path="/work/:slug" element={
-            <Suspense fallback={<BrandSplashScreen />}>
-              <ProjectDetailPage />
-            </Suspense>
-          } />
+    <>
+      <SpaScrollManager />
+      <Routes>
+        {isMaintenanceMode ? (
+          <Route path="*" element={<MaintenancePage />} />
+        ) : (
+          <>
+            <Route path="/" element={<Portfolio />} />
+            <Route path="/works" element={<WorksPage />} />
+            <Route path="/projects" element={<Navigate to="/works" replace />} />
+            <Route path="/articles" element={<ArticlesPage />} />
+            <Route path="/demo" element={
+              <Suspense fallback={<SpaRouteBar />}>
+                <DemoAdaptivePage />
+              </Suspense>
+            } />
+            <Route path="/article/:slug" element={
+              <Suspense fallback={<SpaRouteBar />}>
+                <ArticleDetailPage />
+              </Suspense>
+            } />
+            <Route path="/project/:slug" element={
+              <Suspense fallback={<SpaRouteBar />}>
+                <ProjectDetailPage />
+              </Suspense>
+            } />
+            <Route path="/work/:slug" element={
+              <Suspense fallback={<SpaRouteBar />}>
+                <ProjectDetailPage />
+              </Suspense>
+            } />
 
-          {/* Short URL Redirect */}
-          <Route path="/s/:shortCode" element={<ShortURLRedirect />} />
-        </>
-      )}
+            {/* Short URL Redirect */}
+            <Route path="/s/:shortCode" element={<ShortURLRedirect />} />
+          </>
+        )}
 
       {/* Admin Routes with Suspense Boundary */}
       <Route path="/admin" element={
@@ -140,6 +183,7 @@ export default function App() {
           <VisualBuilder />
         </Suspense>
       } />
-    </Routes>
+      </Routes>
+    </>
   );
 }

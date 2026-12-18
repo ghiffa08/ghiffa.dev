@@ -1,9 +1,10 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
 import { ScrollReveal } from '../../atoms/ScrollReveal';
 import { StackSticker } from '../../atoms/StackSticker';
 
-export function PortfolioFooter({ emailAddress, onOpenContact, sectionData }) {
+export const PortfolioFooter = React.memo(function PortfolioFooter({ emailAddress, onOpenContact, sectionData }) {
   const email = emailAddress || sectionData?.content?.email || 'hello@ghiffa.dev';
   const currentYear = new Date().getFullYear();
 
@@ -46,22 +47,22 @@ export function PortfolioFooter({ emailAddress, onOpenContact, sectionData }) {
 
   return (
     <footer
-      className="relative text-[#141414] overflow-hidden transition-colors"
+      className="cv-section relative text-[#141414] overflow-hidden transition-colors"
       style={{
         background: 'linear-gradient(180deg, #FFFFFF 0%, #FFF9F5 15%, #FFF0E5 30%, #FFDECC 45%, #FFC2A0 60%, #FFA16F 75%, #FF7530 88%, #FF5500 100%)'
       }}
     >
-      {/* Subtle Fine Grain Noise Texture Overlay for Rich Poster Feel */}
+      {/* Subtle Fine Grain Noise Texture Overlay (Desktop only to avoid mobile SVG feTurbulence + mix-blend tile stalls) */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-[0.035] mix-blend-overlay"
+        className="hidden md:block absolute inset-0 pointer-events-none opacity-[0.035] mix-blend-overlay"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`
         }}
       />
 
-      {/* Soft Bottom Radial Glow */}
+      {/* Soft Bottom Radial Glow (Desktop only; linear-gradient already renders warm orange on mobile) */}
       <div
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[120%] h-[320px] pointer-events-none opacity-40 blur-2xl"
+        className="hidden md:block absolute bottom-0 left-1/2 -translate-x-1/2 w-[120%] h-[320px] pointer-events-none opacity-40 blur-2xl"
         style={{
           background: 'radial-gradient(ellipse at 50% 100%, #FF5500 0%, #FF8F50 40%, transparent 75%)'
         }}
@@ -76,11 +77,17 @@ export function PortfolioFooter({ emailAddress, onOpenContact, sectionData }) {
           0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
           50% { transform: translateY(-7px) rotate(calc(var(--rot, 0deg) - 2deg)); }
         }
-        .animate-float-slow {
-          animation: floatSlow 4s ease-in-out infinite;
-        }
+        .animate-float-slow,
         .animate-float-alt {
-          animation: floatAlt 4.5s ease-in-out infinite;
+          transform: rotate(var(--rot, 0deg));
+        }
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+          .animate-float-slow {
+            animation: floatSlow 4s ease-in-out infinite;
+          }
+          .animate-float-alt {
+            animation: floatAlt 4.5s ease-in-out infinite;
+          }
         }
       `}</style>
 
@@ -120,12 +127,12 @@ export function PortfolioFooter({ emailAddress, onOpenContact, sectionData }) {
                 <ul className="space-y-2.5 text-[13px] sm:text-sm">
                   {navLinks.map((item) => (
                     <li key={item.label}>
-                      <a
-                        href={item.href}
+                      <Link
+                        to={item.href}
                         className="text-gray-700 hover:text-black transition-colors block font-normal"
                       >
                         {item.label}
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -139,12 +146,12 @@ export function PortfolioFooter({ emailAddress, onOpenContact, sectionData }) {
                 <ul className="space-y-2.5 text-[13px] sm:text-sm">
                   {serviceLinks.map((item) => (
                     <li key={item.label}>
-                      <a
-                        href={item.href}
+                      <Link
+                        to={item.href}
                         className="text-gray-700 hover:text-black transition-colors block font-normal"
                       >
                         {item.label}
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -258,7 +265,8 @@ export function PortfolioFooter({ emailAddress, onOpenContact, sectionData }) {
           <h1
             data-builder-field="title"
             data-builder-label="Footer Brand Title"
-            className="text-[15.5vw] sm:text-[16vw] lg:text-[16.5vw] font-black tracking-tighter leading-[0.78] text-white select-none whitespace-nowrap drop-shadow-[0_16px_36px_rgba(150,40,0,0.18)] transform translate-y-[10%]"
+            className="text-[15.5vw] sm:text-[16vw] lg:text-[16.5vw] font-black tracking-tighter leading-[0.78] text-white select-none whitespace-nowrap transform translate-y-[10%]"
+            style={{ textShadow: '0 16px 36px rgba(150, 40, 0, 0.18)' }}
           >
             {footerTitle}
           </h1>
@@ -266,6 +274,6 @@ export function PortfolioFooter({ emailAddress, onOpenContact, sectionData }) {
       </div>
     </footer>
   );
-}
+});
 
 export default PortfolioFooter;

@@ -29,9 +29,14 @@ export default function ProjectDetailPage() {
   const { data: settings } = useSupabaseSingle('general_settings');
   const { data: info } = useSupabaseSingle('personal_info');
 
-  const [project, setProject] = useState(null);
-  const [moreProjects, setMoreProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cachedInit = React.useMemo(() => ProjectRepository.getCachedProjectBySlug(slug), [slug]);
+  const [project, setProject] = useState(() => cachedInit.data);
+  const [moreProjects, setMoreProjects] = useState(() =>
+    cachedInit.all
+      ? cachedInit.all.filter((p) => (p.slug || slugify(p.title)) !== slug).slice(0, 3)
+      : []
+  );
+  const [loading, setLoading] = useState(() => !cachedInit.data);
   const [notFound, setNotFound] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
@@ -39,39 +44,56 @@ export default function ProjectDetailPage() {
   const appName = settings?.app_name || 'ghiffa.dev';
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (!slug) return undefined;
+    let cancelled = false;
+
+    const currentCached = ProjectRepository.getCachedProjectBySlug(slug);
+    if (currentCached.data) {
+      setProject(currentCached.data);
+      setNotFound(false);
+      setActiveImageIndex(0);
+      setLoading(false);
+      if (currentCached.all) {
+        setMoreProjects(
+          currentCached.all.filter((p) => (p.slug || slugify(p.title)) !== slug).slice(0, 3)
+        );
+      }
+      if (currentCached.isFresh) return undefined;
+    } else {
+      setLoading(true);
+    }
 
     async function fetchProjectAndMore() {
-      setLoading(true);
       try {
-        const data = await ProjectRepository.getProjectBySlug(slug);
-        if (!data) {
+        const all = await ProjectRepository.getAllProjects(null, {
+          forceRefresh: Boolean(currentCached.data)
+        });
+        if (cancelled) return;
+        const found = (all || []).find((p) => (p.slug || slugify(p.title)) === slug) || null;
+        if (!found) {
           setNotFound(true);
         } else {
-          setProject(data);
+          setProject(found);
           setNotFound(false);
-          setActiveImageIndex(0);
-
-          // Fetch other projects for bottom recommendation section
-          try {
-            const all = await ProjectRepository.getAllProjects(5);
-            const others = (all || [])
-              .filter((p) => slugify(p.title) !== slug)
-              .slice(0, 3);
-            setMoreProjects(others);
-          } catch {
-            // non-fatal
-          }
+          if (!currentCached.data) setActiveImageIndex(0);
+          setMoreProjects(
+            (all || []).filter((p) => (p.slug || slugify(p.title)) !== slug).slice(0, 3)
+          );
         }
       } catch (err) {
-        console.error('Error fetching project:', err);
-        setNotFound(true);
+        if (!cancelled) {
+          console.error('Error fetching project:', err);
+          if (!currentCached.data) setNotFound(true);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
 
-    if (slug) fetchProjectAndMore();
+    fetchProjectAndMore();
+    return () => {
+      cancelled = true;
+    };
   }, [slug]);
 
   // Loading State

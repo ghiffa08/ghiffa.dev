@@ -12,6 +12,16 @@ const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes fresh cache
 // Fetcher routing the query through the respective Repository pattern methods with localStorage persistence
 const repositoryFetcher = async (keyObj) => {
   const table = typeof keyObj === 'string' ? keyObj : keyObj.table;
+
+  // Projects and Articles manage their own unified 2-tier (RAM + localStorage) SWR cache
+  // shared across Home, Works, Articles, and Detail routes without duplicating localStorage keys.
+  if (table === 'projects') {
+    return ProjectRepository.getAllProjects();
+  }
+  if (table === 'articles') {
+    return ArticleRepository.getAllArticles();
+  }
+
   const cacheKey = `${CACHE_PREFIX}${JSON.stringify(keyObj)}`;
 
   // 1. Try reading from localStorage if still within TTL
@@ -32,9 +42,6 @@ const repositoryFetcher = async (keyObj) => {
   // 2. Fetch fresh data from Supabase
   let data;
   switch (table) {
-    case 'projects':
-      data = await ProjectRepository.getAllProjects();
-      break;
     case 'experiences':
       data = await ExperienceRepository.getAllExperiences();
       break;
@@ -46,9 +53,6 @@ const repositoryFetcher = async (keyObj) => {
       break;
     case 'personal_info':
       data = await SettingsRepository.getPersonalInfo();
-      break;
-    case 'articles':
-      data = await ArticleRepository.getAllArticles();
       break;
     default:
       throw new Error(`Repository mapping not found for table/domain: ${table}`);

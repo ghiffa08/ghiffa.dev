@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSupabaseSingle, useSupabaseList } from '../hooks/useSupabaseData';
 import { ContactRepository } from '../repositories/ContactRepository';
 import { LandingContentRepository, DEFAULT_LANDING_SECTIONS } from '../repositories/LandingContentRepository';
@@ -166,34 +166,6 @@ export default function Portfolio({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Skillstreak.id Banner Section Dark Mode State
-  const [isBannerDark, setIsBannerDark] = useState(false);
-  const bannerRef = useRef(null);
-
-  useEffect(() => {
-    const bannerEl = bannerRef.current;
-    if (!bannerEl) return;
-
-    // Support visual builder mode container or normal viewport
-    const builderScrollEl = document.getElementById('builder-canvas-scroll');
-    const root = builderScrollEl || null;
-
-    // Detect when the banner enters focal center reading zone (-20% top, -25% bottom)
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsBannerDark(entry.isIntersecting);
-      },
-      {
-        root,
-        rootMargin: '-20% 0px -25% 0px',
-        threshold: 0.05
-      }
-    );
-
-    observer.observe(bannerEl);
-    return () => observer.disconnect();
-  }, [isBuilderMode]);
-
   useEffect(() => {
     document.body.style.backgroundColor = '#ffffff';
     return () => {
@@ -204,7 +176,7 @@ export default function Portfolio({
   const [isSubmittingContact, setIsSubmittingContact] = useState(false);
   const [contactErrorMessage, setContactErrorMessage] = useState('');
 
-  const openContactModal = (topic = '') => {
+  const openContactModal = useCallback((topic = '') => {
     setModalTopic(topic);
     if (topic) {
       setFormData((prev) => ({ ...prev, message: `Hi ghiffa.dev, I would like to talk about: ${topic}` }));
@@ -212,13 +184,13 @@ export default function Portfolio({
     setContactModalOpen(true);
     setFormSent(false);
     setContactErrorMessage('');
-  };
+  }, []);
 
-  const closeContactModal = () => {
+  const closeContactModal = useCallback(() => {
     setContactModalOpen(false);
     setFormSent(false);
     setContactErrorMessage('');
-  };
+  }, []);
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
@@ -686,7 +658,6 @@ export default function Portfolio({
       {(!isBuilderMode || showBuilderNavbar) && (
         <div className={isBuilderMode ? 'sticky top-0 z-40 [&_header]:!relative [&_header]:!top-0' : ''}>
           <PortfolioHeader
-            isBannerDark={isBannerDark}
             onOpenContact={openContactModal}
           />
         </div>
@@ -742,7 +713,6 @@ export default function Portfolio({
       {/* Skillstreak Banner Section */}
       {renderSectionWrapper('skillstreak', 'Skillstreak Platform Banner', (sec) => (
         <SkillstreakBannerSection
-          bannerRef={bannerRef}
           sectionData={sec}
         />
       ))}

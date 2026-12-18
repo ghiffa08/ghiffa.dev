@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { RefineFrame } from './RefineFrame';
+import { getOptimizedImageUrl } from '../utils/cloudinary';
 
-/**
- * Reusable high-level image component integrated with React Bits RefineFrame.
- * Provides progressive stage resolution ('generating' -> 'refining' -> 'complete'),
- * pixelated canvas sweep glint, error fallback, and zero layout shift.
- */
 // Global cache of resolved images so images only refine once and stay crisp on scroll
 const RESOLVED_IMAGES = new Set();
+
+const isLightweightDevice = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(pointer: coarse), (max-width: 767px), (prefers-reduced-motion: reduce)').matches;
 
 export function RefineImage({
   src,
@@ -31,20 +31,38 @@ export function RefineImage({
   priority = false,
   crossOrigin = 'anonymous',
   fallbackSrc,
+  srcSet: customSrcSet,
+  sizes: customSizes,
   ...rest
 }) {
-  const isAlreadyLoaded = Boolean(src && RESOLVED_IMAGES.has(src));
-  const [status, setStatus] = useState(isAlreadyLoaded ? 'complete' : 'generating');
+  const [lightweight] = useState(isLightweightDevice);
+  const optimizedSrc = getOptimizedImageUrl(src, { width: priority ? 1200 : 800 }) || src;
+  const autoSrcSet =
+    !customSrcSet && typeof src === 'string' && src.includes('res.cloudinary.com')
+      ? [400, 640, 800, 1200]
+          .map((w) => `${getOptimizedImageUrl(src, { width: w })} ${w}w`)
+          .join(', ')
+      : customSrcSet;
+  const autoSizes =
+    customSizes ||
+    (autoSrcSet
+      ? priority
+        ? '(min-width: 960px) 896px, 100vw'
+        : '(min-width: 1024px) 380px, (min-width: 768px) 46vw, 94vw'
+      : undefined);
+
+  const isAlreadyLoaded = Boolean(optimizedSrc && RESOLVED_IMAGES.has(optimizedSrc));
+  const [status, setStatus] = useState(isAlreadyLoaded || lightweight ? 'complete' : 'generating');
   const imgRef = useRef(null);
   const timersRef = useRef([]);
 
-  const clearAllTimers = () => {
+  const clearAllTimers = useCallback(() => {
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
-  };
+  }, []);
 
-  const startSequence = () => {
-    if (!src || RESOLVED_IMAGES.has(src)) {
+  const startSequence = useCallback(() => {
+    if (lightweight || !optimizedSrc || RESOLVED_IMAGES.has(optimizedSrc)) {
       setStatus('complete');
       return;
     }
@@ -53,18 +71,19 @@ export function RefineImage({
     const t1 = setTimeout(() => {
       setStatus('refining');
       const t2 = setTimeout(() => {
-        if (src) RESOLVED_IMAGES.add(src);
+        if (optimizedSrc) RESOLVED_IMAGES.add(optimizedSrc);
         setStatus('complete');
       }, stageDuration);
       timersRef.current.push(t2);
     }, stageDuration);
     timersRef.current.push(t1);
-  };
+  }, [lightweight, optimizedSrc, stageDuration, clearAllTimers]);
 
   useEffect(() => {
-    if (!src || RESOLVED_IMAGES.has(src)) {
+    if (lightweight) return undefined;
+    if (!optimizedSrc || RESOLVED_IMAGES.has(optimizedSrc)) {
       setStatus('complete');
-      return;
+      return undefined;
     }
     if (imgRef.current?.complete && imgRef.current?.naturalWidth) {
       startSequence();
@@ -72,26 +91,66 @@ export function RefineImage({
       setStatus('generating');
     }
     return clearAllTimers;
-  }, [src, stageDuration]);
+  }, [lightweight, optimizedSrc, startSequence, clearAllTimers]);
 
   const handleLoad = (e) => {
-    if (src && RESOLVED_IMAGES.has(src)) {
-      setStatus('complete');
-    } else {
-      startSequence();
+    if (!lightweight) {
+      if (optimizedSrc && RESOLVED_IMAGES.has(optimizedSrc)) {
+        setStatus('complete');
+      } else {
+        startSequence();
+      }
     }
     if (rest.onLoad) rest.onLoad(e);
   };
 
   const handleError = (e) => {
     if (fallbackSrc && e.target.src !== fallbackSrc) {
+      e.target.removeAttribute('srcset');
       e.target.src = fallbackSrc;
-      setStatus('generating');
+      if (!lightweight) setStatus('generating');
       return;
     }
-    setStatus('error');
+    if (!lightweight) setStatus('error');
     if (rest.onError) rest.onError(e);
   };
+
+  // Fast hardware-composited native path for mobile/touch & reduced-motion devices:
+  // skips allocating 7 offscreen canvases + 60fps mosaic strip loops during touch scroll.
+  if (lightweight) {
+    const formattedWidth = typeof width === 'number' ? `${width}px` : (width || '100%');
+    const formattedRadius = typeof radius === 'number' ? `${radius}px` : radius;
+    const hasFixedAspect = aspectRatio && aspectRatio !== 'auto' && aspectRatio !== 'none';
+
+    return (
+      <div
+        className={`relative overflow-hidden ${className}`}
+        style={{
+          width: formattedWidth,
+          aspectRatio: hasFixedAspect ? aspectRatio : undefined,
+          borderRadius: formattedRadius,
+          background,
+          ...style
+        }}
+      >
+        <img
+          ref={imgRef}
+          src={optimizedSrc}
+          srcSet={autoSrcSet}
+          sizes={autoSizes}
+          alt={alt}
+          loading={priority ? 'eager' : loading}
+          fetchPriority={priority ? 'high' : rest.fetchPriority}
+          decoding="async"
+          className={`w-full h-full object-cover ${imgClassName}`}
+          onLoad={handleLoad}
+          onError={handleError}
+          onClick={onClick}
+          {...rest}
+        />
+      </div>
+    );
+  }
 
   return (
     <RefineFrame
@@ -118,9 +177,12 @@ export function RefineImage({
     >
       <img
         ref={imgRef}
-        src={src}
+        src={optimizedSrc}
+        srcSet={autoSrcSet}
+        sizes={autoSizes}
         alt={alt}
         loading={priority ? 'eager' : loading}
+        fetchPriority={priority ? 'high' : rest.fetchPriority}
         decoding="async"
         crossOrigin={crossOrigin}
         className={`w-full h-full object-cover ${imgClassName}`}

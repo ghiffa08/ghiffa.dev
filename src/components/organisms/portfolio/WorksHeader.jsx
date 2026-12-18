@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Menu, X } from 'lucide-react';
+import { ArticleRepository } from '../../../repositories/ArticleRepository';
 
 export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -10,11 +11,15 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
     { label: 'Works', href: '/works' },
     { label: 'Articles', href: '/articles' },
     { label: 'About', href: '/#about' },
-    { label: 'Links', href: '/links' },
+    { label: 'Links', href: '/links', externalApp: true },
   ];
 
+  const prefetchIfArticles = (href) => {
+    if (href === '/articles') ArticleRepository.getAllArticles().catch(() => {});
+  };
+
   return (
-    <header className="sticky top-0 left-0 right-0 z-50 backdrop-blur-md bg-white/95 border-b border-gray-100/80 text-[#111111] transition-all duration-300">
+    <header className="sticky top-0 left-0 right-0 z-50 bg-white md:bg-white/95 md:backdrop-blur-md border-b border-gray-100/80 text-[#111111] transition-colors">
       <div className="w-full site-shell h-[64px] sm:h-[72px] flex items-center justify-between">
         {/* Brand & Breadcrumb */}
         <div className="flex items-center gap-2 sm:gap-4 shrink-0">
@@ -44,7 +49,7 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
         {/* Desktop & Tablet Sitelinks Navigation */}
         <nav aria-label="Main Navigation" className="site-nav hidden md:flex">
           {navItems.map((item) => (
-            item.href.startsWith('/#') ? (
+            item.externalApp ? (
               <a
                 key={item.label}
                 href={item.href}
@@ -56,6 +61,8 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
               <Link
                 key={item.label}
                 to={item.href}
+                onMouseEnter={() => prefetchIfArticles(item.href)}
+                onTouchStart={() => prefetchIfArticles(item.href)}
                 className={`transition-colors ${
                   item.href === '/works' ? 'text-[#141414] font-semibold' : 'text-[#52525B] hover:text-[#141414]'
                 }`}
@@ -80,7 +87,7 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
 
           <a
             href={`mailto:${email}`}
-            className="site-contact bg-[#18181B] text-white hover:bg-[#2a2a2a] transition-all active:scale-95 cursor-pointer shadow-xs"
+            className="site-contact bg-[#18181B] text-white hover:bg-[#2a2a2a] transition-colors active:scale-95 cursor-pointer shadow-xs"
           >
             Let&apos;s talk
           </a>
@@ -104,7 +111,7 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
           className="md:hidden bg-white border-b border-gray-200 px-6 py-4 space-y-3 text-sm font-medium animate-in slide-in-from-top-2 duration-200"
         >
           {navItems.map((item) => (
-            item.href.startsWith('/#') ? (
+            item.externalApp ? (
               <a
                 key={item.label}
                 href={item.href}
@@ -117,6 +124,7 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
               <Link
                 key={item.label}
                 to={item.href}
+                onTouchStart={() => prefetchIfArticles(item.href)}
                 onClick={() => setMobileMenuOpen(false)}
                 className="block py-2 text-gray-700 hover:text-[#FF5500] border-b border-gray-100 last:border-b-0"
               >

@@ -49,7 +49,7 @@ export const ProfessionalJourneySection = React.memo(function ProfessionalJourne
   const sectionTitle = sectionData?.title || 'Professional Journey';
 
   return (
-    <section id="journey" className="relative portfolio-section px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto border-t border-gray-100">
+    <section id="journey" className="cv-section relative portfolio-section px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto border-t border-gray-100">
       <div id="experience" className="absolute -top-24" />
 
       {/* Section Header: Modern Clean Title */}

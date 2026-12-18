@@ -4,7 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { ScrollReveal } from '../../atoms/ScrollReveal';
 import { TypewriterText } from '../../atoms/TypewriterText';
 
-export function CommunicationCtaSection({ emailAddress, sectionData, onOpenContact }) {
+export const CommunicationCtaSection = React.memo(function CommunicationCtaSection({ emailAddress, sectionData, onOpenContact }) {
   const email = emailAddress || 'hello@ghiffa.dev';
   const ctaHighlightRef = useRef(null);
   const isCtaInView = useInView(ctaHighlightRef, { once: true, margin: '-60px 0px -40px 0px' });
@@ -24,7 +24,7 @@ export function CommunicationCtaSection({ emailAddress, sectionData, onOpenConta
   const buttonText = sectionData?.content?.button_text || "Let's Connect With Me";
 
   return (
-    <section id="contact" className="relative py-16 sm:py-28 lg:py-36 px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto overflow-hidden">
+    <section id="contact" className="cv-section relative py-16 sm:py-28 lg:py-36 px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto overflow-hidden">
       <ScrollReveal delay={0.05} y={32} className="flex flex-col items-center text-center">
         {/* Display Headline with Signature Selection Highlight */}
         <h2 className="text-3xl min-[360px]:text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#141414] leading-[1.15] select-none max-w-4xl px-2">
@@ -97,4 +97,4 @@ export function CommunicationCtaSection({ emailAddress, sectionData, onOpenConta
       </ScrollReveal>
     </section>
   );
-}
+});

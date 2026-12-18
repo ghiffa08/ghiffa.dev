@@ -114,7 +114,8 @@ export function ServiceCardsSection({ sectionData }) {
             </div>
           </ScrollReveal>
 
-          <ScrollReveal delay={0.2} y={24} className="md:col-span-2">
+          <ScrollReveal delay={0.2} y={24} className="relative md:col-span-2">
+            <div id="hardware" className="absolute -top-24" />
             <div className={`${lightCard} grid sm:grid-cols-2 items-center`}>
               <div className="p-6 xl:p-8 min-w-0">
                 <ServiceIntro field="card3" content={content} />

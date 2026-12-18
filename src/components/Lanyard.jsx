@@ -794,14 +794,15 @@ const Lanyard = ({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
+    const isCoarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !isCoarse,
         alpha: true,
-        powerPreference: 'high-performance',
-        precision: 'highp'
+        powerPreference: isCoarse ? 'default' : 'high-performance',
+        precision: isCoarse ? 'mediump' : 'highp'
       });
     } catch {
       return undefined;
@@ -816,7 +817,7 @@ const Lanyard = ({
     canvas.style.touchAction = 'pan-y';
     container.appendChild(canvas);
 
-    const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const anisotropy = Math.min(isCoarse ? 2 : 8, renderer.capabilities.getMaxAnisotropy());
     const scene = new THREE.Scene();
     const environment = buildEnvironment(renderer);
     scene.environment = environment.texture;
@@ -952,8 +953,9 @@ const Lanyard = ({
     const paintFaces = () => {
       const s = settingsRef.current;
       const color = parseColor(s.cardColor, [1, 1, 1]);
-      const width = FACE_WIDTH;
-      const height = Math.round((FACE_WIDTH * layout.height) / layout.width);
+      const faceWidth = isCoarse ? 512 : FACE_WIDTH;
+      const width = faceWidth;
+      const height = Math.round((faceWidth * layout.height) / layout.width);
       if (frontCanvas.width !== width || frontCanvas.height !== height) {
         frontCanvas.width = width;
         frontCanvas.height = height;
@@ -1421,7 +1423,7 @@ const Lanyard = ({
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCoarse ? 1.3 : 2));
       renderer.setSize(view.width, view.height, false);
       apply();
       render();

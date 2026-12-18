@@ -43,11 +43,15 @@ const formatInstitution = (rawInst, rawTitle, t) => {
   return rawInst.replace(/\buniversitas kuningan\b/gi, 'Universitas Kuningan');
 };
 
-export function AboutMeSection({ aboutBio, educationList = [], sectionData }) {
+const isCoarsePointer = () =>
+  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
+export const AboutMeSection = React.memo(function AboutMeSection({ aboutBio, educationList = [], sectionData }) {
   const { t } = useTranslation();
+  const [coarse] = React.useState(isCoarsePointer);
   const headerRef = useRef(null);
   const containerRef = useRef(null);
-  const nearAbout = useInView(containerRef, { once: true, margin: '600px 0px' });
+  const nearAbout = useInView(containerRef, { once: true, margin: coarse ? '240px 0px' : '600px 0px' });
   const isHeaderInView = useInView(headerRef, { once: true, margin: '-60px 0px -40px 0px' });
 
   const sectionTitle = sectionData?.title || 'About me.';
@@ -63,17 +67,17 @@ export function AboutMeSection({ aboutBio, educationList = [], sectionData }) {
       id="about"
       className="relative scroll-mt-20 portfolio-section px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto overflow-visible"
     >
-      {/* 3D LANYARD INTERACTIVE CANVAS LAYER (Natural hanging from ultra-clean Figma hanger slot) */}
+      {/* 3D LANYARD INTERACTIVE CANVAS LAYER (Bounded on mobile so WebGL doesn't rasterize empty pixels behind bio text) */}
       <div
         ref={containerRef}
-        className="absolute inset-0 z-0 overflow-visible pointer-events-none"
+        className="absolute inset-x-0 top-0 h-[540px] lg:inset-0 lg:h-auto z-0 overflow-visible pointer-events-none"
       >
         {nearAbout && (
           <Suspense fallback={null}>
             <Lanyard
-              frontImage="/id-card-front.png"
-              backImage="/id-card-back.png"
-              strapImage="/id-card-strap.png"
+              frontImage="/id-card-front.webp"
+              backImage="/id-card-back.webp"
+              strapImage="/id-card-strap.webp"
               cardColor="#ffffff"
               finish="glossy"
               metal="silver"
@@ -87,7 +91,7 @@ export function AboutMeSection({ aboutBio, educationList = [], sectionData }) {
               gravity={1.2}
               damping={0.65}
               elasticity={0.45}
-              breeze={0.16}
+              breeze={coarse ? 0 : 0.16}
               interactive={true}
               className="w-full h-full pointer-events-auto"
             />
@@ -192,4 +196,4 @@ export function AboutMeSection({ aboutBio, educationList = [], sectionData }) {
       </div>
     </section>
   );
-}
+});

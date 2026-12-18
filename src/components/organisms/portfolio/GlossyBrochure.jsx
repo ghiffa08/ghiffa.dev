@@ -28,8 +28,9 @@ export function GlossyBrochure({ project, image, accent = '#FF5500', className =
               src={image}
               alt={title}
               loading="lazy"
+              decoding="async"
               draggable={false}
-              className="w-full h-full object-cover select-none saturate-[1.08] contrast-[1.04]"
+              className="w-full h-full object-cover select-none md:saturate-[1.08] md:contrast-[1.04]"
             />
           ) : (
             <div
@@ -52,9 +53,9 @@ export function GlossyBrochure({ project, image, accent = '#FF5500', className =
       </div>
 
       {/* ── Glossy coating layers ── */}
-      {/* Coating micro-grain */}
+      {/* Coating micro-grain (Desktop only) */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-[0.06] mix-blend-overlay"
+        className="hidden md:block absolute inset-0 pointer-events-none opacity-[0.06] mix-blend-overlay"
         style={{ backgroundImage: COAT_GRAIN, backgroundSize: '160px 160px' }}
       />
       {/* Broad environment reflection (top-left lit) */}
@@ -65,9 +66,9 @@ export function GlossyBrochure({ project, image, accent = '#FF5500', className =
             'linear-gradient(160deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.10) 22%, rgba(255,255,255,0) 40%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.08) 100%)'
         }}
       />
-      {/* Sharp specular streak — slides across on hover */}
+      {/* Sharp specular streak — slides across on hover (Desktop only) */}
       <div
-        className="absolute -inset-y-6 -left-[60%] w-[55%] pointer-events-none rotate-[18deg] transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[260%]"
+        className="hidden md:block absolute -inset-y-6 -left-[60%] w-[55%] pointer-events-none rotate-[18deg] transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[260%]"
         style={{
           background:
             'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 45%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0.55) 55%, rgba(255,255,255,0) 100%)',

@@ -26,6 +26,7 @@ export function CertPaper({ src, alt = '', className = '', imgClassName = '', lo
           src={src}
           alt={alt}
           loading={loading}
+          decoding="async"
           draggable={false}
           className={`block select-none ${imgClassName || 'w-full h-auto'}`}
         />
@@ -34,15 +35,15 @@ export function CertPaper({ src, alt = '', className = '', imgClassName = '', lo
       )}
 
       {/* Warm cotton-stock tint */}
-      <div className="absolute inset-0 pointer-events-none mix-blend-multiply bg-[#F3E9D2] opacity-[0.22]" />
-      {/* Cotton mottling */}
+      <div className="absolute inset-0 pointer-events-none bg-[#F3E9D2]/22 md:bg-[#F3E9D2] md:opacity-[0.22] md:mix-blend-multiply" />
+      {/* Cotton mottling (Desktop only: avoids 3x stacked feTurbulence + mix-blend-multiply on mobile GPUs) */}
       <div
-        className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-[0.28]"
+        className="hidden md:block absolute inset-0 pointer-events-none mix-blend-multiply opacity-[0.28]"
         style={{ backgroundImage: COTTON_MOTTLE, backgroundSize: '400px 400px' }}
       />
       {/* Paper fibres */}
       <div
-        className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-[0.18]"
+        className="hidden md:block absolute inset-0 pointer-events-none mix-blend-multiply opacity-[0.18]"
         style={{ backgroundImage: FIBER_NOISE, backgroundSize: '240px 240px' }}
       />
       {/* Soft light sheen + slight edge darkening (paper thickness) */}

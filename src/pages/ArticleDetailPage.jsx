@@ -26,7 +26,27 @@ import { SEO } from '../components/atoms/SEO';
 import { ArticleList } from '../components/molecules/ArticleList';
 import { ArticlesHeader, PortfolioFooter } from '../components/organisms/portfolio';
 import { RefineImage } from '../components/RefineImage';
+import { getOptimizedImageUrl } from '../utils/cloudinary';
 import { formatReadTime } from '../utils/formatReadTime';
+
+const MARKDOWN_PLUGINS = [remarkGfm];
+const MARKDOWN_COMPONENTS = {
+  img: ({ node: _node, src, alt, ...props }) => {
+    const optimized = getOptimizedImageUrl(src, { width: 1000 }) || src;
+    return <img {...props} src={optimized} loading="lazy" decoding="async" alt={alt || ''} />;
+  }
+};
+
+const ArticleBodyContent = React.memo(function ArticleBodyContent({ isHtml, content }) {
+  if (isHtml) {
+    return <div dangerouslySetInnerHTML={{ __html: content }} />;
+  }
+  return (
+    <ReactMarkdown remarkPlugins={MARKDOWN_PLUGINS} components={MARKDOWN_COMPONENTS}>
+      {content}
+    </ReactMarkdown>
+  );
+});
 
 /**
  * Custom Clapping Hands Icon matching Medium's signature look
@@ -186,18 +206,18 @@ export default function ArticleDetailPage() {
   const [toastMessage, setToastMessage] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // Reading progress and sticky bar
-  const [readingProgress, setReadingProgress] = useState(0);
+  // Reading progress driven directly via DOM ref (zero React re-renders on scroll!) and sticky bar
   const [pastToolbar, setShowStickyBar] = useState(false);
   const [largeFont, setLargeFont] = useState(false);
 
+  const progressBarRef = useRef(null);
   const topActionBarRef = useRef(null);
   const articleBodyRef = useRef(null);
 
   const email = info?.email || 'hello@ghiffa.dev';
   const appName = settings?.app_name || 'ghiffa.dev';
   const authorName = info?.full_name || 'Haikal Jibran Al-Ghiffarry';
-  const authorAvatar = info?.avatar_url || '/ghiffa.png';
+  const authorAvatar = getOptimizedImageUrl(info?.avatar_url, { width: 160 }) || '/ghiffa.webp';
 
   const articleUrl = typeof window !== 'undefined' ? window.location.href : `https://ghiffa.dev/article/${slug}`;
 
@@ -248,10 +268,9 @@ export default function ArticleDetailPage() {
 
   const showStickyBar = pastToolbar && audioState === 'idle';
 
-  // Scroll tracking for reading progress and sticky bar (throttled via RAF to eliminate scroll jank)
+  // Scroll tracking for reading progress (direct GPU scaleX, 0 React re-renders) and sticky bar
   useEffect(() => {
     let rafId = null;
-    let lastProgress = -1;
 
     const handleScroll = () => {
       if (rafId) return;
@@ -259,17 +278,15 @@ export default function ArticleDetailPage() {
         const scrollY = window.scrollY;
         const bodyBottom = articleBodyRef.current?.getBoundingClientRect().bottom;
         const readingDistance = bodyBottom == null ? 0 : scrollY + bodyBottom - window.innerHeight;
-        const rawProgress = scrollY / Math.max(1, readingDistance) * 100;
-        const progress = Math.min(100, Math.max(0, Math.round(rawProgress)));
+        const ratio = Math.min(1, Math.max(0, scrollY / Math.max(1, readingDistance)));
 
-        if (Math.abs(progress - lastProgress) >= 1) {
-          lastProgress = progress;
-          setReadingProgress(progress);
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scaleX(${ratio})`;
         }
 
-        if (topActionBarRef.current) {
-          const topBarRect = topActionBarRef.current.getBoundingClientRect();
-          const shouldShow = topBarRect.bottom < 0 && bodyBottom > window.innerHeight - 80;
+        if (topActionBarRef.current && bodyBottom != null) {
+          const topBarBottom = topActionBarRef.current.getBoundingClientRect().bottom;
+          const shouldShow = topBarBottom < 0 && bodyBottom > window.innerHeight - 80;
           setShowStickyBar((prev) => (prev !== shouldShow ? shouldShow : prev));
         }
 
@@ -665,10 +682,11 @@ export default function ArticleDetailPage() {
         jsonLd={articleSchema}
       />
 
-      {/* 1. MEDIUM READING PROGRESS BAR (STICKY AT TOP OF VIEWPORT) */}
+      {/* 1. MEDIUM READING PROGRESS BAR (COMPOSITOR-ONLY SCALEX, ZERO LAYOUT THRASH) */}
       <div
-        className="fixed top-0 left-0 h-0.5 bg-[#FF5500] z-[100] transition-all duration-150 ease-out"
-        style={{ width: `${readingProgress}%` }}
+        ref={progressBarRef}
+        className="fixed top-0 left-0 w-full h-0.5 bg-[#FF5500] z-[100] origin-left pointer-events-none"
+        style={{ transform: 'scaleX(0)' }}
       />
 
       {/* Floating Toast Notification */}
@@ -697,8 +715,9 @@ export default function ArticleDetailPage() {
               <img
                 src={authorAvatar}
                 alt=""
+                decoding="async"
                 className="size-11 rounded-full object-cover bg-neutral-100"
-                onError={(event) => { event.currentTarget.src = '/ghiffa.png'; }}
+                onError={(event) => { event.currentTarget.src = '/ghiffa.webp'; }}
               />
               <div>
                 <a href={`mailto:${email}`} className="text-[15px] font-semibold hover:underline underline-offset-4">
@@ -842,20 +861,7 @@ export default function ArticleDetailPage() {
           )}
 
           <div ref={articleBodyRef} className={`prose-portfolio article-body ${largeFont ? 'article-body-large' : ''}`}>
-            {processedContent.isHtml ? (
-              <div dangerouslySetInnerHTML={{ __html: processedContent.content }} />
-            ) : (
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  img: ({ node: _node, ...props }) => (
-                    <img {...props} loading="lazy" alt={props.alt || ''} />
-                  )
-                }}
-              >
-                {processedContent.content}
-              </ReactMarkdown>
-            )}
+            <ArticleBodyContent isHtml={processedContent.isHtml} content={processedContent.content} />
           </div>
 
           {/* Article Topic Tags (Bottom List) */}
@@ -922,9 +928,11 @@ export default function ArticleDetailPage() {
             <img
               src={authorAvatar}
               alt={authorName}
+              loading="lazy"
+              decoding="async"
               className="w-16 h-16 rounded-full object-cover border border-gray-200"
               onError={(e) => {
-                e.currentTarget.src = '/ghiffa.png';
+                e.currentTarget.src = '/ghiffa.webp';
               }}
             />
             <div className="flex-1">
@@ -956,7 +964,7 @@ export default function ArticleDetailPage() {
         </article>
 
         {moreArticles.length > 0 && (
-          <section className="max-w-[960px] mx-auto px-5 sm:px-8 pb-16">
+          <section className="cv-section max-w-[960px] mx-auto px-5 sm:px-8 pb-16">
             <div className="flex items-center justify-between gap-4 mb-6">
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">More articles</h2>
               <Link to="/articles" className="text-sm font-medium hover:text-[#FF5500]">
@@ -1018,7 +1026,7 @@ export default function ArticleDetailPage() {
       {/* 5. STICKY FLOATING MEDIUM ACTION BAR (APPEARS ON SCROLL) */}
       <div
         inert={!showStickyBar}
-        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-full border border-neutral-200 shadow-lg flex items-center gap-4 sm:gap-5 transition-all duration-300 ease-out ${
+        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white md:bg-white/95 md:backdrop-blur-md px-4 py-2.5 rounded-full border border-neutral-200 shadow-lg flex items-center gap-4 sm:gap-5 transition-[opacity,transform] duration-300 ease-out ${
           showStickyBar ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-8 pointer-events-none'
         }`}
       >

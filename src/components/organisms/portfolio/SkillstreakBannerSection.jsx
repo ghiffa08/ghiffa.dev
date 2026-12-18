@@ -13,7 +13,7 @@ export const SkillstreakBannerSection = React.memo(function SkillstreakBannerSec
     <section
       ref={bannerRef}
       id="skillstreak-banner"
-      className="portfolio-section w-full flex flex-col justify-center items-center px-4 sm:px-8 lg:px-12 relative z-10 select-none bg-white"
+      className="cv-section portfolio-section w-full flex flex-col justify-center items-center px-4 sm:px-8 lg:px-12 relative z-10 select-none bg-white"
     >
       <div className="w-full max-w-[1184px] mx-auto">
         <ScrollReveal delay={0.05} y={36}>
@@ -26,10 +26,10 @@ export const SkillstreakBannerSection = React.memo(function SkillstreakBannerSec
                 '0 -4px 12px rgba(0,0,0,0.03), 0 20px 38px -12px rgba(0,0,0,0.12), 0 3px 8px rgba(0,0,0,0.04)'
             }}
           >
-              {/* Subtle Paper Grain Texture */}
+              {/* Subtle Paper Grain Texture (Desktop only) */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 pointer-events-none opacity-[0.045] mix-blend-multiply"
+                className="hidden md:block absolute inset-0 pointer-events-none opacity-[0.045] mix-blend-multiply"
                 style={{
                   backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='pNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23pNoise)'/%3E%3C/svg%3E")`
                 }}

@@ -988,6 +988,12 @@ body {
     filter: drop-shadow(0 1px 1px rgb(20 20 20 / 14%)) drop-shadow(0 4px 4px rgb(20 20 20 / 8%));
   }
 
+  @media (pointer: coarse) {
+    .vinyl-sticker {
+      filter: drop-shadow(0 2px 2px rgb(20 20 20 / 12%));
+    }
+  }
+
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .vinyl-sticker {
       transition: transform 320ms cubic-bezier(.2,.8,.25,1.4), filter 250ms;
@@ -997,6 +1003,22 @@ body {
       transform: perspective(480px) translateY(-5%) rotateX(12deg) rotateY(-14deg) scale(1.1);
       filter: drop-shadow(2px 8px 5px rgb(20 20 20 / 18%));
     }
+  }
+
+  /* Below-the-fold rendering deferral (paired with contain-intrinsic-size to prevent CLS) */
+  .cv-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 36rem;
+  }
+
+  .cv-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 21rem;
+  }
+
+  .cv-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 8.5rem;
   }
 }
 

@@ -3,19 +3,19 @@
   <!-- Core Pages -->
   <url>
     <loc>https://ghiffa.dev/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://ghiffa.dev/articles</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://ghiffa.dev/works</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -26,31 +26,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ghiffa.dev/work/digital-bank-raksa</loc>
-    <lastmod>2026-05-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://ghiffa.dev/work/game-edukasi-harta-karun-angka</loc>
-    <lastmod>2026-07-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://ghiffa.dev/work/smart-coffee-monitoring-iot</loc>
-    <lastmod>2026-07-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://ghiffa.dev/work/hima-ti-official-website</loc>
-    <lastmod>2026-07-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://ghiffa.dev/work/pastii-platform-absensi-hima-ti</loc>
     <lastmod>2026-07-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -62,13 +38,13 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ghiffa.dev/work/plesiranku</loc>
+    <loc>https://ghiffa.dev/work/pastii-platform-absensi-hima-ti</loc>
     <lastmod>2026-07-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ghiffa.dev/work/rethreee-eco-friendly-marketplace</loc>
+    <loc>https://ghiffa.dev/work/hima-ti-official-website</loc>
     <lastmod>2026-07-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -86,14 +62,92 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ghiffa.dev/article/welcome-to-ghiffa.dev</loc>
-    <lastmod>2026-08-05</lastmod>
+    <loc>https://ghiffa.dev/work/digital-bank-raksa</loc>
+    <lastmod>2026-05-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/work/smart-coffee-monitoring-iot</loc>
+    <lastmod>2026-07-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/work/plesiranku</loc>
+    <lastmod>2026-07-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/work/rethreee-eco-friendly-marketplace</loc>
+    <lastmod>2026-07-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/work/skillstreak-platform-belajar-coding-gamifikasi</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/article/dari-bits-ke-atoms-belajar-elektronika-tanpa-overthinking</loc>
+    <lastmod>2026-05-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ghiffa.dev/article/menyambut-skillstreak-id-beta</loc>
     <lastmod>2026-08-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/article/welcome-to-ghiffa.dev</loc>
+    <lastmod>2026-08-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/article/merancang-irigasi-pintar-off-grid-pilmapres-2026</loc>
+    <lastmod>2026-05-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/article/smart-bioflok-desa-geresik-iot-untuk-masyarakat</loc>
+    <lastmod>2026-04-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/article/membangun-haibooth-digital-photobooth-untuk-event</loc>
+    <lastmod>2026-08-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/article/roadmap-software-engineer-dari-nol-technoversary</loc>
+    <lastmod>2026-04-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/article/mengapa-gamifikasi-mengubah-cara-belajar</loc>
+    <lastmod>2025-09-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/article/mengajar-robotika-anak-smp-analogi-tubuh-manusia</loc>
+    <lastmod>2025-06-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ghiffa.dev/article/code-builds-the-product-communication-builds-the-bridge</loc>
+    <lastmod>2024-05-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

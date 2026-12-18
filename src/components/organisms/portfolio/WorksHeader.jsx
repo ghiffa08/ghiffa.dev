@@ -15,7 +15,7 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
 
   return (
     <header className="sticky top-0 left-0 right-0 z-50 backdrop-blur-md bg-white/95 border-b border-gray-100/80 text-[#111111] transition-all duration-300">
-      <div className="w-full px-4 sm:px-8 lg:px-16 max-w-[1360px] mx-auto h-[64px] sm:h-[72px] flex items-center justify-between">
+      <div className="w-full site-shell h-[64px] sm:h-[72px] flex items-center justify-between">
         {/* Brand & Breadcrumb */}
         <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <Link
@@ -27,14 +27,14 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
           <span className="text-gray-300 text-sm">/</span>
           <Link
             to="/works"
-            className="text-xs sm:text-[13px] font-mono uppercase tracking-wider text-gray-500 hover:text-black transition-colors font-medium"
+            className="text-xs sm:text-[13px] text-gray-500 hover:text-black transition-colors font-medium"
           >
-            works
+            Works
           </Link>
           {currentTitle && (
             <>
               <span className="hidden lg:inline text-gray-300 text-sm">/</span>
-              <span className="hidden lg:inline text-xs font-mono text-gray-400 truncate max-w-[200px]">
+              <span className="hidden lg:inline text-xs text-gray-400 truncate max-w-[200px]">
                 {currentTitle}
               </span>
             </>
@@ -42,13 +42,13 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
         </div>
 
         {/* Desktop & Tablet Sitelinks Navigation */}
-        <nav aria-label="Main Navigation" className="hidden md:flex items-center gap-6 lg:gap-8 font-mono text-xs uppercase tracking-wider font-semibold">
+        <nav aria-label="Main Navigation" className="site-nav hidden md:flex">
           {navItems.map((item) => (
             item.href.startsWith('/#') ? (
               <a
                 key={item.label}
                 href={item.href}
-                className="text-gray-600 hover:text-black hover:underline underline-offset-4 transition-colors"
+                className="text-[#52525B] hover:text-[#141414] transition-colors"
               >
                 {item.label}
               </a>
@@ -56,8 +56,8 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
               <Link
                 key={item.label}
                 to={item.href}
-                className={`transition-colors hover:underline underline-offset-4 ${
-                  item.href === '/works' ? 'text-black underline' : 'text-gray-600 hover:text-black'
+                className={`transition-colors ${
+                  item.href === '/works' ? 'text-[#141414] font-semibold' : 'text-[#52525B] hover:text-[#141414]'
                 }`}
               >
                 {item.label}
@@ -71,7 +71,7 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
           {showBack && (
             <Link
               to="/works"
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-gray-600 hover:text-black px-3 py-1.5 rounded-full border border-gray-200 hover:border-gray-300 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs text-gray-600 hover:text-black px-3 py-1.5 rounded-full border border-gray-200 hover:border-gray-300 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">All Works</span>
@@ -80,7 +80,7 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
 
           <a
             href={`mailto:${email}`}
-            className="text-[12px] sm:text-[12.5px] font-medium px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-[#18181B] text-white hover:bg-[#2a2a2a] transition-all active:scale-95 cursor-pointer shadow-xs"
+            className="site-contact bg-[#18181B] text-white hover:bg-[#2a2a2a] transition-all active:scale-95 cursor-pointer shadow-xs"
           >
             Let&apos;s talk
           </a>
@@ -101,7 +101,7 @@ export function WorksHeader({ currentTitle, showBack = false, emailAddress }) {
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile Navigation"
-          className="md:hidden bg-white border-b border-gray-200 px-6 py-4 space-y-3 font-mono text-xs uppercase tracking-wider font-bold animate-in slide-in-from-top-2 duration-200"
+          className="md:hidden bg-white border-b border-gray-200 px-6 py-4 space-y-3 text-sm font-medium animate-in slide-in-from-top-2 duration-200"
         >
           {navItems.map((item) => (
             item.href.startsWith('/#') ? (

@@ -1,3 +1,4 @@
+import { StackSticker } from '../components/atoms/StackSticker';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
@@ -257,8 +258,9 @@ export default function ProjectDetailPage() {
                   {techStackList.map((tech, idx) => (
                     <span
                       key={idx}
-                      className="font-mono text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-800 border border-gray-200/60 font-medium"
+                      className="inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-800 border border-gray-200/60 font-medium"
                     >
+                      <StackSticker tech={tech} />
                       {tech}
                     </span>
                   ))}

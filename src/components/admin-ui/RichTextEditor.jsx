@@ -207,7 +207,7 @@ export default function RichTextEditor({ value, onChange }) {
         .rich-editor-content .ProseMirror {
           min-height: 380px;
           outline: none;
-          font-family: 'Inter', sans-serif;
+          font-family: 'DM Sans', system-ui, sans-serif;
           font-size: 1rem;
           color: #222;
           line-height: 1.8;
@@ -220,9 +220,9 @@ export default function RichTextEditor({ value, onChange }) {
           height: 0;
           pointer-events: none;
         }
-        .rich-editor-content .ProseMirror h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.875rem; font-weight: 700; margin: 1.5rem 0 0.75rem; color: #111; line-height: 1.2; letter-spacing: -0.02em; }
-        .rich-editor-content .ProseMirror h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.4rem; font-weight: 700; margin: 1.25rem 0 0.6rem; color: #111; letter-spacing: -0.015em; }
-        .rich-editor-content .ProseMirror h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.15rem; font-weight: 600; margin: 1rem 0 0.5rem; color: #111; }
+        .rich-editor-content .ProseMirror h1 { font-family: 'DM Sans', system-ui, sans-serif; font-size: 1.875rem; font-weight: 700; margin: 1.5rem 0 0.75rem; color: #111; line-height: 1.2; letter-spacing: -0.02em; }
+        .rich-editor-content .ProseMirror h2 { font-family: 'DM Sans', system-ui, sans-serif; font-size: 1.4rem; font-weight: 700; margin: 1.25rem 0 0.6rem; color: #111; letter-spacing: -0.015em; }
+        .rich-editor-content .ProseMirror h3 { font-family: 'DM Sans', system-ui, sans-serif; font-size: 1.15rem; font-weight: 600; margin: 1rem 0 0.5rem; color: #111; }
         .rich-editor-content .ProseMirror p { margin: 0 0 1rem; }
         .rich-editor-content .ProseMirror ul,
         .rich-editor-content .ProseMirror ol { padding-left: 1.5rem; margin: 0 0 1rem; }
@@ -233,7 +233,7 @@ export default function RichTextEditor({ value, onChange }) {
           font-style: italic; color: #555;
         }
         .rich-editor-content .ProseMirror code {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: 'Geist Mono', ui-monospace, monospace;
           background: #F0F0F0; padding: 0.1rem 0.35rem;
           font-size: 0.875em; border: 1px solid #E5E5E5;
         }
@@ -253,7 +253,7 @@ export default function RichTextEditor({ value, onChange }) {
         .rich-editor-content .ProseMirror td { border: 1px solid #E5E5E5; padding: 0.6rem 0.9rem; text-align: left; }
         .rich-editor-content .ProseMirror th {
           background: #F5F5F5; font-weight: 700;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: 'Geist Mono', ui-monospace, monospace;
           font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
         }
         .rich-editor-content .ProseMirror .selectedCell { background: rgba(0,0,0,0.05); }

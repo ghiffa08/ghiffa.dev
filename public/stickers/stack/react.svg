@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <defs>
+    <g id="atom">
+      <path fill="#08b6dc" fill-rule="evenodd" d="M2 16h2v-2h4v-2h6v-1h8v1h6v2h4v2h2v4h-2v2h-4v2h-6v1h-8v-1H8v-2H4v-2H2ZM5 17v2h2v2h6v1h10v-1h6v-2h2v-2h-2v-2h-6v-1H13v1H7v2Z"/>
+      <path fill="#08b6dc" fill-rule="evenodd" d="M2 16h2v-2h4v-2h6v-1h8v1h6v2h4v2h2v4h-2v2h-4v2h-6v1h-8v-1H8v-2H4v-2H2ZM5 17v2h2v2h6v1h10v-1h6v-2h2v-2h-2v-2h-6v-1H13v1H7v2Z" transform="rotate(60 18 18)"/>
+      <path fill="#08b6dc" fill-rule="evenodd" d="M2 16h2v-2h4v-2h6v-1h8v1h6v2h4v2h2v4h-2v2h-4v2h-6v1h-8v-1H8v-2H4v-2H2ZM5 17v2h2v2h6v1h10v-1h6v-2h2v-2h-2v-2h-6v-1H13v1H7v2Z" transform="rotate(-60 18 18)"/>
+      <path fill="#008bbd" d="M16 16h4v4h-4Z"/>
+    </g>
+  </defs>
+  <use href="#atom" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+  <use href="#atom"/>
+</svg>

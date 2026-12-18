@@ -13,7 +13,6 @@ export function ScrollReveal({
   delay = 0,
   y = 36,
   duration = 0.85,
-  once = true,
   margin = '-40px 0px -20px 0px',
   ...props
 }) {

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs><g id="pixel" fill-rule="evenodd">
+    <g transform="translate(4 0)">
+    <path fill="#ff5900" d="M3 3h3v1h2v2h2V5h1V4h3v2h2V4h2V3h3v8h1v3h1v2h-2v2h-3v1H6v-1H3v-2H1v-2h1v-3h1Z"/>
+    <path fill="#ffeddc" d="M5 5h1v1h1v1h1v1H6v1H5Zm14 0h-1v1h-1v1h-1v1h2v1h1ZM2 14h6v1h2v1h4v-1h2v-1h6v2h-2v1h-3v1H7v-1H4v-1H2Z"/>
+    <path fill="#25160f" d="M6 12h2v2H6zm10 0h2v2h-2zm-5 2h2v1h-2z"/>
+    </g>
+    <path fill="#ff5900" d="M6 18h20v2h2v6H4v-6h2Z"/>
+    <path fill="#222340" d="M7 18h18v9h3v2H4v-2h3Z"/>
+    <path fill="#5657a6" d="M8 19h16v8h-16Z"/>
+    <path fill="#26dba2" d="M12 21h2v1h1v2h-1v1h-2v-1h1v-2h-1ZM16 24h4v1h-4Z"/>
+    <path fill="#ffeddc" d="M4 22h3v3H4ZM25 22h3v3h-3Z"/>
+  </g></defs>
+  <use href="#pixel" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+  <use href="#pixel"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <g id="folder">
+      <path fill="#ff984f" d="M2 4h8v1h2v2h9v1h1v11h-1v1H3v-1H2Z"/>
+      <path fill="#fff1dc" d="M4 8h16v4H4Z"/>
+      <path fill="#ff5900" d="M2 10h10V9h10v10h-1v1H3v-1H2Z"/>
+    </g>
+  </defs>
+  <use href="#folder" stroke="white" stroke-width="1.6" stroke-linejoin="round"/>
+  <use href="#folder"/>
+</svg>

@@ -20,9 +20,10 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { supabase } from '../lib/supabaseClient';
 import { ArticleRepository } from '../repositories/ArticleRepository';
+import { useArticleSpeech } from '../hooks/useArticleSpeech';
 import { useSupabaseSingle } from '../hooks/useSupabaseData';
 import { SEO } from '../components/atoms/SEO';
-import { ScrollReveal } from '../components/atoms/ScrollReveal';
+import { ArticleList } from '../components/molecules/ArticleList';
 import { ArticlesHeader, PortfolioFooter } from '../components/organisms/portfolio';
 import { RefineImage } from '../components/RefineImage';
 import { formatReadTime } from '../utils/formatReadTime';
@@ -144,47 +145,6 @@ const detectLanguage = (text = '') => {
   return 'en-US';
 };
 
-/**
- * Split text into robust, short chunks to prevent the 15-second Chromium speech timeout
- */
-const prepareSpeechChunks = (title, description, content) => {
-  // Strip out markdown code blocks, links, formatting, images, HTML tags
-  const cleanBody = (content || '')
-    .replace(/```[\s\S]*?```/g, ' ')     // code blocks
-    .replace(/`([^`]+)`/g, '$1')        // inline code
-    .replace(/!\[.*?\]\(.*?\)/g, ' ')     // images
-    .replace(/\[(.*?)\]\(.*?\)/g, '$1')  // markdown links
-    .replace(/<[^>]+>/g, ' ')            // HTML tags
-    .replace(/[#*~_>]/g, ' ')            // formatting symbols
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  const fullText = `${title || ''}. ${description ? description + '.' : ''} ${cleanBody}`.trim();
-
-  // Split at sentence boundaries (punctuation)
-  const rawSentences = fullText
-    .replace(/([.?!])\s+/g, '$1\n')
-    .split('\n')
-    .map(s => s.trim())
-    .filter(s => s.length > 2);
-
-  // Group sentences into short chunks (max ~130 chars) to prevent Chrome speech synthesis timeout
-  const chunks = [];
-  let buffer = '';
-  for (const s of rawSentences) {
-    if ((buffer + ' ' + s).trim().length < 130) {
-      buffer = buffer ? `${buffer} ${s}` : s;
-    } else {
-      if (buffer.trim()) chunks.push(buffer.trim());
-      buffer = s;
-    }
-  }
-  if (buffer.trim()) chunks.push(buffer.trim());
-
-  const validChunks = chunks.filter(c => /[a-zA-Z0-9]/.test(c));
-  return validChunks.length > 0 ? validChunks : [title || 'Article story'];
-};
-
 export default function ArticleDetailPage() {
   const { slug } = useParams();
   const { data: settings } = useSupabaseSingle('general_settings');
@@ -228,29 +188,11 @@ export default function ArticleDetailPage() {
 
   // Reading progress and sticky bar
   const [readingProgress, setReadingProgress] = useState(0);
-  const [showStickyBar, setShowStickyBar] = useState(false);
+  const [pastToolbar, setShowStickyBar] = useState(false);
   const [largeFont, setLargeFont] = useState(false);
 
-  // ==========================================================
-  // ROBUST MULTI-LANGUAGE TEXT-TO-SPEECH (TTS) PLAYER ENGINE
-  // ==========================================================
-  const [audioState, setAudioState] = useState('idle'); // 'idle' | 'playing' | 'paused'
-  const [currentChunkIdx, setCurrentChunkIdx] = useState(0);
-  const [speechRate, setSpeechRate] = useState(1.0); // 0.85, 1.0, 1.25, 1.5
-  const [speechLang, setSpeechLang] = useState('id-ID'); // 'id-ID' or 'en-US'
-  const [availableVoices, setAvailableVoices] = useState([]);
-  const [totalChunksCount, setTotalChunksCount] = useState(1);
-
-  const isMountedRef = useRef(true);
-  const isPlayingRef = useRef(false);
-  const chunksRef = useRef([]);
-  const chunkIdxRef = useRef(0);
-  const rateRef = useRef(1.0);
-  const langRef = useRef('id-ID');
-  const consecutiveErrorsRef = useRef(0);
-  const speechTimerRef = useRef(null);
-  const hasFallbackLanguageRef = useRef(false);
   const topActionBarRef = useRef(null);
+  const articleBodyRef = useRef(null);
 
   const email = info?.email || 'hello@ghiffa.dev';
   const appName = settings?.app_name || 'ghiffa.dev';
@@ -294,292 +236,17 @@ export default function ArticleDetailPage() {
     setTimeout(() => setCopied(false), 2200);
   };
 
-  // Sync refs with state
-  useEffect(() => {
-    chunkIdxRef.current = currentChunkIdx;
-  }, [currentChunkIdx]);
+  const detectedLangCode = useMemo(() => detectLanguage(
+    [article?.title, article?.description, article?.content].filter(Boolean).join(' ')
+  ), [article?.title, article?.description, article?.content]);
 
-  useEffect(() => {
-    rateRef.current = speechRate;
-  }, [speechRate]);
+  const {
+    audioState, currentChunkIdx, totalChunks, speechRate, speechLang,
+    handleToggleAudio, handleStopAudio, handleNextChunk, handlePrevChunk,
+    handleCycleSpeed, handleToggleLanguage
+  } = useArticleSpeech(slug, article, articleBodyRef, detectedLangCode, showToast);
 
-  useEffect(() => {
-    langRef.current = speechLang;
-  }, [speechLang]);
-
-  // Load voices reliably across Chromium, Firefox, WebKit
-  useEffect(() => {
-    if (!('speechSynthesis' in window)) return;
-
-    const loadVoices = () => {
-      try {
-        const v = window.speechSynthesis.getVoices();
-        if (v && v.length > 0) {
-          setAvailableVoices(v);
-        }
-      } catch {
-        // ignore
-      }
-    };
-
-    loadVoices();
-    if (window.speechSynthesis.onvoiceschanged !== undefined) {
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
-  }, []);
-
-  // Strict language-prefix voice matching to prevent Chromium cross-voice synthesis-failed crashes
-  const getSelectedVoice = (targetLang) => {
-    const liveVoices = (typeof window !== 'undefined' && 'speechSynthesis' in window) 
-      ? window.speechSynthesis.getVoices() 
-      : [];
-    const pool = (liveVoices && liveVoices.length > 0) ? liveVoices : availableVoices;
-    if (!pool || pool.length === 0) return null;
-
-    const prefix = (targetLang || 'en').slice(0, 2).toLowerCase();
-
-    // Find voices matching the target language prefix (e.g. 'id' or 'en')
-    const matches = pool.filter(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith(prefix));
-
-    if (matches.length > 0) {
-      const natural = matches.find(v => 
-        v.name.includes('Google') || 
-        v.name.includes('Natural') || 
-        v.name.includes('Samantha') || 
-        v.name.includes('Indonesian') ||
-        v.name.includes('Premium') ||
-        v.name.includes('Online')
-      );
-      return natural || matches[0];
-    }
-
-    // CRITICAL: If no voice matches target language (e.g. Indonesian not installed on OS),
-    // NEVER attach a mismatching English voice object, return null so browser picks default
-    return null;
-  };
-
-  // Speak specific chunk safely
-  const playChunk = (index, shouldCancelBefore = false) => {
-    if (!('speechSynthesis' in window)) return;
-    const chunks = chunksRef.current;
-    if (!chunks || chunks.length === 0 || index >= chunks.length) {
-      setAudioState('idle');
-      isPlayingRef.current = false;
-      setCurrentChunkIdx(0);
-      consecutiveErrorsRef.current = 0;
-      showToast('Finished listening to the story!');
-      return;
-    }
-
-    if (shouldCancelBefore) {
-      window.speechSynthesis.cancel();
-    }
-
-    setCurrentChunkIdx(index);
-    chunkIdxRef.current = index;
-
-    try {
-      const textToSpeak = chunks[index];
-      const utterance = new SpeechSynthesisUtterance(textToSpeak);
-      utterance.rate = rateRef.current;
-
-      const matchedVoice = getSelectedVoice(langRef.current);
-
-      if (matchedVoice) {
-        utterance.voice = matchedVoice;
-        utterance.lang = matchedVoice.lang;
-      } else {
-        // Fallback: If no matching voice exists or if fallback is active
-        if (hasFallbackLanguageRef.current) {
-          utterance.lang = (typeof navigator !== 'undefined' && navigator.language) || 'en-US';
-        } else {
-          utterance.lang = langRef.current || 'en-US';
-        }
-      }
-
-      utterance.onstart = () => {
-        consecutiveErrorsRef.current = 0;
-      };
-
-      utterance.onend = () => {
-        consecutiveErrorsRef.current = 0;
-        hasFallbackLanguageRef.current = false;
-        if (isMountedRef.current && isPlayingRef.current) {
-          clearTimeout(speechTimerRef.current);
-          speechTimerRef.current = setTimeout(() => {
-            if (isMountedRef.current && isPlayingRef.current) {
-              playChunk(index + 1, false);
-            }
-          }, 50);
-        }
-      };
-
-      utterance.onerror = (e) => {
-        // Clean return on deliberate pause, stop, or cancel
-        if (e.error === 'canceled' || e.error === 'interrupted') return;
-
-        console.warn('Speech chunk notification:', e.error);
-        consecutiveErrorsRef.current += 1;
-
-        // Circuit breaker: prevent rapid cascading infinite error loops
-        if (consecutiveErrorsRef.current >= 2) {
-          console.warn('Speech synthesis permanently failed or unavailable for this voice.');
-          isPlayingRef.current = false;
-          setAudioState('idle');
-          showToast('Speech audio is unavailable or unsupported on this device.');
-          if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-          }
-          return;
-        }
-
-        // First failure: try one graceful fallback with browser default speech settings
-        hasFallbackLanguageRef.current = true;
-        clearTimeout(speechTimerRef.current);
-        speechTimerRef.current = setTimeout(() => {
-          if (isMountedRef.current && isPlayingRef.current) {
-            playChunk(index, true);
-          }
-        }, 120);
-      };
-
-      // Ensure speech synthesis engine is active and not paused in Chromium
-      if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-      }
-
-      window.speechSynthesis.speak(utterance);
-    } catch (err) {
-      console.warn('Speech synthesis invocation exception:', err);
-      isPlayingRef.current = false;
-      setAudioState('idle');
-      showToast('Could not start audio playback.');
-    }
-  };
-
-  // Toggle Play / Pause
-  const handleToggleAudio = () => {
-    if (!('speechSynthesis' in window)) {
-      alert('Speech synthesis is not supported in this browser.');
-      return;
-    }
-
-    if (audioState === 'playing') {
-      window.speechSynthesis.pause();
-      setAudioState('paused');
-      isPlayingRef.current = false;
-      showToast('Audio paused');
-      return;
-    }
-
-    if (audioState === 'paused') {
-      window.speechSynthesis.resume();
-      setAudioState('playing');
-      isPlayingRef.current = true;
-      showToast('Resuming story audio...');
-      return;
-    }
-
-    // Start fresh
-    const chunks = prepareSpeechChunks(article?.title, article?.description, processedContent.content);
-    chunksRef.current = chunks;
-    setTotalChunksCount(chunks.length || 1);
-    setAudioState('playing');
-    isPlayingRef.current = true;
-    consecutiveErrorsRef.current = 0;
-    hasFallbackLanguageRef.current = false;
-
-    showToast(`Playing story audio...`);
-
-    // Give Chromium a brief 60ms breath after cancel before speaking first chunk
-    window.speechSynthesis.cancel();
-    clearTimeout(speechTimerRef.current);
-    speechTimerRef.current = setTimeout(() => {
-      if (isMountedRef.current && isPlayingRef.current) {
-        playChunk(0, false);
-      }
-    }, 60);
-  };
-
-  // Stop Audio
-  const handleStopAudio = () => {
-    clearTimeout(speechTimerRef.current);
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-    setAudioState('idle');
-    isPlayingRef.current = false;
-    setCurrentChunkIdx(0);
-    consecutiveErrorsRef.current = 0;
-    showToast('Audio stopped');
-  };
-
-  // Skip Forward chunk
-  const handleNextChunk = () => {
-    const nextIdx = Math.min(chunksRef.current.length - 1, currentChunkIdx + 1);
-    setCurrentChunkIdx(nextIdx);
-    if (audioState === 'playing') {
-      window.speechSynthesis.cancel();
-      clearTimeout(speechTimerRef.current);
-      speechTimerRef.current = setTimeout(() => {
-        if (isMountedRef.current && isPlayingRef.current) {
-          playChunk(nextIdx, false);
-        }
-      }, 60);
-    }
-  };
-
-  // Skip Backward chunk
-  const handlePrevChunk = () => {
-    const prevIdx = Math.max(0, currentChunkIdx - 1);
-    setCurrentChunkIdx(prevIdx);
-    if (audioState === 'playing') {
-      window.speechSynthesis.cancel();
-      clearTimeout(speechTimerRef.current);
-      speechTimerRef.current = setTimeout(() => {
-        if (isMountedRef.current && isPlayingRef.current) {
-          playChunk(prevIdx, false);
-        }
-      }, 60);
-    }
-  };
-
-  // Cycle Speed (1x -> 1.25x -> 1.5x -> 0.85x)
-  const handleCycleSpeed = () => {
-    const speeds = [1.0, 1.25, 1.5, 0.85];
-    const currIdx = speeds.indexOf(speechRate);
-    const nextSpeed = speeds[(currIdx + 1) % speeds.length];
-    setSpeechRate(nextSpeed);
-    showToast(`Playback speed set to ${nextSpeed}x`);
-
-    if (audioState === 'playing') {
-      window.speechSynthesis.cancel();
-      clearTimeout(speechTimerRef.current);
-      speechTimerRef.current = setTimeout(() => {
-        if (isMountedRef.current && isPlayingRef.current) {
-          playChunk(chunkIdxRef.current, false);
-        }
-      }, 60);
-    }
-  };
-
-  // Toggle Language between Indonesian and English
-  const handleToggleLanguage = () => {
-    const nextLang = speechLang === 'id-ID' ? 'en-US' : 'id-ID';
-    setSpeechLang(nextLang);
-    hasFallbackLanguageRef.current = false;
-    showToast(`Voice language switched to ${nextLang === 'id-ID' ? 'Indonesian' : 'English'}`);
-
-    if (audioState === 'playing') {
-      window.speechSynthesis.cancel();
-      clearTimeout(speechTimerRef.current);
-      speechTimerRef.current = setTimeout(() => {
-        if (isMountedRef.current && isPlayingRef.current) {
-          playChunk(chunkIdxRef.current, false);
-        }
-      }, 60);
-    }
-  };
+  const showStickyBar = pastToolbar && audioState === 'idle';
 
   // Scroll tracking for reading progress and sticky bar (throttled via RAF to eliminate scroll jank)
   useEffect(() => {
@@ -590,8 +257,9 @@ export default function ArticleDetailPage() {
       if (rafId) return;
       rafId = requestAnimationFrame(() => {
         const scrollY = window.scrollY;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const rawProgress = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+        const bodyBottom = articleBodyRef.current?.getBoundingClientRect().bottom;
+        const readingDistance = bodyBottom == null ? 0 : scrollY + bodyBottom - window.innerHeight;
+        const rawProgress = scrollY / Math.max(1, readingDistance) * 100;
         const progress = Math.min(100, Math.max(0, Math.round(rawProgress)));
 
         if (Math.abs(progress - lastProgress) >= 1) {
@@ -601,7 +269,7 @@ export default function ArticleDetailPage() {
 
         if (topActionBarRef.current) {
           const topBarRect = topActionBarRef.current.getBoundingClientRect();
-          const shouldShow = topBarRect.bottom < 0;
+          const shouldShow = topBarRect.bottom < 0 && bodyBottom > window.innerHeight - 80;
           setShowStickyBar((prev) => (prev !== shouldShow ? shouldShow : prev));
         }
 
@@ -609,34 +277,28 @@ export default function ArticleDetailPage() {
       });
     };
 
+    handleScroll();
+    const observer = new ResizeObserver(handleScroll);
+    if (articleBodyRef.current) observer.observe(articleBodyRef.current);
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
     return () => {
+      observer.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
     };
-  }, []);
+  }, [article?.id]);
 
   // Fetch Article, Saved State, Claps, and Responses (SWR cached + non-blocking secondary fetches)
   useEffect(() => {
     window.scrollTo(0, 0);
-    isMountedRef.current = true;
-
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      setAudioState('idle');
-      isPlayingRef.current = false;
-    }
-
     let cancelled = false;
 
     const applyArticleState = (data) => {
       setArticle(data);
       setNotFound(false);
       setClaps(data.claps_count || 48);
-
-      // Auto-detect language
-      const detected = detectLanguage(`${data.title} ${data.description || ''} ${data.content || ''}`);
-      setSpeechLang(detected);
 
       // Check if article is bookmarked in localStorage
       try {
@@ -752,12 +414,6 @@ export default function ArticleDetailPage() {
 
     return () => {
       cancelled = true;
-      isMountedRef.current = false;
-      isPlayingRef.current = false;
-      clearTimeout(speechTimerRef.current);
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
     };
   }, [slug]);
 
@@ -878,7 +534,7 @@ export default function ArticleDetailPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-white text-[#141414] flex flex-col font-sans">
-        <ArticlesHeader showBack={true} emailAddress={email} />
+        <ArticlesHeader showBack emailAddress={email} />
         <main className="flex-1 max-w-3xl mx-auto w-full px-4 sm:px-8 py-24 flex flex-col items-center justify-center">
           <div className="w-8 h-8 border-3 border-[#111111] border-t-transparent rounded-full animate-spin mb-4" />
           <p className="font-mono text-xs uppercase tracking-widest text-gray-500 animate-pulse">
@@ -894,7 +550,7 @@ export default function ArticleDetailPage() {
   if (notFound || !article) {
     return (
       <div className="min-h-screen bg-white text-[#141414] flex flex-col font-sans">
-        <ArticlesHeader showBack={true} emailAddress={email} />
+        <ArticlesHeader showBack emailAddress={email} />
         <main className="flex-1 max-w-xl mx-auto w-full px-4 py-24 text-center flex flex-col items-center justify-center">
           <span className="font-mono text-xs uppercase tracking-widest text-[#FF5500] font-semibold mb-2">
             Error 404
@@ -921,7 +577,6 @@ export default function ArticleDetailPage() {
   // ==========================================================
   // COMPREHENSIVE SEO & SCHEMA.ORG GRAPH MARKUP
   // ==========================================================
-  const detectedLangCode = speechLang === 'id-ID' ? 'id-ID' : 'en-US';
   const totalWordCount = processedContent.content.split(/\s+/).filter(Boolean).length;
 
   const articleSchema = {
@@ -994,9 +649,6 @@ export default function ArticleDetailPage() {
     ]
   };
 
-  const totalChunks = totalChunksCount;
-  const chunkProgressPercent = Math.round(((currentChunkIdx + 1) / totalChunks) * 100);
-
   return (
     <div className="min-h-screen bg-white text-[#141414] flex flex-col selection:bg-[#FF5500] selection:text-white font-sans relative">
       <SEO
@@ -1015,7 +667,7 @@ export default function ArticleDetailPage() {
 
       {/* 1. MEDIUM READING PROGRESS BAR (STICKY AT TOP OF VIEWPORT) */}
       <div
-        className="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-[#FF5500] to-[#FF7700] z-[100] transition-all duration-150 ease-out"
+        className="fixed top-0 left-0 h-0.5 bg-[#FF5500] z-[100] transition-all duration-150 ease-out"
         style={{ width: `${readingProgress}%` }}
       />
 
@@ -1028,219 +680,168 @@ export default function ArticleDetailPage() {
       )}
 
       {/* Reusable Header */}
-      <ArticlesHeader currentTitle={article.title} showBack={true} emailAddress={email} />
+      <ArticlesHeader showBack emailAddress={email} />
 
       <main className="flex-1 w-full">
-        {/* Article Container (Medium Standard Width ~720px - 820px) */}
-        <div className="max-w-[820px] mx-auto px-4 sm:px-8 pt-8 sm:pt-14 pb-8">
-          <ScrollReveal delay={0.05} y={16}>
-            {/* Semantic Header & Navigation */}
-            <header>
-              <nav aria-label="Breadcrumb">
-                <Link
-                  to="/articles"
-                  className="group inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-black transition-colors mb-6"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
-                  <span>Back to all articles</span>
-                </Link>
-              </nav>
+        <article className="mx-auto max-w-[764px] px-5 sm:px-8 pt-10 sm:pt-16 pb-16">
+          <header className="[overflow-wrap:anywhere]">
+            <h1 className="text-[clamp(2rem,5vw,3.25rem)] leading-[1.12] tracking-[-0.045em] font-bold text-balance">
+              {article.title}
+            </h1>
+            {article.description && (
+              <p className="mt-4 text-lg sm:text-[21px] leading-[1.5] tracking-[-0.012em] text-neutral-600">
+                {article.description}
+              </p>
+            )}
+            <div className="flex items-center gap-3 my-6 sm:my-8">
+              <img
+                src={authorAvatar}
+                alt=""
+                className="size-11 rounded-full object-cover bg-neutral-100"
+                onError={(event) => { event.currentTarget.src = '/ghiffa.png'; }}
+              />
+              <div>
+                <a href={`mailto:${email}`} className="text-[15px] font-semibold hover:underline underline-offset-4">
+                  {authorName}
+                </a>
+                <div className="flex flex-wrap items-center gap-x-2 text-[13px] text-neutral-600">
+                  {article.read_time && <span>{formatReadTime(article.read_time).toLowerCase()}</span>}
+                  {article.read_time && article.published_at && <span aria-hidden="true">·</span>}
+                  {article.published_at && (
+                    <time dateTime={article.published_at}>{formatDateLong(article.published_at)}</time>
+                  )}
+                </div>
+              </div>
+            </div>
+          </header>
 
-              {/* Medium-style Topic Pills / Tags */}
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-4">
-                {articleTags.map((tag) => (
+          <div
+            ref={topActionBarRef}
+            className="py-2 mb-8 border-y border-neutral-200 flex flex-wrap gap-y-1 items-center justify-between text-neutral-600 select-none"
+          >
+            {/* Left Actions: Claps & Responses */}
+            <div className="flex items-center gap-3 sm:gap-6">
+              {/* Claps Button with Floating Counter */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={handleClap}
+                  className="flex items-center gap-2 text-gray-600 hover:text-black transition-all cursor-pointer group active:scale-95"
+                  title="Clap for this story"
+                >
+                  <div className={`p-1 rounded-full transition-transform group-hover:scale-110 ${myClaps > 0 ? 'text-[#FF5500]' : 'text-gray-600'}`}>
+                    <ClapIcon className="w-5 h-5" filled={myClaps > 0} />
+                  </div>
+                  <span className="text-xs font-bold text-gray-700">
+                    {claps}
+                  </span>
+                </button>
+
+                {/* Floating +1 / count bubbles */}
+                {clapBubbles.map((bubble) => (
                   <span
-                    key={tag}
-                    className="inline-block text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors select-none"
+                    key={bubble.id}
+                    className="absolute -top-6 left-2 font-extrabold text-xs text-[#FF5500] animate-out fade-out slide-out-to-top-4 duration-700 pointer-events-none select-none"
                   >
-                    {tag}
+                    +{bubble.count}
                   </span>
                 ))}
               </div>
 
-              {/* Single Primary <h1> Article Headline */}
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-extrabold tracking-[-0.035em] text-[#141414] leading-[1.12] mb-4">
-                {article.title}
-              </h1>
-
-              {/* Subtitle / Description */}
-              {article.description && (
-                <p className="text-lg sm:text-xl text-gray-500 font-normal leading-relaxed mb-6 font-sans">
-                  {article.description}
-                </p>
-              )}
-
-              {/* Author Profile Bar */}
-              <div className="flex items-center gap-3.5 py-4">
-                <img
-                  src={authorAvatar}
-                  alt={authorName}
-                  className="w-12 h-12 rounded-full object-cover border border-gray-200"
-                  onError={(e) => {
-                    e.currentTarget.src = '/ghiffa.png';
-                  }}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-[#141414]">{authorName}</span>
-                    <span className="text-xs text-gray-400 font-normal">&middot;</span>
-                    <a
-                      href="mailto:hello@ghiffa.dev"
-                      className="text-xs font-medium text-emerald-600 hover:underline"
-                    >
-                      Follow
-                    </a>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-gray-500 font-mono mt-0.5">
-                    <span>{formatReadTime(article.read_time)}</span>
-                    <span>&middot;</span>
-                    <time dateTime={article.published_at}>
-                      {formatDateLong(article.published_at)}
-                    </time>
-                  </div>
-                </div>
-              </div>
-            </header>
-
-            {/* 2. MEDIUM ACTION BAR (TOOLBAR UNDER AUTHOR) */}
-            <div
-              ref={topActionBarRef}
-              className="py-3 my-4 border-y border-gray-200/80 flex items-center justify-between text-gray-500 select-none"
-            >
-              {/* Left Actions: Claps & Responses */}
-              <div className="flex items-center gap-5 sm:gap-6">
-                {/* Claps Button with Floating Counter */}
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={handleClap}
-                    className="flex items-center gap-2 text-gray-600 hover:text-black transition-all cursor-pointer group active:scale-95"
-                    title="Clap for this story"
-                  >
-                    <div className={`p-1 rounded-full transition-transform group-hover:scale-110 ${myClaps > 0 ? 'text-[#FF5500]' : 'text-gray-600'}`}>
-                      <ClapIcon className="w-5 h-5" filled={myClaps > 0} />
-                    </div>
-                    <span className="text-xs font-mono font-bold text-gray-700">
-                      {claps}
-                    </span>
-                  </button>
-
-                  {/* Floating +1 / count bubbles */}
-                  {clapBubbles.map((bubble) => (
-                    <span
-                      key={bubble.id}
-                      className="absolute -top-6 left-2 font-mono font-extrabold text-xs text-[#FF5500] animate-out fade-out slide-out-to-top-4 duration-700 pointer-events-none select-none"
-                    >
-                      +{bubble.count}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Responses / Comments Button */}
-                <button
-                  type="button"
-                  onClick={() => setShowResponsesDrawer(true)}
-                  className="flex items-center gap-2 text-gray-600 hover:text-black transition-colors cursor-pointer group"
-                  title="View and write responses"
-                >
-                  <MessageCircle className="w-5 h-5 text-gray-600 group-hover:scale-110 transition-transform" />
-                  <span className="text-xs font-mono font-medium text-gray-700">
-                    {responses.length}
-                  </span>
-                </button>
-              </div>
-
-              {/* Right Actions: Bookmark, Listen, Share, Font size */}
-              <div className="flex items-center gap-2 sm:gap-3">
-                {/* Save / Bookmark Story */}
-                <button
-                  type="button"
-                  onClick={handleToggleBookmark}
-                  className={`p-2 rounded-full hover:bg-gray-100 transition-colors cursor-pointer ${
-                    isBookmarked ? 'text-[#FF5500]' : 'text-gray-500 hover:text-black'
-                  }`}
-                  title={isBookmarked ? 'Saved to Reading List' : 'Save story'}
-                >
-                  <Bookmark className={`w-5 h-5 ${isBookmarked ? 'fill-[#FF5500]' : ''}`} />
-                </button>
-
-                {/* Listen / Play Story (Text-to-Speech) */}
-                <button
-                  type="button"
-                  onClick={handleToggleAudio}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-all cursor-pointer ${
-                    audioState === 'playing'
-                      ? 'bg-[#FF5500] text-white shadow-sm'
-                      : audioState === 'paused'
-                      ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                      : 'text-gray-700 hover:bg-gray-100'
-                  }`}
-                  title="Listen to article"
-                >
-                  {audioState === 'playing' ? (
-                    <>
-                      <Pause className="w-3.5 h-3.5 fill-current" />
-                      <span>Listening...</span>
-                    </>
-                  ) : audioState === 'paused' ? (
-                    <>
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>Resume</span>
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 className="w-4 h-4 text-[#FF5500]" />
-                      <span>Listen</span>
-                    </>
-                  )}
-                </button>
-
-                {/* Share Button */}
-                <button
-                  type="button"
-                  onClick={() => setShowShareModal(true)}
-                  className="p-2 rounded-full text-gray-500 hover:text-black hover:bg-gray-100 transition-colors cursor-pointer"
-                  title="Share story"
-                >
-                  <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
-                </button>
-
-                {/* Font Size Toggle */}
-                <button
-                  type="button"
-                  onClick={() => setLargeFont(prev => !prev)}
-                  className="p-2 rounded-full text-gray-400 hover:text-black hover:bg-gray-100 transition-colors cursor-pointer text-xs font-mono font-bold"
-                  title="Toggle font size"
-                >
-                  <span className="text-[11px]">{largeFont ? 'A-' : 'A+'}</span>
-                </button>
-              </div>
+              {/* Responses / Comments Button */}
+              <button
+                type="button"
+                onClick={() => setShowResponsesDrawer(true)}
+                className="flex items-center gap-2 text-gray-600 hover:text-black transition-colors cursor-pointer group"
+                title="View and write responses"
+              >
+                <MessageCircle className="w-5 h-5 text-gray-600 group-hover:scale-110 transition-transform" />
+                <span className="text-xs font-medium text-gray-700">
+                  {responses.length}
+                </span>
+              </button>
             </div>
-          </ScrollReveal>
-        </div>
 
-        {/* Article Cover Image with SEO optimization */}
-        {article.cover_image && (
-          <div className="max-w-[920px] mx-auto px-4 sm:px-8 mb-10 sm:mb-14">
-            <ScrollReveal delay={0.1} y={20}>
-              <div className="rounded-2xl sm:rounded-3xl overflow-hidden bg-[#18181B] border border-black/5 shadow-xs">
-                <RefineImage
-                  src={article.cover_image}
-                  alt={article.title}
-                  aspectRatio="16 / 9"
-                  radius={24}
-                  priority={true}
-                  className="w-full max-h-[620px]"
-                  imgClassName="max-h-[620px] object-cover sm:object-center"
-                />
-              </div>
-            </ScrollReveal>
+            {/* Right Actions: Bookmark, Listen, Share, Font size */}
+            <div className="flex items-center gap-0 sm:gap-2">
+              {/* Save / Bookmark Story */}
+              <button
+                type="button"
+                onClick={handleToggleBookmark}
+                className={`p-2 rounded-full hover:bg-gray-100 transition-colors cursor-pointer ${
+                  isBookmarked ? 'text-[#FF5500]' : 'text-gray-500 hover:text-black'
+                }`}
+                title={isBookmarked ? 'Saved to Reading List' : 'Save story'}
+              >
+                <Bookmark className={`w-5 h-5 ${isBookmarked ? 'fill-[#FF5500]' : ''}`} />
+              </button>
+
+              {/* Listen / Play Story (Text-to-Speech) */}
+              <button
+                type="button"
+                onClick={handleToggleAudio}
+                className={`inline-flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                  audioState === 'playing'
+                    ? 'bg-[#FF5500] text-white shadow-sm'
+                    : audioState === 'paused'
+                    ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                    : 'text-gray-700 hover:bg-gray-100'
+                }`}
+                title="Listen to article"
+              >
+                {audioState === 'playing' ? (
+                  <>
+                    <Pause className="w-3.5 h-3.5 fill-current" />
+                    <span className="sr-only sm:not-sr-only">Listening...</span>
+                  </>
+                ) : audioState === 'paused' ? (
+                  <>
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span className="sr-only sm:not-sr-only">Resume</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-4 h-4 text-[#FF5500]" />
+                    <span className="sr-only sm:not-sr-only">Listen</span>
+                  </>
+                )}
+              </button>
+
+              {/* Share Button */}
+              <button
+                type="button"
+                onClick={() => setShowShareModal(true)}
+                className="p-2 rounded-full text-gray-500 hover:text-black hover:bg-gray-100 transition-colors cursor-pointer"
+                title="Share story"
+              >
+                <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+
+              {/* Font Size Toggle */}
+              <button
+                type="button"
+                onClick={() => setLargeFont(prev => !prev)}
+                className="p-2 rounded-full text-neutral-600 hover:text-black hover:bg-gray-100 transition-colors cursor-pointer text-xs font-bold"
+                title="Toggle font size"
+              >
+                <span className="text-sm">{largeFont ? 'A-' : 'A+'}</span>
+              </button>
+            </div>
           </div>
-        )}
 
-        {/* 3. ARTICLE CONTENT CONTAINER */}
-        <article className="max-w-[760px] mx-auto px-4 sm:px-8 pb-16">
-          <div className={`prose-portfolio ${largeFont ? 'text-[19px] sm:text-[21px] leading-[1.8]' : 'text-[17px] sm:text-[19px] leading-[1.75]'}`}>
+          {(article.cover_image || article.image_url) && (
+            <RefineImage
+              key={article.cover_image || article.image_url}
+              src={article.cover_image || article.image_url}
+              alt={article.title}
+              priority
+              aspectRatio="16 / 9"
+              radius={12}
+              className="w-full mb-8 sm:mb-10 bg-neutral-100"
+            />
+          )}
+
+          <div ref={articleBodyRef} className={`prose-portfolio article-body ${largeFont ? 'article-body-large' : ''}`}>
             {processedContent.isHtml ? (
               <div dangerouslySetInnerHTML={{ __html: processedContent.content }} />
             ) : (
@@ -1248,13 +849,7 @@ export default function ArticleDetailPage() {
                 remarkPlugins={[remarkGfm]}
                 components={{
                   img: ({ node: _node, ...props }) => (
-                    <RefineImage
-                      src={props.src}
-                      alt={props.alt || ''}
-                      aspectRatio="16 / 9"
-                      radius={16}
-                      className="my-6 rounded-2xl overflow-hidden shadow-xs border border-gray-100"
-                    />
+                    <img {...props} loading="lazy" alt={props.alt || ''} />
                   )
                 }}
               >
@@ -1264,13 +859,13 @@ export default function ArticleDetailPage() {
           </div>
 
           {/* Article Topic Tags (Bottom List) */}
-          <div className="mt-12 pt-6 border-t border-gray-100 flex flex-wrap gap-2">
+          <div className="mt-10 flex flex-wrap gap-2">
             {articleTags.map(tag => (
               <span
                 key={tag}
-                className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-mono rounded-full transition-colors select-none"
+                className="px-3 py-1.5 bg-neutral-100 text-neutral-700 text-[13px] rounded-full"
               >
-                #{tag}
+                {tag}
               </span>
             ))}
           </div>
@@ -1286,7 +881,7 @@ export default function ArticleDetailPage() {
                 <div className={`p-1 rounded-full group-hover:scale-110 transition-transform ${myClaps > 0 ? 'text-[#FF5500]' : ''}`}>
                   <ClapIcon className="w-6 h-6" filled={myClaps > 0} />
                 </div>
-                <span className="text-sm font-mono font-bold">{claps}</span>
+                <span className="text-sm font-bold">{claps}</span>
               </button>
 
               <button
@@ -1295,7 +890,7 @@ export default function ArticleDetailPage() {
                 className="flex items-center gap-2 text-gray-700 hover:text-black transition-colors cursor-pointer"
               >
                 <MessageCircle className="w-5 h-5" />
-                <span className="text-sm font-mono font-medium">{responses.length}</span>
+                <span className="text-sm font-medium">{responses.length}</span>
               </button>
             </div>
 
@@ -1323,7 +918,7 @@ export default function ArticleDetailPage() {
           </div>
 
           {/* Author Bio Box */}
-          <div className="mt-12 p-6 sm:p-8 bg-gray-50 rounded-2xl border border-gray-100 flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+          <div className="mt-10 flex flex-col sm:flex-row items-start gap-5">
             <img
               src={authorAvatar}
               alt={authorName}
@@ -1333,17 +928,17 @@ export default function ArticleDetailPage() {
               }}
             />
             <div className="flex-1">
-              <div className="text-xs font-mono uppercase tracking-widest text-gray-400 font-bold mb-1">
+              <div className="text-sm text-neutral-600 mb-1">
                 Written by
               </div>
               <h3 className="text-lg font-bold text-[#141414] mb-1.5">{authorName}</h3>
               <p className="text-sm text-gray-600 leading-relaxed mb-4">
                 Fullstack Web Developer, IoT Architect, and founder of Skillstreak.id. Passionate about interactive design systems and developer tooling.
               </p>
-              <div className="flex items-center justify-center sm:justify-start gap-4">
+              <div className="flex flex-wrap items-center gap-4">
                 <a
-                  href="mailto:hello@ghiffa.dev"
-                  className="px-4 py-1.5 bg-[#141414] text-white text-xs font-mono font-semibold rounded-full hover:bg-[#FF5500] transition-colors"
+                  href={`mailto:${email}`}
+                  className="px-4 py-1.5 bg-[#141414] text-white text-xs font-semibold rounded-full hover:bg-[#FF5500] transition-colors"
                 >
                   Contact Author
                 </a>
@@ -1351,7 +946,7 @@ export default function ArticleDetailPage() {
                   href="https://instagram.com/haikaljibraan"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-mono text-gray-500 hover:text-black transition-colors"
+                  className="text-xs text-gray-500 hover:text-black transition-colors"
                 >
                   @haikaljibraan
                 </a>
@@ -1360,165 +955,70 @@ export default function ArticleDetailPage() {
           </div>
         </article>
 
-        {/* More Articles Section */}
         {moreArticles.length > 0 && (
-          <section className="border-t border-gray-100 bg-[#FAFAFA] py-16 sm:py-20">
-            <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
-              <div className="flex items-center justify-between mb-8 sm:mb-10">
-                <div>
-                  <span className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-[#FF5500] block mb-1">
-                    Continue Reading
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#141414]">
-                    Recommended from ghiffa.dev
-                  </h2>
-                </div>
-
-                <Link
-                  to="/articles"
-                  className="text-xs font-mono text-gray-600 hover:text-black inline-flex items-center gap-1 font-medium"
-                >
-                  <span>Explore all</span>
-                  <span>&rarr;</span>
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                {moreArticles.map((otherArticle, idx) => (
-                  <Link
-                    key={otherArticle.id || idx}
-                    to={`/article/${otherArticle.slug}`}
-                    onMouseEnter={() => ArticleRepository.prefetchArticle(otherArticle.slug)}
-                    onFocus={() => ArticleRepository.prefetchArticle(otherArticle.slug)}
-                    className="group bg-white p-5 rounded-2xl border border-gray-200/80 hover:border-gray-400 hover:shadow-xs transition-all flex flex-col"
-                  >
-                    <div className="aspect-[4/3] rounded-xl overflow-hidden bg-gray-100 mb-4 border border-black/5">
-                      {otherArticle.cover_image ? (
-                        <RefineImage
-                          src={otherArticle.cover_image}
-                          alt={otherArticle.title}
-                          aspectRatio="4 / 3"
-                          radius={12}
-                          className="w-full h-full"
-                          imgClassName="group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-neutral-900 flex items-center justify-center text-white/30 font-mono text-xs">
-                          ghiffa.dev
-                        </div>
-                      )}
-                    </div>
-
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-gray-400 mb-1.5">
-                      {formatDateLong(otherArticle.published_at)}
-                    </span>
-
-                    <h3 className="text-base font-semibold text-[#141414] group-hover:text-[#FF5500] transition-colors line-clamp-2 mb-2 leading-snug">
-                      {otherArticle.title}
-                    </h3>
-
-                    <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mt-auto pt-1">
-                      {otherArticle.description}
-                    </p>
-                  </Link>
-                ))}
-              </div>
+          <section className="max-w-[960px] mx-auto px-5 sm:px-8 pb-16">
+            <div className="flex items-center justify-between gap-4 mb-6">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">More articles</h2>
+              <Link to="/articles" className="text-sm font-medium hover:text-[#FF5500]">
+                View all &rarr;
+              </Link>
             </div>
+            <ArticleList articles={moreArticles} heading="h3" />
           </section>
         )}
       </main>
 
-      {/* 4. DEDICATED ADVANCED MEDIUM AUDIO TTS PLAYER (WHEN ACTIVE) */}
       {audioState !== 'idle' && (
-        <div className="fixed bottom-24 sm:bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#141414] text-white px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-3 font-mono text-xs animate-in fade-in slide-in-from-bottom-3 duration-200 max-w-[94vw] sm:max-w-md">
-          {/* Animated Equalizer bars */}
-          <div className="flex items-center gap-0.5 h-3.5 px-1 shrink-0">
-            <span className={`w-0.5 bg-[#FF5500] rounded-full ${audioState === 'playing' ? 'h-3 animate-pulse' : 'h-1.5'}`} />
-            <span className={`w-0.5 bg-white rounded-full ${audioState === 'playing' ? 'h-4 animate-bounce' : 'h-2'}`} />
-            <span className={`w-0.5 bg-[#FF5500] rounded-full ${audioState === 'playing' ? 'h-2.5 animate-pulse' : 'h-1'}`} />
-          </div>
-
-          {/* Progress Info */}
-          <div className="flex-1 truncate text-[11px]">
-            <span className="font-bold text-gray-200">
-              {currentChunkIdx + 1}/{totalChunks}
-            </span>
-            <span className="text-gray-400 ml-1.5">({chunkProgressPercent}%)</span>
-          </div>
-
-          {/* Controls: Prev, Play/Pause, Next */}
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={handlePrevChunk}
-              disabled={currentChunkIdx === 0}
-              className="p-1 text-gray-300 hover:text-white disabled:opacity-30 cursor-pointer"
-              title="Previous sentence"
-            >
-              <SkipBack size={13} />
-            </button>
-
-            <button
-              type="button"
-              onClick={handleToggleAudio}
-              className="w-7 h-7 rounded-full bg-[#FF5500] text-white flex items-center justify-center hover:bg-[#FF7700] transition-colors cursor-pointer"
-              title={audioState === 'playing' ? 'Pause' : 'Resume'}
-            >
-              {audioState === 'playing' ? (
-                <Pause size={12} className="fill-current" />
-              ) : (
-                <Play size={12} className="fill-current ml-0.5" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleNextChunk}
-              disabled={currentChunkIdx >= totalChunks - 1}
-              className="p-1 text-gray-300 hover:text-white disabled:opacity-30 cursor-pointer"
-              title="Next sentence"
-            >
-              <SkipForward size={13} />
-            </button>
-          </div>
-
-          <span className="w-px h-3.5 bg-gray-700 shrink-0" />
-
-          {/* Speed Toggle */}
+        <div
+          role="group"
+          aria-label="Article audio"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between w-[calc(100%-1.5rem)] max-w-sm p-2 rounded-full bg-[#18181B] text-white text-xs font-medium tabular-nums shadow-lg [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:transition-colors [&_button:disabled]:opacity-35"
+        >
           <button
             type="button"
-            onClick={handleCycleSpeed}
-            className="px-1.5 py-0.5 bg-gray-800 hover:bg-gray-700 rounded text-[10px] font-bold text-amber-400 cursor-pointer shrink-0"
-            title="Adjust speech rate"
+            onClick={handlePrevChunk}
+            disabled={currentChunkIdx === 0}
+            className="size-10 grid place-items-center hover:bg-white/10"
+            aria-label="Previous passage"
           >
-            {speechRate}x
+            <SkipBack size={16} />
           </button>
-
-          {/* Language Toggle */}
           <button
             type="button"
-            onClick={handleToggleLanguage}
-            className="px-1.5 py-0.5 bg-gray-800 hover:bg-gray-700 rounded text-[10px] font-bold text-emerald-400 cursor-pointer shrink-0"
-            title="Toggle Voice Language (Indonesian / English)"
+            onClick={handleToggleAudio}
+            className="size-10 grid place-items-center bg-[#FF5500] hover:bg-[#e94e00]"
+            aria-label={audioState === 'playing' ? 'Pause' : 'Resume'}
           >
+            {audioState === 'playing' ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+          </button>
+          <button
+            type="button"
+            onClick={handleNextChunk}
+            disabled={currentChunkIdx >= totalChunks - 1}
+            className="size-10 grid place-items-center hover:bg-white/10"
+            aria-label="Next passage"
+          >
+            <SkipForward size={16} />
+          </button>
+          <span className="text-neutral-300 text-center px-1" aria-label="Current passage">
+            {currentChunkIdx + 1}/{totalChunks}
+          </span>
+          <button type="button" onClick={handleCycleSpeed} className="h-10 min-w-11 hover:bg-white/10" title="Playback speed">
+            {speechRate}×
+          </button>
+          <button type="button" onClick={handleToggleLanguage} className="size-10 hover:bg-white/10" title="Voice language">
             {speechLang === 'id-ID' ? 'ID' : 'EN'}
           </button>
-
-          {/* Stop / Close */}
-          <button
-            type="button"
-            onClick={handleStopAudio}
-            className="p-1 text-gray-400 hover:text-red-400 cursor-pointer shrink-0"
-            title="Stop and close"
-          >
-            <X size={14} />
+          <button type="button" onClick={handleStopAudio} className="size-10 grid place-items-center hover:bg-white/10" aria-label="Stop and close">
+            <X size={17} />
           </button>
         </div>
       )}
 
       {/* 5. STICKY FLOATING MEDIUM ACTION BAR (APPEARS ON SCROLL) */}
       <div
-        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white/95 backdrop-blur-md px-5 py-2.5 rounded-full border border-gray-200/90 shadow-2xl flex items-center gap-5 transition-all duration-300 ease-out ${
+        inert={!showStickyBar}
+        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-full border border-neutral-200 shadow-lg flex items-center gap-4 sm:gap-5 transition-all duration-300 ease-out ${
           showStickyBar ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-8 pointer-events-none'
         }`}
       >

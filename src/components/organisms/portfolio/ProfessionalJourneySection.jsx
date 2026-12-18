@@ -1,3 +1,4 @@
+import { StackSticker } from '../../atoms/StackSticker';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollReveal } from '../../atoms/ScrollReveal';
@@ -48,7 +49,7 @@ export const ProfessionalJourneySection = React.memo(function ProfessionalJourne
   const sectionTitle = sectionData?.title || 'Professional Journey';
 
   return (
-    <section id="journey" className="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto border-t border-gray-100">
+    <section id="journey" className="relative portfolio-section px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto border-t border-gray-100">
       <div id="experience" className="absolute -top-24" />
 
       {/* Section Header: Modern Clean Title */}
@@ -56,7 +57,7 @@ export const ProfessionalJourneySection = React.memo(function ProfessionalJourne
         <h2
           data-builder-field="title"
           data-builder-label="Journey Section Title"
-          className="text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-[#141414]"
+          className="portfolio-heading"
         >
           {sectionTitle}
         </h2>
@@ -113,8 +114,9 @@ export const ProfessionalJourneySection = React.memo(function ProfessionalJourne
                     {exp.skills.map((skill, sIdx) => (
                       <span
                         key={sIdx}
-                        className="text-[11px] font-mono font-medium bg-white text-gray-600 px-2.5 py-1 rounded-md border border-gray-200/80 shadow-2xs"
+                        className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium bg-white text-gray-600 px-2.5 py-1 rounded-md border border-gray-200/80 shadow-2xs"
                       >
+                        <StackSticker tech={skill} />
                         {skill}
                       </span>
                     ))}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs><g id="pixel" fill-rule="evenodd">
+    <path fill="#27d494" d="M12 2h2v8h8v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v-8H2v-2h2v-2h2V8h2V6h2V4h2Z"/>
+    <path fill="#179a70" d="M10 14h4v4h-2v4h-2Z"/>
+  </g></defs>
+  <use href="#pixel" stroke="white" stroke-width="1.6" stroke-linejoin="round"/>
+  <use href="#pixel"/>
+</svg>

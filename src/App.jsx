@@ -63,89 +63,49 @@ export default function App() {
     return <AdminLoader />;
   }
 
-  // If maintenance mode is active, show maintenance page for all public routes
-  // Admin routes are still accessible
-  if (isMaintenanceMode) {
-    return (
-      <Routes>
-        {/* Admin routes remain accessible during maintenance */}
-        <Route path="/admin" element={
-          <Suspense fallback={<AdminLoader />}>
-            <Login />
-          </Suspense>
-        } />
-
-        <Route path="/admin/panel" element={
-          <Suspense fallback={<AdminLoader />}>
-            <AppLayout />
-          </Suspense>
-        }>
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<DashboardHome />} />
-          <Route path="settings" element={<SettingsManager />} />
-          <Route path="personal" element={<PersonalInfoManager />} />
-          <Route path="experiences" element={<ExperienceManager />} />
-          <Route path="projects" element={<ProjectsManager />} />
-          <Route path="qualifications" element={<EducationManager />} />
-          <Route path="links" element={<BioLinksManager />} />
-          <Route path="articles" element={<ArticlesManager />} />
-          <Route path="comments" element={<CommentsManager />} />
-          <Route path="messages" element={<MessagesManager />} />
-          <Route path="url-shortener" element={<URLShortenerManager />} />
-          <Route path="qr-generator" element={<QRCodeGenerator />} />
-          <Route path="builder" element={<VisualBuilder />} />
-        </Route>
-
-        <Route path="/admin/builder" element={
-          <Suspense fallback={<AdminLoader />}>
-            <VisualBuilder />
-          </Suspense>
-        } />
-
-        {/* All other routes redirect to maintenance page */}
-        <Route path="*" element={<MaintenancePage />} />
-      </Routes>
-    );
-  }
-
   return (
     <Routes>
-      {/* Public Routes */}
-      <Route path="/" element={<Portfolio />} />
-      <Route path="/demo" element={
-        <Suspense fallback={<BrandSplashScreen />}>
-          <DemoAdaptivePage />
-        </Suspense>
-      } />
-      <Route path="/article/:slug" element={
-        <Suspense fallback={<BrandSplashScreen />}>
-          <ArticleDetailPage />
-        </Suspense>
-      } />
-      <Route path="/articles" element={
-        <Suspense fallback={<BrandSplashScreen />}>
-          <ArticlesPage />
-        </Suspense>
-      } />
-      <Route path="/works" element={
-        <Suspense fallback={<BrandSplashScreen />}>
-          <WorksPage />
-        </Suspense>
-      } />
-      <Route path="/projects" element={<Navigate to="/works" replace />} />
-      <Route path="/project/:slug" element={
-        <Suspense fallback={<BrandSplashScreen />}>
-          <ProjectDetailPage />
-        </Suspense>
-      } />
-      <Route path="/work/:slug" element={
-        <Suspense fallback={<BrandSplashScreen />}>
-          <ProjectDetailPage />
-        </Suspense>
-      } />
-      
-      {/* Short URL Redirect */}
-      <Route path="/s/:shortCode" element={<ShortURLRedirect />} />
+      {isMaintenanceMode ? (
+        <Route path="*" element={<MaintenancePage />} />
+      ) : (
+        <>
+          <Route path="/" element={<Portfolio />} />
+          <Route path="/demo" element={
+            <Suspense fallback={<BrandSplashScreen />}>
+              <DemoAdaptivePage />
+            </Suspense>
+          } />
+          <Route path="/article/:slug" element={
+            <Suspense fallback={<BrandSplashScreen />}>
+              <ArticleDetailPage />
+            </Suspense>
+          } />
+          <Route path="/articles" element={
+            <Suspense fallback={<BrandSplashScreen />}>
+              <ArticlesPage />
+            </Suspense>
+          } />
+          <Route path="/works" element={
+            <Suspense fallback={<BrandSplashScreen />}>
+              <WorksPage />
+            </Suspense>
+          } />
+          <Route path="/projects" element={<Navigate to="/works" replace />} />
+          <Route path="/project/:slug" element={
+            <Suspense fallback={<BrandSplashScreen />}>
+              <ProjectDetailPage />
+            </Suspense>
+          } />
+          <Route path="/work/:slug" element={
+            <Suspense fallback={<BrandSplashScreen />}>
+              <ProjectDetailPage />
+            </Suspense>
+          } />
+
+          {/* Short URL Redirect */}
+          <Route path="/s/:shortCode" element={<ShortURLRedirect />} />
+        </>
+      )}
 
       {/* Admin Routes with Suspense Boundary */}
       <Route path="/admin" element={

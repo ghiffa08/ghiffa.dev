@@ -1,21 +1,21 @@
 import React, { useEffect } from 'react';
+import { DEFAULT_LANDING_SECTIONS } from '../../../repositories/LandingContentRepository';
+
+const defaults = DEFAULT_LANDING_SECTIONS.sticky_text;
 
 export function StickyScrollText({ sectionData }) {
   const rawHeadline = sectionData?.content?.headline || sectionData?.title;
   const rawSubtitle = sectionData?.content?.subtitle || sectionData?.subtitle;
 
-  const rawDefaultHeadline = 'Building the bridge between bits and atoms for companies, governments, and organizations.';
-  const rawDefaultSubtitle = 'Following our goal of making the internet a better place.';
-
   const headlineText =
     rawHeadline && !rawHeadline.toLowerCase().includes('precision') && !rawHeadline.toLowerCase().includes('attoms')
       ? rawHeadline
-      : rawDefaultHeadline;
+      : defaults.title;
 
   const subtitleText =
     rawSubtitle && rawSubtitle.trim().toLowerCase() !== 'tagline'
       ? rawSubtitle
-      : rawDefaultSubtitle;
+      : defaults.subtitle;
 
   // Clean trailing spaces before punctuation (e.g. "companies ," -> "companies,")
   const cleanHeadline = headlineText.replace(/\s+([,.:;?!])/g, '$1').trim();
@@ -26,97 +26,85 @@ export function StickyScrollText({ sectionData }) {
 
   // Word-by-Word Scroll Reveal Animation (Phase 1: Headline -> Phase 2: Subtitle)
   useEffect(() => {
-    let ticking = false;
-    const updateScrollTextReveal = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const track = document.getElementById('scroll-text-track');
-          if (!track) {
-            ticking = false;
-            return;
-          }
-
-          const rect = track.getBoundingClientRect();
-          const builderScrollEl = document.getElementById('builder-canvas-scroll');
-          const containerTop = builderScrollEl ? builderScrollEl.getBoundingClientRect().top : 0;
-          const windowHeight = builderScrollEl ? builderScrollEl.clientHeight : window.innerHeight;
-          const totalScrollDistance = track.offsetHeight - windowHeight;
-
-          // Track scroll progress: 0 when header enters sticky, 1 when scrolling past track
-          const rawProgress = -(rect.top - containerTop) / (totalScrollDistance || 1);
-          const progress = Math.max(0, Math.min(1, rawProgress));
-
-          const mainWords = document.querySelectorAll('#animated-scroll-title .reveal-word');
-          const subWords = document.querySelectorAll('#animated-scroll-subtitle .reveal-subword');
-
-          // Phase 1: Headline words reveal sequentially from progress 0.05 to 0.58
-          const headlineStart = 0.05;
-          const headlineEnd = 0.58;
-          const headlineProgress = Math.max(0, Math.min(1, (progress - headlineStart) / (headlineEnd - headlineStart)));
-          const activeMainCount = Math.floor(headlineProgress * (mainWords.length + 1));
-
-          mainWords.forEach((word, index) => {
-            if (index < activeMainCount) {
-              word.classList.add('active');
-            } else {
-              word.classList.remove('active');
-            }
-          });
-
-          // Phase 2: Subtitle words reveal sequentially from progress 0.52 to 0.95
-          const subStart = 0.52;
-          const subEnd = 0.95;
-          const subProgress = Math.max(0, Math.min(1, (progress - subStart) / (subEnd - subStart)));
-          const activeSubCount = Math.floor(subProgress * (subWords.length + 1));
-
-          subWords.forEach((word, index) => {
-            if (index < activeSubCount) {
-              word.classList.add('active');
-            } else {
-              word.classList.remove('active');
-            }
-          });
-
-          ticking = false;
-        });
-        ticking = true;
-      }
+    const track = document.getElementById('scroll-text-track');
+    const root = track.closest('#builder-canvas-scroll');
+    const scroller = root || window;
+    const reveal = (selector, start, end) => {
+      const words = track.querySelectorAll(selector);
+      let previous = -1;
+      return progress => {
+        const fraction = Math.min(1, Math.max(0, (progress - start) / (end - start)));
+        const count = Math.floor(fraction * (words.length + 1));
+        if (previous === count) return;
+        words.forEach((word, index) => word.classList.toggle('active', index < count));
+        previous = count;
+      };
     };
+    const main = reveal('.reveal-word', -0.1, 0.55);
+    const subtitle = reveal('.reveal-subword', 0.48, 0.84);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      main(1);
+      subtitle(1);
+      return;
+    }
 
-    window.addEventListener('scroll', updateScrollTextReveal, { passive: true, capture: true });
-    window.addEventListener('resize', updateScrollTextReveal, { passive: true });
-    updateScrollTextReveal();
-
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = track.getBoundingClientRect();
+      const top = root ? root.getBoundingClientRect().top : 0;
+      const height = root ? root.clientHeight : window.innerHeight;
+      const progress = (top - rect.top) / Math.max(1, rect.height - height);
+      main(progress);
+      subtitle(progress);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        scroller.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+      } else {
+        scroller.removeEventListener('scroll', schedule);
+        window.removeEventListener('resize', schedule);
+      }
+      schedule();
+    }, { root });
+    observer.observe(track);
     return () => {
-      window.removeEventListener('scroll', updateScrollTextReveal, { capture: true });
-      window.removeEventListener('resize', updateScrollTextReveal);
+      observer.disconnect();
+      scroller.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
     };
   }, [cleanHeadline, cleanSubtitle]);
 
   return (
-    <section id="scroll-text-track" className="relative h-[160vh] sm:h-[210vh] lg:h-[260vh] bg-white">
-      <div className="sticky top-0 h-[100dvh] w-full flex flex-col items-center justify-center px-4 sm:px-6 pt-12 sm:pt-0">
-        <div className="max-w-[1280px] w-full mx-auto text-center relative z-10 px-3 sm:px-6">
-          {/* Main Animated Headline: ALL words start in faded gray (#D4D4D8), activating to deep ink */}
+    <section id="scroll-text-track" className="relative h-[145svh] sm:h-[165svh] motion-reduce:!h-auto bg-white">
+      <div className="sticky top-0 min-h-[100svh] motion-reduce:min-h-[65svh] w-full flex flex-col items-center justify-center px-4 sm:px-6 pt-16 sm:pt-[72px]">
+        <div className="max-w-[960px] w-full mx-auto text-center">
           <h2
             id="animated-scroll-title"
             data-builder-field="title"
             data-builder-label="Main Headline Sentence"
-            className="text-[21px] min-[360px]:text-[24px] min-[400px]:text-[27px] sm:text-[46px] md:text-[60px] lg:text-[72px] font-bold tracking-[-0.03em] leading-[1.26] sm:leading-[1.14] max-w-[1140px] mx-auto [text-wrap:balance]"
+            className="text-[clamp(1.875rem,6.4vw,4rem)] font-bold tracking-[-0.045em] leading-[1.1] text-balance"
           >
             {headlineWords.map((word, idx) => (
               <React.Fragment key={idx}>
-                <span className="reveal-word">{word}</span>{' '}
+                {cleanHeadline === defaults.title && idx === 4 && <br className="hidden sm:block" />}
+                <span className="reveal-word" data-accent={/^(bits|atoms)\b/i.test(word) || undefined}>
+                  {word}
+                </span>{' '}
               </React.Fragment>
             ))}
           </h2>
 
-          {/* Subtext Below Headline: Single clean line on desktop */}
           <p
             id="animated-scroll-subtitle"
             data-builder-field="subtitle"
             data-builder-label="Subtext Sentence"
-            className="mt-4 sm:mt-8 text-[12.5px] min-[360px]:text-[13.5px] sm:text-[17px] md:text-[20px] font-medium tracking-[-0.015em] leading-[1.48] max-w-xs sm:max-w-none text-center mx-auto whitespace-normal sm:whitespace-nowrap text-[#52525B]"
+            className="mt-5 sm:mt-6 text-[15px] sm:text-[18px] font-medium tracking-[-0.015em] leading-relaxed max-w-xl mx-auto text-balance"
           >
             {subtitleWords.map((word, idx) => (
               <React.Fragment key={idx}>

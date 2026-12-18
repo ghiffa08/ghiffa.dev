@@ -30,12 +30,12 @@ export const DEFAULT_LANDING_SECTIONS = {
   },
   sticky_text: {
     id: 'sticky_text',
-    title: 'Building the bridge between bits and atoms for companies, governments, and organizations.',
-    subtitle: 'Following our goal of making the internet a better place.',
+    title: 'Building the bridge between bits and atoms.',
+    subtitle: 'I build web apps and connected devices.',
     is_active: true,
     content: {
-      headline: 'Building the bridge between bits and atoms for companies, governments, and organizations.',
-      subtitle: 'Following our goal of making the internet a better place.',
+      headline: 'Building the bridge between bits and atoms.',
+      subtitle: 'I build web apps and connected devices.',
       text_line_1: 'Building scalable web architectures',
       text_line_2: 'Designing custom IoT hardware',
       text_line_3: 'Bridging bits and atoms'
@@ -47,25 +47,28 @@ export const DEFAULT_LANDING_SECTIONS = {
     subtitle: 'Services',
     is_active: true,
     content: {
-      card1_title: 'Mobile app services',
-      card1_desc: 'Crafting intuitive, responsive, and high-performance mobile applications across iOS & Android tailored to elevate your user experience.',
+      heading: 'What I build.',
+      stack_title: 'My Stack',
+      stack_desc: 'I use Flutter for mobile apps, React for the web and Arduino for hardware prototypes.',
+      card1_title: 'Mobile Apps',
+      card1_desc: 'I design and build apps in Flutter, from the first screen to launch.',
       card1_footer: 'From mobile UI design to scalable cross-platform application deployment.',
-      card2_title: 'Web development services',
-      card2_desc: 'Specializing in modern, fully self-manageable websites and web applications built on cutting-edge stacks for top performance, speed, and security.',
+      card2_title: 'Web Development',
+      card2_desc: 'I build responsive websites and dashboards that you can update yourself.',
       card2_footer: 'Fullstack web architecture tailored to each client following international standards.',
-      card3_title: 'IoT & hardware services',
-      card3_desc: 'We take care of all technical aspects: custom PCB schematic & layout design, embedded IoT firmware, sensor telemetry, and continuous support.',
+      card3_title: 'IoT & Hardware',
+      card3_desc: 'I design circuit boards, write firmware and connect sensors to live dashboards.',
       card3_footer: 'Bridging hardware and software from prototype to reliable physical production.'
     }
   },
   about: {
     id: 'about',
-    title: 'About Me',
+    title: 'About me.',
     subtitle: 'Selection Highlight',
     is_active: true,
     content: {
       education_title: 'Education',
-      languages_title: 'Languages & Specialization',
+      languages_title: 'Languages',
       status_badge: 'Available for Full-Time & Contracts'
     }
   },
@@ -151,6 +154,18 @@ export const DEFAULT_LANDING_SECTIONS = {
       email: 'hello@ghiffa.dev'
     }
   }
+};
+
+const previousServiceCopy = {
+  card1_title: 'Mobile app services',
+  card1_desc: 'Crafting intuitive, responsive, and high-performance mobile applications across iOS & Android tailored to elevate your user experience.',
+  card2_title: 'Web development services',
+  card2_desc: 'Specializing in modern, fully self-manageable websites and web applications built on cutting-edge stacks for top performance, speed, and security.',
+  card3_title: 'IoT & hardware services',
+  card3_desc: 'We take care of all technical aspects: custom PCB schematic & layout design, embedded IoT firmware, sensor telemetry, and continuous support.',
+  heading: 'Everything you need to ship.',
+  stack_title: 'Built to ship. Made to last.',
+  stack_desc: 'One engineer across the whole stack — app, web, and the hardware underneath.'
 };
 
 const LOCAL_STORAGE_KEY = 'ghiffa_elementor_landing_sections';
@@ -244,6 +259,28 @@ export const LandingContentRepository = {
           // ignore
         }
       }
+    }
+
+    // Upgrade only the original copy from cached or remote sections.
+    const sticky = result.sticky_text;
+    const defaults = DEFAULT_LANDING_SECTIONS.sticky_text;
+    const oldTitle = 'Building the bridge between bits and atoms for companies, governments, and organizations.';
+    const oldSubtitle = 'Following our goal of making the internet a better place.';
+    if (sticky.title === oldTitle) sticky.title = defaults.title;
+    if (sticky.subtitle === oldSubtitle) sticky.subtitle = defaults.subtitle;
+    if (sticky.content.headline === oldTitle) sticky.content.headline = sticky.title;
+    if (sticky.content.subtitle === oldSubtitle) sticky.content.subtitle = sticky.subtitle;
+
+    const about = result.about;
+    if (/^about me$/i.test(about.title)) about.title = DEFAULT_LANDING_SECTIONS.about.title;
+    if (about.content.languages_title === 'Languages & Specialization') {
+      about.content.languages_title = DEFAULT_LANDING_SECTIONS.about.content.languages_title;
+    }
+
+    // Replace only previous service defaults, preserving custom builder values.
+    const serviceCopy = result.services.content;
+    for (const [key, value] of Object.entries(previousServiceCopy)) {
+      if (serviceCopy[key] === value) serviceCopy[key] = DEFAULT_LANDING_SECTIONS.services.content[key];
     }
 
     return result;

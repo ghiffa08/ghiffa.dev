@@ -1,3 +1,4 @@
+import { Sticker } from '../components/atoms/Sticker';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X, ArrowUpRight, FolderGit2 } from 'lucide-react';
@@ -83,7 +84,7 @@ export default function WorksPage() {
       {/* Header matching portfolio styling */}
       <WorksHeader emailAddress={email} />
 
-      <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-16 pt-10 sm:pt-16 pb-20 sm:pb-28">
+      <main className="flex-1 w-full site-shell pt-10 sm:pt-16 pb-20 sm:pb-28">
         {/* Section Headline */}
         <ScrollReveal delay={0.05} y={24}>
           <div className="max-w-3xl mb-10 sm:mb-14">
@@ -94,8 +95,9 @@ export default function WorksPage() {
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#141414] leading-[1.05] mb-4">
+            <h1 className="portfolio-heading archive-heading mb-4">
               Selected Works
+              <Sticker name="build" className="w-[1em] h-[1em] rotate-12" />
             </h1>
 
             <p className="text-sm sm:text-base text-gray-600 leading-relaxed max-w-2xl font-normal">
@@ -116,7 +118,7 @@ export default function WorksPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by project name, tech, or client..."
-                  className="w-full pl-11 pr-10 py-2.5 rounded-full border border-gray-200 bg-[#FAFAFA] text-sm text-[#141414] placeholder:text-gray-400 focus:outline-none focus:border-black focus:bg-white transition-all font-mono"
+                  className="w-full pl-11 pr-10 py-2.5 rounded-full border border-gray-200 bg-[#FAFAFA] text-sm text-[#141414] placeholder:text-gray-400 focus:outline-none focus:border-black focus:bg-white transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -154,7 +156,7 @@ export default function WorksPage() {
                       key={cat}
                       type="button"
                       onClick={() => setSelectedCategory(cat)}
-                      className={`text-xs font-mono font-medium px-4 min-h-[40px] shrink-0 rounded-full border transition-all cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-95 ${
+                      className={`text-sm font-medium px-4 min-h-[40px] shrink-0 rounded-full border transition-all cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-95 ${
                         isActive
                           ? 'bg-[#141414] text-white border-[#141414] shadow-xs'
                           : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400 hover:text-black'
@@ -198,7 +200,7 @@ export default function WorksPage() {
                 setSearchQuery('');
                 setSelectedCategory('All');
               }}
-              className="text-xs font-mono font-medium text-black underline underline-offset-4 hover:text-[#FF5500] transition-colors"
+              className="text-sm font-medium text-black underline underline-offset-4 hover:text-[#FF5500] transition-colors"
             >
               Reset all filters
             </button>
@@ -246,7 +248,7 @@ export default function WorksPage() {
                     </div>
 
                     {/* Metadata line */}
-                    <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-gray-400 font-medium mb-2">
+                    <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-gray-600 font-medium mb-2">
                       {proj.client && <span>{proj.client}</span>}
                       {proj.client && proj.year && <span className="text-gray-300">&middot;</span>}
                       {proj.year && <span>{proj.year}</span>}
@@ -263,7 +265,7 @@ export default function WorksPage() {
                     </p>
 
                     {/* Action Link */}
-                    <div className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-[#141414] group-hover:text-[#FF5500] transition-colors mt-auto pt-1">
+                    <div className="inline-flex items-center gap-1.5 text-sm font-medium text-[#141414] group-hover:text-[#FF5500] transition-colors mt-auto pt-1">
                       <span>View case study</span>
                       <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </div>

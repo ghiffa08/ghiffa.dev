@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollReveal } from '../../atoms/ScrollReveal';
 import { RefineImage } from '../../RefineImage';
 
-export const SkillstreakBannerSection = React.memo(function SkillstreakBannerSection({ bannerRef, _isBannerDark, sectionData }) {
+export const SkillstreakBannerSection = React.memo(function SkillstreakBannerSection({ bannerRef, sectionData }) {
   const title = sectionData?.title || 'skillstreak.id';
   const heading = sectionData?.content?.heading || 'The fastest path from zero to deployable engineer, built like a game and engineered for the real world.';
   const desc = sectionData?.content?.desc || 'Most developers quit because learning feels like a grind with no visible progress. skillstreak.id changes the feedback loop with XP rewards, daily streak accountability, and real-time code evaluations.';
@@ -13,9 +13,9 @@ export const SkillstreakBannerSection = React.memo(function SkillstreakBannerSec
     <section
       ref={bannerRef}
       id="skillstreak-banner"
-      className="py-16 sm:py-24 lg:py-28 w-full flex flex-col justify-center items-center px-4 sm:px-8 lg:px-12 relative z-10 select-none bg-white"
+      className="portfolio-section w-full flex flex-col justify-center items-center px-4 sm:px-8 lg:px-12 relative z-10 select-none bg-white"
     >
-      <div className="w-full max-w-[1280px] mx-auto">
+      <div className="w-full max-w-[1184px] mx-auto">
         <ScrollReveal delay={0.05} y={36}>
           {/* Tactile Cardstock Banner (Same material & lighting as folder cards, pure banner shape) */}
           <div

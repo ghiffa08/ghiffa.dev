@@ -1,223 +1,126 @@
-import React, { Suspense, lazy, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
+import { DEFAULT_LANDING_SECTIONS } from '../../../repositories/LandingContentRepository';
+import { ServiceStickers } from '../../atoms/StackSticker';
 import { ScrollReveal } from '../../atoms/ScrollReveal';
-import { PcbSkeleton } from '../../atoms/PcbSkeleton';
-import { ErrorBoundary } from '../../atoms/ErrorBoundary';
+import { PcbShowcase } from './PcbShowcase';
 
-const PcbViewer3D = lazy(() => import('./PcbViewer3D'));
+const defaults = DEFAULT_LANDING_SECTIONS.services.content;
+const card = 'group relative h-full overflow-hidden rounded-3xl shadow-[0_3px_12px_rgba(20,20,25,0.035)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:-translate-y-1';
+const lightCard = `${card} border border-black/5 bg-[#f7f7f8] text-[#141414]`;
+const mockup = 'select-none pointer-events-none drop-shadow-[0_10px_14px_rgba(0,0,0,0.09)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.03]';
 
-const DEVICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons';
+function ServiceIntro({ field, content }) {
+  const title = field + '_title';
+  const description = field + '_desc';
+  return (
+    <>
+      <h3
+        data-builder-field={title}
+        data-builder-label="Card title"
+        className="text-[clamp(1.5rem,2.2vw,1.75rem)] font-semibold tracking-[-0.04em] leading-[1.15]"
+      >
+        {content[title] || defaults[title]}
+      </h3>
+      <p
+        data-builder-field={description}
+        data-builder-label="Card description"
+        className={`mt-3 max-w-sm text-[15px] leading-relaxed text-pretty ${field === 'stack' ? 'text-[#28170e]' : 'text-zinc-600'}`}
+      >
+        {content[description] || defaults[description]}
+      </p>
+    </>
+  );
+}
 
-const CheckItem = ({ children }) => (
-  <li className="flex items-start gap-2.5 text-[13.5px] sm:text-[14px] text-white/90 leading-snug">
-    <span className="mt-[1px] w-[18px] h-[18px] shrink-0 rounded-full bg-white text-[#FF5500] shadow-[0_1px_3px_rgba(0,0,0,0.15)] flex items-center justify-center">
-      <svg viewBox="0 0 24 24" className="w-2.5 h-2.5" fill="none" stroke="#FF5500" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 12.5l4.5 4.5L19 7.5" />
-      </svg>
-    </span>
-    {children}
-  </li>
-);
+function CopyEmail({ email }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1600);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
-const StackTile = ({ icon, label, rotate }) => (
-  <div className="flex flex-col items-center gap-2">
-    <div
-      className={`w-[64px] h-[64px] sm:w-[70px] sm:h-[70px] rounded-[18px] bg-white text-[#141414] shadow-[0_8px_20px_-4px_rgba(0,0,0,0.22),inset_0_-2px_0_rgba(0,0,0,0.06)] flex items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1.5 hover:rotate-0 hover:scale-110 ${rotate}`}
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopied(true);
+    } catch {
+      window.location.href = 'mailto:' + email;
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={copyEmail}
+      className="mt-6 inline-flex max-w-full items-center gap-3 rounded-full border border-black/10 bg-white px-4 py-3 text-sm font-medium hover:border-orange-300 transition-colors cursor-pointer"
+      aria-label={copied ? 'Email copied' : 'Copy email ' + email}
     >
-      <img src={icon} alt={label} className="w-9 h-9 sm:w-10 sm:h-10 select-none pointer-events-none" loading="lazy" />
-    </div>
-    <span className="text-[12px] font-medium text-white/90 tracking-wide">{label}</span>
-  </div>
-);
+      <span className="truncate">{email}</span>
+      {copied ? <Check size={16} className="text-green-700" /> : <Copy size={16} className="text-[#ed5000]" />}
+    </button>
+  );
+}
 
 export function ServiceCardsSection({ sectionData }) {
   const content = sectionData?.content || {};
-  const [copied, setCopied] = useState(false);
-  const email = content.contact_email || 'hello@ghiffa.dev';
-
-  const copyEmail = () => {
-    navigator.clipboard?.writeText(email).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    });
-  };
-
-  const cardBase =
-    'relative h-full bg-skillstreak-orange-grid text-white rounded-3xl overflow-hidden group transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_14px_34px_-12px_rgba(255,85,0,0.35)]';
-
   return (
-    <section id="services" className="relative w-full bg-white py-16 lg:py-24 px-4 sm:px-8 lg:px-12 overflow-hidden">
-      <div className="w-full max-w-[1280px] mx-auto">
-        <ScrollReveal delay={0.05} y={20}>
-          <div className="text-center mb-10 sm:mb-14">
-            <h2
-              data-builder-field="heading"
-              data-builder-label="Services Heading"
-              className="text-3xl sm:text-4xl lg:text-[44px] font-medium tracking-tight text-[#141414]"
-            >
-              {content.heading || 'Everything you need to ship.'}
-            </h2>
-          </div>
+    <section id="services" className="portfolio-section px-4 sm:px-8 lg:px-12 bg-white overflow-hidden">
+      <div className="max-w-[1184px] mx-auto">
+        <ScrollReveal y={20}>
+          <h2 data-builder-field="heading" data-builder-label="Services Heading" className="portfolio-heading text-center mb-9 sm:mb-12">
+            {content.heading || defaults.heading}
+          </h2>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:auto-rows-[minmax(300px,auto)]">
-          {/* ── Card 1: Mobile (tall, 2 rows) ── */}
-          <ScrollReveal delay={0.1} y={40} className="md:row-span-2 h-full">
-            <div
-              data-builder-field="card1_title"
-              data-builder-label="Card 1: Mobile App"
-              className={`${cardBase} min-h-[560px] flex flex-col`}
-            >
-              <div className="relative z-10 p-7 sm:p-8">
-                <h3
-                  data-builder-field="card1_title"
-                  data-builder-label="Card 1 Title"
-                  className="text-[24px] sm:text-[28px] lg:text-[30px] font-semibold leading-[1.15] tracking-tight text-white mb-2"
-                >
-                  {content.card1_title || 'Mobile app services'}
-                </h3>
-                <p
-                  data-builder-field="card1_desc"
-                  data-builder-label="Card 1 Description"
-                  className="text-white/85 text-[13.5px] leading-relaxed mb-4"
-                >
-                  {content.card1_desc || 'Crafting intuitive, responsive, and high-performance mobile applications across iOS & Android.'}
-                </p>
-                <ul className="space-y-2.5">
-                  <CheckItem>iOS &amp; Android from one codebase</CheckItem>
-                  <CheckItem>Pixel-perfect UI &amp; smooth motion</CheckItem>
-                  <CheckItem>Fast, offline-ready experience</CheckItem>
-                  <CheckItem>Store deployment included</CheckItem>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <ScrollReveal delay={0.05} y={24} className="md:row-span-2">
+            <div className={`${lightCard} flex flex-col`}>
+              <div className="p-6 xl:p-8">
+                <ServiceIntro field="card1" content={content} />
+                <ul className="mt-5 space-y-2.5 text-sm text-zinc-700">
+                  {['One codebase for iOS and Android', 'Offline access', 'App Store and Google Play releases'].map(item => (
+                    <li key={item} className="flex items-start gap-2">
+                      <Check size={16} strokeWidth={2.5} className="mt-0.5 shrink-0 text-[#ed5000]" />
+                      {item}
+                    </li>
+                  ))}
                 </ul>
               </div>
-
-              <div className="relative mt-auto flex justify-center">
-                <img
-                  src="/mobile.svg"
-                  alt="Mobile App Services Mockup"
-                  width="250"
-                  height="490"
-                  className="w-[230px] sm:w-[250px] h-auto translate-y-[18%] drop-shadow-2xl select-none pointer-events-none transition-transform duration-500 ease-out group-hover:translate-y-[12%]"
-                  loading="lazy"
-                />
+              <div className="relative mt-auto min-h-[270px] md:min-h-[340px] flex-1 flex justify-center">
+                <img src="/mobile.svg" alt="Skillstreak mobile app" width="816" height="1664" loading="lazy"
+                  className={`${mockup} absolute top-2 w-[72%] max-w-[250px] h-auto`} />
               </div>
             </div>
           </ScrollReveal>
 
-          {/* ── Card 2: Web (top middle) ── */}
-          <ScrollReveal delay={0.2} y={40} className="h-full">
-            <div
-              data-builder-field="card2_title"
-              data-builder-label="Card 2: Web Systems"
-              className={`${cardBase} min-h-[300px] flex flex-col`}
-            >
-              <div className="relative z-10 p-7 sm:p-8 pb-0">
-                <h3
-                  data-builder-field="card2_title"
-                  data-builder-label="Card 2 Title"
-                  className="text-[24px] sm:text-[26px] font-semibold leading-[1.15] tracking-tight text-white"
-                >
-                  {content.card2_title || 'Web development'}
-                </h3>
-                <p
-                  data-builder-field="card2_desc"
-                  data-builder-label="Card 2 Description"
-                  className="mt-2 text-[13px] leading-relaxed text-white/85 max-w-[290px]"
-                >
-                  {content.card2_desc || 'Self-manageable websites & web apps on modern stacks — fast, secure, built to scale.'}
-                </p>
+          <ScrollReveal delay={0.1} y={24}>
+            <div className={`${lightCard} flex flex-col pt-6 xl:pt-8`}>
+              <div className="px-6 xl:px-8">
+                <ServiceIntro field="card2" content={content} />
               </div>
-              <div className="relative mt-auto px-6 pt-4 flex justify-center">
-                <img
-                  src="/dekstop.svg"
-                  alt="Web Development Services Desktop Mockup"
-                  width="330"
-                  height="210"
-                  className="w-full max-w-[330px] h-auto translate-y-[14%] drop-shadow-2xl select-none pointer-events-none transition-transform duration-500 ease-out group-hover:translate-y-[8%]"
-                  loading="lazy"
-                />
+              <img src="/dekstop.svg" alt="Skillstreak on desktop and mobile" width="2866" height="1646" loading="lazy"
+                className={`${mockup} mt-auto pt-5 mx-auto w-[94%] max-w-[370px] h-auto translate-y-[8%]`} />
+            </div>
+          </ScrollReveal>
+
+          <ScrollReveal delay={0.15} y={24}>
+            <div className={`${card} service-stack flex flex-col p-6 xl:p-8 text-[#141414]`}>
+              <ServiceIntro field="stack" content={content} />
+              <div className="mt-auto pt-12 pb-2 flex items-end justify-between xl:px-2">
+                <ServiceStickers />
               </div>
             </div>
           </ScrollReveal>
 
-          {/* ── Card 3: Tech Stack (top right) ── */}
-          <ScrollReveal delay={0.3} y={40} className="h-full">
-            <div
-              data-builder-field="stack_title"
-              data-builder-label="Card: Tech Stack"
-              className={`${cardBase} min-h-[300px] flex flex-col p-7 sm:p-8`}
-            >
-              <h3 className="text-[24px] sm:text-[26px] font-semibold leading-[1.15] tracking-tight text-white">
-                {content.stack_title || 'Built to ship. Made to last.'}
-              </h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-white/85 max-w-[280px]">
-                {content.stack_desc || 'One engineer across the whole stack — app, web, and the hardware underneath.'}
-              </p>
-              <div className="mt-auto pt-6 flex items-end justify-around">
-                <StackTile icon={`${DEVICON}/flutter/flutter-original.svg`} label="Mobile" rotate="-rotate-[4deg]" />
-                <StackTile icon={`${DEVICON}/react/react-original.svg`} label="Web" rotate="rotate-[3deg]" />
-                <StackTile icon={`${DEVICON}/arduino/arduino-original.svg`} label="IoT" rotate="-rotate-[2deg]" />
+          <ScrollReveal delay={0.2} y={24} className="md:col-span-2">
+            <div className={`${lightCard} grid sm:grid-cols-2 items-center`}>
+              <div className="p-6 xl:p-8 min-w-0">
+                <ServiceIntro field="card3" content={content} />
+                <CopyEmail email={content.contact_email || 'hello@ghiffa.dev'} />
               </div>
-            </div>
-          </ScrollReveal>
-
-          {/* ── Card 4: IoT & Hardware (wide bottom) ── */}
-          <ScrollReveal delay={0.4} y={40} className="md:col-span-2 h-full">
-            <div
-              data-builder-field="card3_title"
-              data-builder-label="Card 3: IoT & Hardware"
-              className={`${cardBase} min-h-[300px] grid grid-cols-1 sm:grid-cols-2 items-center`}
-            >
-              <div className="relative z-10 p-7 sm:p-9">
-                <h3
-                  data-builder-field="card3_title"
-                  data-builder-label="Card 3 Title"
-                  className="text-[24px] sm:text-[28px] font-semibold leading-[1.15] tracking-tight text-white"
-                >
-                  {content.card3_title || 'IoT & hardware services'}
-                </h3>
-                <p
-                  data-builder-field="card3_desc"
-                  data-builder-label="Card 3 Description"
-                  className="mt-3 text-[13.5px] leading-relaxed text-white/85 max-w-[340px]"
-                >
-                  {content.card3_desc || 'Custom PCB schematic & layout, embedded firmware, sensor telemetry, and continuous support — from prototype to production.'}
-                </p>
-                <button
-                  type="button"
-                  onClick={copyEmail}
-                  className="mt-6 inline-flex items-center gap-3 pl-4 pr-2 py-2 rounded-xl bg-white text-[#141414] hover:bg-white/95 shadow-md font-mono text-[12.5px] transition-all cursor-pointer active:scale-95"
-                  aria-label="Copy email"
-                >
-                  <span className="font-semibold">{email}</span>
-                  <span className="w-7 h-7 rounded-lg bg-[#FF5500]/10 text-[#FF5500] flex items-center justify-center">
-                    {copied ? (
-                      <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                    ) : (
-                      <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
-                    )}
-                  </span>
-                </button>
-              </div>
-
-              <div className="relative h-full min-h-[240px] flex items-center justify-center">
-                <ErrorBoundary
-                  fallback={
-                    <div className="relative w-full h-[240px] flex items-center justify-center">
-                      <PcbSkeleton />
-                    </div>
-                  }
-                >
-                  <Suspense
-                    fallback={
-                      <div className="relative w-full h-[240px] flex items-center justify-center">
-                        <PcbSkeleton />
-                      </div>
-                    }
-                  >
-                    <PcbViewer3D />
-                  </Suspense>
-                </ErrorBoundary>
-              </div>
+              <PcbShowcase className="relative h-full min-h-[230px] min-w-0 flex items-center justify-center" />
             </div>
           </ScrollReveal>
         </div>

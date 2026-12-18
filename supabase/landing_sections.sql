@@ -78,13 +78,13 @@ VALUES
   ),
   (
     'sticky_text',
-    'Building the bridge between bits and atoms for companies, governments, and organizations.',
-    'Following our goal of making the internet a better place.',
+    'Building the bridge between bits and atoms.',
+    'I build web apps and connected devices.',
     true,
     2,
     '{
-      "headline": "Building the bridge between bits and atoms for companies, governments, and organizations.",
-      "subtitle": "Following our goal of making the internet a better place.",
+      "headline": "Building the bridge between bits and atoms.",
+      "subtitle": "I build web apps and connected devices.",
       "text_line_1": "Building scalable web architectures",
       "text_line_2": "Designing custom IoT hardware",
       "text_line_3": "Bridging bits and atoms"
@@ -98,27 +98,30 @@ VALUES
     true,
     3,
     '{
-      "card1_title": "Mobile app services",
-      "card1_desc": "Crafting intuitive, responsive, and high-performance mobile applications across iOS & Android tailored to elevate your user experience.",
+      "heading": "What I build.",
+      "stack_title": "My Stack",
+      "stack_desc": "I use Flutter for mobile apps, React for the web and Arduino for hardware prototypes.",
+      "card1_title": "Mobile Apps",
+      "card1_desc": "I design and build apps in Flutter, from the first screen to launch.",
       "card1_footer": "From mobile UI design to scalable cross-platform application deployment.",
-      "card2_title": "Web development services",
-      "card2_desc": "Specializing in modern, fully self-manageable websites and web applications built on cutting-edge stacks for top performance, speed, and security.",
+      "card2_title": "Web Development",
+      "card2_desc": "I build responsive websites and dashboards that you can update yourself.",
       "card2_footer": "Fullstack web architecture tailored to each client following international standards.",
-      "card3_title": "IoT & hardware services",
-      "card3_desc": "We take care of all technical aspects: custom PCB schematic & layout design, embedded IoT firmware, sensor telemetry, and continuous support.",
+      "card3_title": "IoT & Hardware",
+      "card3_desc": "I design circuit boards, write firmware and connect sensors to live dashboards.",
       "card3_footer": "Bridging hardware and software from prototype to reliable physical production."
     }'::jsonb,
     now()
   ),
   (
     'about',
-    'about me',
+    'About me.',
     'Selection Highlight',
     true,
     4,
     '{
       "education_title": "Education",
-      "languages_title": "Languages & Specialization",
+      "languages_title": "Languages",
       "status_badge": "Available for Full-Time & Contracts"
     }'::jsonb,
     now()

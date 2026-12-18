@@ -6,7 +6,6 @@ export { StickyScrollText } from './StickyScrollText';
 export { ServiceCardsSection } from './ServiceCardsSection';
 export { AboutMeSection } from './AboutMeSection';
 export { ProfessionalJourneySection } from './ProfessionalJourneySection';
-export { CertificationsSection } from './CertificationsSection';
 export { SelectedWorksSection } from './SelectedWorksSection';
 export { SkillstreakBannerSection } from './SkillstreakBannerSection';
 export { SelectedArticlesSection } from './SelectedArticlesSection';

@@ -7,7 +7,6 @@ import {
   Search, 
   CheckCircle, 
   MailCheck, 
-  ExternalLink, 
   Eye, 
   X,
   Clock,

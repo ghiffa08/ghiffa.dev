@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs><g id="pixel" fill-rule="evenodd">
+    <path fill="#ff5900" d="M7 17h12v3h3v-4h5v6h-2v2h-5v5h-4v-2h-5v2H7v-6H4v-4h3Z"/>
+    <path fill="#ffeddc" d="M11 21h5v5h-5Z"/>
+    <g transform="translate(0 3)">
+    <path fill="#ff5900" d="M3 3h3v1h2v2h2V5h1V4h3v2h2V4h2V3h3v8h1v3h1v2h-2v2h-3v1H6v-1H3v-2H1v-2h1v-3h1Z"/>
+    <path fill="#ffeddc" d="M5 5h1v1h1v1h1v1H6v1H5Zm14 0h-1v1h-1v1h-1v1h2v1h1ZM2 14h6v1h2v1h4v-1h2v-1h6v2h-2v1h-3v1H7v-1H4v-1H2Z"/>
+    <path fill="#25160f" d="M5 11h1v-1h2v1h1v2H8v-1H6v1H5ZM15 11h1v-1h2v1h1v2h-1v-1h-2v1h-1ZM11 14h2v1h-2Z"/>
+    </g>
+<g transform="translate(1 -2)">    <path fill="#ed9013" d="M19 5h11v6h-2v2h-7v-2h-2ZM23 12h3v4h2v2h-7v-2h2Z"/>
+    <path fill="#ffffff" d="M20 6h9v4h-9Z"/>
+    <path fill="#ffc21a" d="M21 4h7v7h-1v2h-1v1h-3v-1h-1v-2h-1Z"/>
+    <path fill="#fff4a4" d="M22 5h2v5h-2Z"/>
+</g>    <path fill="#ffeddc" d="M23 16h4v3h-4Z"/>
+  </g></defs>
+  <use href="#pixel" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+  <use href="#pixel"/>
+</svg>

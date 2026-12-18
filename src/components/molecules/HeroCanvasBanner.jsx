@@ -1,17 +1,20 @@
+import { StackSticker } from '../atoms/StackSticker';
 import React from 'react';
 
 /**
  * HeroCanvasBanner (akoder.xyz Mobile Stage Proportion × ghiffa.dev Desktop Figma Theme)
- * - Flush stage header with subtle warm radial glow + architectural dot matrix (.bg-architectural-dots)
- * - Soft bottom fade into white surface so profile avatar overlaps cleanly like akoder.xyz
- * - Central Figma selection bounding box (.figma-bbox + 8 handles) around "ghiffa.dev"
- * - Compositor-smooth multiplayer cursors & floating Figma workspace badges
+ * Pulls dynamic hero content directly from Supabase `landing_sections.hero` identically to PortfolioHero.jsx.
  */
-export function HeroCanvasBanner({ heroTitle = 'ghiffa.dev', instagramHandle = '@haikaljibraan' }) {
+export function HeroCanvasBanner({ sectionData }) {
+  const heroTitle = sectionData?.title || 'ghiffa.dev';
+  const content = sectionData?.content || {};
+  const instagramHandle = content.instagram_value || '@haikaljibraan';
+  const skillstreakHandle = content.skillstreak_value || 'skillstreak.id';
+
   return (
     <div
       role="img"
-      aria-label="ghiffa.dev interactive Figma canvas stage"
+      aria-label={`${heroTitle} interactive Figma canvas stage`}
       className="relative w-full h-[188px] sm:h-[224px] overflow-hidden select-none bg-white border-b border-dashed border-gray-200/90 group"
     >
       {/* Subtle Warm Desktop Glow + Architectural Dot Matrix */}
@@ -44,7 +47,6 @@ export function HeroCanvasBanner({ heroTitle = 'ghiffa.dev', instagramHandle = '
       </div>
 
       {/* ── 2. MULTIPLAYER FIGMA CURSORS (Desktop Consistent) ── */}
-      {/* Top-Left: Ghiffa (Tech Lead) */}
       <div
         aria-hidden="true"
         className="absolute top-5 sm:top-6 left-4 sm:left-7 z-25 pointer-events-none transition-transform duration-700 ease-out motion-safe:group-hover:translate-x-1.5 motion-safe:group-hover:-translate-y-0.5"
@@ -59,7 +61,6 @@ export function HeroCanvasBanner({ heroTitle = 'ghiffa.dev', instagramHandle = '
         </div>
       </div>
 
-      {/* Bottom-Right: Client Review */}
       <div
         aria-hidden="true"
         className="absolute bottom-5 sm:bottom-6 right-4 sm:right-7 z-25 pointer-events-none transition-transform duration-700 ease-out motion-safe:group-hover:-translate-x-1.5 motion-safe:group-hover:translate-y-0.5"
@@ -75,7 +76,6 @@ export function HeroCanvasBanner({ heroTitle = 'ghiffa.dev', instagramHandle = '
       </div>
 
       {/* ── 3. FLOATING FIGMA WORKSPACE PILLS & TOOL TILES ── */}
-      {/* Top-Right: Instagram Comment Bubble */}
       <div
         aria-hidden="true"
         className="absolute top-4 sm:top-5 right-3.5 sm:right-6 z-20 pointer-events-none transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-0.5"
@@ -92,7 +92,6 @@ export function HeroCanvasBanner({ heroTitle = 'ghiffa.dev', instagramHandle = '
         </div>
       </div>
 
-      {/* Bottom-Center-Right (sm+): Skillstreak Pill */}
       <div
         aria-hidden="true"
         className="hidden sm:flex absolute bottom-5 left-28 z-20 pointer-events-none transition-transform duration-500 ease-out motion-safe:group-hover:translate-y-0.5"
@@ -102,39 +101,13 @@ export function HeroCanvasBanner({ heroTitle = 'ghiffa.dev', instagramHandle = '
             <img src="/skillstreak-white.svg" alt="" className="w-2 h-2 object-contain" />
           </span>
           <span className="text-[10px] font-semibold text-[#FF5500] font-mono tracking-tight">
-            skillstreak.id
+            {skillstreakHandle}
           </span>
         </div>
       </div>
 
-      {/* Floating Tool Tile: Figma (Bottom-Left above avatar clearance) */}
-      <div
-        aria-hidden="true"
-        className="flex absolute top-16 left-5 sm:left-10 z-15 w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white shadow-[0_4px_12px_rgba(0,0,0,0.06)] border border-gray-100 items-center justify-center transition-transform duration-500 motion-safe:group-hover:-rotate-6"
-      >
-        <svg className="w-3.5 h-3.5" viewBox="0 0 38 57" fill="none">
-          <path d="M19 28.5C19 23.2533 23.2533 19 28.5 19C33.7467 19 38 23.2533 38 28.5C38 33.7467 33.7467 38 28.5 38C23.2533 38 19 33.7467 19 28.5Z" fill="#1ABCFE" />
-          <path d="M0 47.5C0 42.2533 4.25329 38 9.5 38H19V47.5C19 52.7467 14.7467 57 9.5 57C4.25329 57 0 52.7467 0 47.5Z" fill="#0ACF83" />
-          <path d="M19 0V19H28.5C33.7467 19 38 14.7467 38 9.5C38 4.25329 33.7467 0 28.5 0H19Z" fill="#FF7262" />
-          <path d="M0 9.5C0 14.7467 4.25329 19 9.5 19H19V0H9.5C4.25329 0 0 4.25329 0 9.5Z" fill="#F24E1E" />
-          <path d="M0 28.5C0 33.7467 4.25329 38 9.5 38H19V19H9.5C4.25329 19 0 23.2533 0 28.5Z" fill="#A259FF" />
-        </svg>
-      </div>
-
-      {/* Floating Tool Tile: VS Code / React (Mid-Right) */}
-      <div
-        aria-hidden="true"
-        className="flex absolute top-16 right-5 sm:right-10 z-15 w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white shadow-[0_4px_12px_rgba(0,0,0,0.06)] border border-gray-100 items-center justify-center transition-transform duration-500 motion-safe:group-hover:rotate-6"
-      >
-        <svg className="w-3.5 h-3.5 text-[#00D8FE]" viewBox="-11.5 -10.23174 23 20.46348" fill="currentColor">
-          <circle cx="0" cy="0" r="2.05" fill="#00D8FE" />
-          <g stroke="#00D8FE" strokeWidth="1.1" fill="none">
-            <ellipse rx="11" ry="4.2" />
-            <ellipse rx="11" ry="4.2" transform="rotate(60)" />
-            <ellipse rx="11" ry="4.2" transform="rotate(120)" />
-          </g>
-        </svg>
-      </div>
+      <StackSticker tech="Figma" className="absolute top-16 left-5 sm:left-10 z-15 size-9 sm:size-11 -rotate-12" />
+      <StackSticker tech="React" className="absolute top-16 right-5 sm:right-10 z-15 size-9 sm:size-11 rotate-12" />
     </div>
   );
 }

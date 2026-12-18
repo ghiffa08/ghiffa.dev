@@ -122,8 +122,8 @@ const SECTION_CONFIGS = [
     color: '#0D99FF', // Figma Component Purple
     description: 'Word-by-word reveal text triggered on scroll',
     fields: [
-      { key: 'title', label: 'Main Headline Sentence', type: 'textarea', group: 'Scroll Reveal Copy', placeholder: 'Building the bridge between bits and atoms for companies, governments, and organizations.' },
-      { key: 'subtitle', label: 'Subtext Sentence', type: 'textarea', group: 'Scroll Reveal Copy', placeholder: 'Following our goal of making the internet a better place.' }
+      { key: 'title', label: 'Main Headline Sentence', type: 'textarea', group: 'Scroll Reveal Copy', placeholder: 'Building the bridge between bits and atoms.' },
+      { key: 'subtitle', label: 'Subtext Sentence', type: 'textarea', group: 'Scroll Reveal Copy', placeholder: 'I build web apps and connected devices.' }
     ]
   },
   {
@@ -131,15 +131,18 @@ const SECTION_CONFIGS = [
     name: 'Capabilities & Services',
     icon: Cpu,
     color: '#0D99FF', // Figma Emerald Green (Ghiffa Tech Lead)
-    description: '3 Service cards: Mobile Apps, Web Development, and IoT Hardware',
+    description: 'Mobile apps, web development, tech stack and IoT hardware',
     fields: [
-      { key: 'card1_title', label: 'Card 1 (Mobile) Title', type: 'text', parent: 'content', group: 'Card 1: Mobile App', placeholder: 'Mobile app services' },
+      { key: 'heading', label: 'Section heading', type: 'text', parent: 'content', group: 'Services' },
+      { key: 'stack_title', label: 'Stack title', type: 'text', parent: 'content', group: 'Tech Stack' },
+      { key: 'stack_desc', label: 'Stack description', type: 'textarea', parent: 'content', group: 'Tech Stack' },
+      { key: 'card1_title', label: 'Card 1 (Mobile) Title', type: 'text', parent: 'content', group: 'Card 1: Mobile App', placeholder: DEFAULT_LANDING_SECTIONS.services.content.card1_title },
       { key: 'card1_desc', label: 'Card 1 Description', type: 'textarea', parent: 'content', group: 'Card 1: Mobile App' },
       { key: 'card1_footer', label: 'Card 1 Footer Text', type: 'text', parent: 'content', group: 'Card 1: Mobile App' },
-      { key: 'card2_title', label: 'Card 2 (Web) Title', type: 'text', parent: 'content', group: 'Card 2: Fullstack Web', placeholder: 'Web development services' },
+      { key: 'card2_title', label: 'Card 2 (Web) Title', type: 'text', parent: 'content', group: 'Card 2: Fullstack Web', placeholder: DEFAULT_LANDING_SECTIONS.services.content.card2_title },
       { key: 'card2_desc', label: 'Card 2 Description', type: 'textarea', parent: 'content', group: 'Card 2: Fullstack Web' },
       { key: 'card2_footer', label: 'Card 2 Footer Text', type: 'text', parent: 'content', group: 'Card 2: Fullstack Web' },
-      { key: 'card3_title', label: 'Card 3 (IoT) Title', type: 'text', parent: 'content', group: 'Card 3: IoT & Hardware', placeholder: 'IoT & hardware services' },
+      { key: 'card3_title', label: 'Card 3 (IoT) Title', type: 'text', parent: 'content', group: 'Card 3: IoT & Hardware', placeholder: DEFAULT_LANDING_SECTIONS.services.content.card3_title },
       { key: 'card3_desc', label: 'Card 3 Description', type: 'textarea', parent: 'content', group: 'Card 3: IoT & Hardware' },
       { key: 'card3_footer', label: 'Card 3 Footer Text', type: 'text', parent: 'content', group: 'Card 3: IoT & Hardware' }
     ]
@@ -151,10 +154,10 @@ const SECTION_CONFIGS = [
     color: '#F97316', // Figma Client Orange
     description: 'Cutout showcase, bio narrative, education titles, and availability status badge',
     fields: [
-      { key: 'title', label: 'Section Header Title', type: 'text', group: 'About Content', placeholder: 'about me' },
+      { key: 'title', label: 'Section Header Title', type: 'text', group: 'About Content', placeholder: 'About me.' },
       { key: 'bio', label: 'Bio Narrative Paragraph', type: 'textarea', parent: 'content', group: 'About Content', placeholder: 'As a Fullstack Web Developer and IoT Engineer, I design end-to-end technological solutions from the ground up...' },
       { key: 'education_title', label: 'Education Heading', type: 'text', parent: 'content', group: 'About Content', placeholder: 'Education' },
-      { key: 'languages_title', label: 'Languages Heading', type: 'text', parent: 'content', group: 'About Content', placeholder: 'Languages & Specialization' },
+      { key: 'languages_title', label: 'Languages Heading', type: 'text', parent: 'content', group: 'About Content', placeholder: 'Languages' },
       { key: 'status_badge', label: 'Availability Badge Text', type: 'text', parent: 'content', group: 'About Content', placeholder: 'Available for Full-Time & Contracts' }
     ]
   },

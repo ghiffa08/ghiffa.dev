@@ -133,8 +133,10 @@ export default function RefineFrame({
     glint: null,
     sent: status === 'complete'
   });
-  const live = useRef({});
-  live.current = { status, stageDuration, sweep, reduce: false };
+  const live = useRef({ reduce: false });
+  useEffect(() => {
+    Object.assign(live.current, { status, stageDuration, sweep });
+  }, [status, stageDuration, sweep]);
   const [mosaic, setMosaic] = useState(false);
   const [resolved, setResolved] = useState(status === 'complete');
 
@@ -223,7 +225,7 @@ export default function RefineFrame({
         s.glint = null;
       }
     }
-    const keep = (!c.reduce && ACTIVE.has(c.status)) || Math.abs(target - s.p) > 0.0005;
+    const keep = Math.abs(target - s.p) > 0.0005;
     s.raf = keep ? requestAnimationFrame(tick) : 0;
     if (!keep) {
       s.last = 0;
@@ -250,6 +252,11 @@ export default function RefineFrame({
 
   useEffect(() => {
     if (status === 'complete') {
+      const s = sim.current;
+      cancelAnimationFrame(s.raf);
+      s.raf = s.last = 0;
+      s.levels = [];
+      s.glint = null;
       setResolved(true);
       setMosaic(false);
       return undefined;
@@ -283,7 +290,10 @@ export default function RefineFrame({
 
   useEffect(() => {
     const s = sim.current;
-    return () => cancelAnimationFrame(s.raf);
+    return () => {
+      cancelAnimationFrame(s.raf);
+      s.raf = 0;
+    };
   }, []);
 
   const formattedWidth = typeof width === 'number' ? `${width}px` : (width || '100%');

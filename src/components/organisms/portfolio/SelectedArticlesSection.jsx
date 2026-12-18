@@ -1,304 +1,222 @@
-import React, { useRef, useEffect } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { slugify } from '../../../utils/slugify';
 import { ScrollReveal } from '../../atoms/ScrollReveal';
+import { ArticleRepository } from '../../../repositories/ArticleRepository';
 import { getOptimizedImageUrl } from '../../../utils/cloudinary';
+import { formatReadTime } from '../../../utils/formatReadTime';
+import { slugify } from '../../../utils/slugify';
 
-export const SelectedArticlesSection = React.memo(function SelectedArticlesSection({
-  articlesList,
-  sectionData
-}) {
-  const sectionTitle = sectionData?.title || 'Selected Articles';
-  const ctaText = sectionData?.content?.cta_text || 'Explore all articles →';
-  const articlesCarouselRef = useRef(null);
-  const isDraggingRef = useRef(false);
-  const startXRef = useRef(0);
-  const scrollLeftRef = useRef(0);
-  const lastXRef = useRef(0);
-  const velocityRef = useRef(0);
-  const hasDraggedRef = useRef(false);
-  const rafMomentumRef = useRef(null);
-  const touchStartXRef = useRef(0);
-  const isTouchSwipingRef = useRef(false);
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', year: 'numeric'
+});
 
-  // Smooth mouse-wheel horizontal scrolling
-  useEffect(() => {
-    const el = articlesCarouselRef.current;
-    if (!el) return;
-
-    const onWheel = (e) => {
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      const maxScroll = el.scrollWidth - el.clientWidth;
-      if (maxScroll <= 0) return;
-
-      const canScrollRight = e.deltaY > 0 && el.scrollLeft < maxScroll - 1;
-      const canScrollLeft = e.deltaY < 0 && el.scrollLeft > 1;
-
-      if (canScrollRight || canScrollLeft) {
-        e.preventDefault();
-        el.scrollLeft += e.deltaY * 1.35;
-      }
-    };
-
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
-  }, []);
-
-  const handlePointerDown = (e) => {
-    // Only handle mouse drag. Native mobile touch-scrolling handles fingers with pan-y effortlessly!
-    if (e.pointerType !== 'mouse' || e.button !== 0 || !articlesCarouselRef.current) return;
-    if (rafMomentumRef.current) {
-      cancelAnimationFrame(rafMomentumRef.current);
-      rafMomentumRef.current = null;
-    }
-    isDraggingRef.current = true;
-    hasDraggedRef.current = false;
-    startXRef.current = e.clientX;
-    lastXRef.current = e.clientX;
-    velocityRef.current = 0;
-    scrollLeftRef.current = articlesCarouselRef.current.scrollLeft;
-    articlesCarouselRef.current.style.scrollSnapType = 'none';
-    articlesCarouselRef.current.style.scrollBehavior = 'auto';
-
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // Ignore browsers that don't support pointer capture
-    }
-  };
-
-  const handlePointerMove = (e) => {
-    if (!isDraggingRef.current || !articlesCarouselRef.current) return;
-    const walk = (e.clientX - startXRef.current) * 1.35;
-    if (Math.abs(walk) > 4) {
-      hasDraggedRef.current = true;
-    }
-    velocityRef.current = (e.clientX - lastXRef.current) * 1.2;
-    lastXRef.current = e.clientX;
-    articlesCarouselRef.current.scrollLeft = scrollLeftRef.current - walk;
-  };
-
-  const handlePointerUp = (e) => {
-    if (!isDraggingRef.current || !articlesCarouselRef.current) return;
-    isDraggingRef.current = false;
-
-    try {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    } catch {
-      // Ignore browsers that don't support pointer capture
-    }
-
-    // Fluid inertia release for mouse
-    let v = velocityRef.current * 1.6;
-    const decay = () => {
-      if (Math.abs(v) > 0.5 && articlesCarouselRef.current) {
-        articlesCarouselRef.current.scrollLeft -= v;
-        v *= 0.93; // smooth exponential decay
-        rafMomentumRef.current = requestAnimationFrame(decay);
-      } else {
-        if (articlesCarouselRef.current) {
-          articlesCarouselRef.current.style.scrollSnapType = 'x mandatory';
-        }
-        rafMomentumRef.current = null;
-      }
-    };
-
-    if (Math.abs(v) > 1) {
-      rafMomentumRef.current = requestAnimationFrame(decay);
-    } else if (articlesCarouselRef.current) {
-      articlesCarouselRef.current.style.scrollSnapType = 'x mandatory';
-    }
-
-    setTimeout(() => {
-      hasDraggedRef.current = false;
-    }, 120);
-  };
-
-  // Touch handlers to detect finger swipe on mobile and avoid unintended link clicks
-  const handleTouchStart = (e) => {
-    if (e.touches && e.touches[0]) {
-      touchStartXRef.current = e.touches[0].clientX;
-      isTouchSwipingRef.current = false;
-    }
-  };
-
-  const handleTouchMove = (e) => {
-    if (e.touches && e.touches[0]) {
-      const diff = Math.abs(e.touches[0].clientX - touchStartXRef.current);
-      if (diff > 8) {
-        isTouchSwipingRef.current = true;
-      }
-    }
-  };
-
-  const handleTouchEnd = () => {
-    setTimeout(() => {
-      isTouchSwipingRef.current = false;
-    }, 150);
-  };
-
-  const scrollArticlesCarousel = (direction) => {
-    if (!articlesCarouselRef.current) return;
-    const scrollAmount = articlesCarouselRef.current.clientWidth * 0.75;
-    articlesCarouselRef.current.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth'
-    });
-  };
+function ArticleCard({ article }) {
+  const cover = article.cover_image || article.image_url;
+  const src = getOptimizedImageUrl(cover, { width: 800 });
+  const srcSet = src && src.includes('res.cloudinary.com/')
+    ? [400, 640, 800, 1200].map(width => `${getOptimizedImageUrl(cover, { width })} ${width}w`).join(', ')
+    : undefined;
+  const date = article.published_at && new Date(article.published_at);
+  const hasDate = date && Number.isFinite(date.getTime());
+  const external = !article.slug && /^https?:\/\//i.test(article.link);
+  const slug = article.slug || (article.title && slugify(article.title));
+  const CardLink = external ? 'a' : Link;
+  const destination = external
+    ? { href: article.link, target: '_blank', rel: 'noopener noreferrer' }
+    : { to: slug ? `/article/${slug}` : '/articles' };
+  const prefetch = !external && slug
+    ? () => ArticleRepository.prefetchArticle(slug)
+    : undefined;
 
   return (
-    <section id="articles" className="relative py-14 sm:py-20 px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto overflow-hidden">
+    <article className="snap-start min-w-0">
+      <CardLink
+        {...destination}
+        onMouseEnter={prefetch}
+        onFocus={prefetch}
+        draggable={false}
+        className="group block rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ff5500]"
+      >
+        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#f7f7f8] after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-black/[0.07]">
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center text-xl font-bold tracking-tight text-zinc-500">
+            ghiffa.dev
+          </span>
+          {src && (
+            <img
+              key={src}
+              src={src}
+              srcSet={srcSet}
+              sizes="(min-width: 1280px) 379px, (min-width: 1024px) calc((100vw - 144px) / 3), (min-width: 640px) calc((100vw - 88px) / 2), calc(100vw - 32px)"
+              alt=""
+              draggable={false}
+              loading="lazy"
+              decoding="async"
+              onError={event => { event.currentTarget.hidden = true; }}
+              className="relative size-full object-cover bg-[#f7f7f8] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.035]"
+            />
+          )}
+        </div>
+        <div className="mt-5">
+          {(hasDate || article.read_time) && (
+            <div className="mb-2 flex items-center gap-2 text-[13px] text-zinc-600">
+              {hasDate && <time dateTime={article.published_at}>{dateFormat.format(date)}</time>}
+              {hasDate && article.read_time && <span aria-hidden="true" className="size-1 rounded-full bg-[#ff5500]" />}
+              {article.read_time && <span>{formatReadTime(article.read_time).toLowerCase()}</span>}
+            </div>
+          )}
+          <h3 className="line-clamp-2 text-xl xl:text-[22px] font-semibold leading-[1.25] tracking-[-0.035em] text-[#141414] [overflow-wrap:anywhere] group-hover:underline decoration-[#ff5500] decoration-1 underline-offset-4">
+            {article.title}
+          </h3>
+          {article.description && (
+            <p className="mt-2 line-clamp-2 text-[15px] leading-relaxed text-zinc-600 [overflow-wrap:anywhere]">
+              {article.description}
+            </p>
+          )}
+        </div>
+      </CardLink>
+    </article>
+  );
+}
+
+function ArticleControls({ track, count }) {
+  const [edges, setEdges] = useState({ start: true, end: true });
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const update = () => {
+      const start = el.scrollLeft <= 1;
+      const end = el.scrollWidth - el.clientWidth - el.scrollLeft <= 1;
+      setEdges(prev => prev.start === start && prev.end === end ? prev : { start, end });
+    };
+    const resize = new ResizeObserver(update);
+    resize.observe(el);
+    if (el.firstElementChild) resize.observe(el.firstElementChild);
+    el.addEventListener('scroll', update, { passive: true });
+    update();
+    return () => {
+      resize.disconnect();
+      el.removeEventListener('scroll', update);
+    };
+  }, [track, count]);
+
+  function move(direction) {
+    const el = track.current;
+    if (!el) return;
+    const [first, second] = el.children;
+    if (!second) return;
+    const step = second.offsetLeft - first.offsetLeft;
+    if (step <= 0) return;
+    el.scrollTo({ left: (Math.round(el.scrollLeft / step) + direction) * step });
+  }
+
+  if (edges.start && edges.end) return null;
+  const button = 'grid size-11 place-items-center rounded-full border border-zinc-200 text-zinc-900 transition-colors enabled:cursor-pointer enabled:hover:bg-zinc-100 disabled:opacity-35';
+  return (
+    <div className="flex gap-2">
+      <button type="button" className={button} aria-label="Previous article" aria-controls="article-track" disabled={edges.start} onClick={() => move(-1)}>
+        <ArrowLeft size={18} />
+      </button>
+      <button type="button" className={button} aria-label="Next article" aria-controls="article-track" disabled={edges.end} onClick={() => move(1)}>
+        <ArrowRight size={18} />
+      </button>
+    </div>
+  );
+}
+
+export const SelectedArticlesSection = memo(function SelectedArticlesSection({ articlesList = [], sectionData }) {
+  const track = useRef(null);
+  const drag = useRef(null);
+  const suppressClick = useRef(false);
+  const title = sectionData?.title || 'Selected articles.';
+  const ctaText = (sectionData?.content?.cta_text || 'Explore all articles').replace(/\s*→\s*$/, '');
+
+  // Capture only intentional mouse drags so ordinary clicks and native swipes still work.
+  function startDrag(event) {
+    const el = event.currentTarget;
+    if (event.pointerType !== 'mouse' || event.button !== 0 || el.scrollWidth <= el.clientWidth) return;
+    suppressClick.current = false;
+    drag.current = { x: event.clientX, left: el.scrollLeft, id: event.pointerId, moved: false };
+  }
+
+  function moveDrag(event) {
+    const origin = drag.current;
+    if (origin?.id !== event.pointerId) return;
+    const el = event.currentTarget;
+    const distance = event.clientX - origin.x;
+    if (!origin.moved) {
+      if (Math.abs(distance) < 6) return;
+      origin.moved = true;
+      el.setPointerCapture(event.pointerId);
+      el.style.scrollSnapType = 'none';
+      el.style.scrollBehavior = 'auto';
+      el.style.cursor = 'grabbing';
+    }
+    el.scrollLeft = origin.left - distance;
+  }
+
+  function finishDrag(event) {
+    const origin = drag.current;
+    if (origin?.id !== event.pointerId) return;
+    drag.current = null;
+    const el = event.currentTarget;
+    if (origin.moved) {
+      suppressClick.current = true;
+      if (el.hasPointerCapture(event.pointerId)) {
+        el.releasePointerCapture(event.pointerId);
+      }
+    }
+    el.style.scrollSnapType = '';
+    el.style.scrollBehavior = '';
+    el.style.cursor = '';
+  }
+
+  function blockDraggedClick(event) {
+    if (!suppressClick.current) return;
+    suppressClick.current = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  return (
+    <section id="articles" aria-labelledby="articles-heading" className="relative portfolio-section px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto">
       <div id="insights" className="absolute -top-24" />
       <div id="blog" className="absolute -top-24" />
-
-      <ScrollReveal delay={0.05} y={24}>
-        <div className="flex items-center justify-between mb-8 sm:mb-10">
-          <div>
-            <h2
-              data-builder-field="title"
-              data-builder-label="Articles Section Title"
-              className="text-2xl sm:text-[38px] font-bold tracking-tight text-[#141414]"
-            >
-              {sectionTitle}
-            </h2>
-          </div>
-          <div className="flex items-center gap-3">
-            {/* Carousel Navigation Buttons */}
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => scrollArticlesCarousel('left')}
-                aria-label="Previous article"
-                className="w-9 h-9 rounded-full bg-white flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 text-gray-700 hover:text-black hover:bg-gray-100"
-              >
-                <span className="text-base leading-none">←</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollArticlesCarousel('right')}
-                aria-label="Next article"
-                className="w-9 h-9 rounded-full bg-white flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 text-gray-700 hover:text-black hover:bg-gray-100"
-              >
-                <span className="text-base leading-none">→</span>
-              </button>
-            </div>
-
-            <Link
-              to="/articles"
-              data-builder-field="cta_text"
-              data-builder-label="Explore Articles Button"
-              className="text-xs font-medium px-4 py-2 rounded-full transition-colors duration-300 hidden sm:inline-block cursor-pointer shadow-xs text-gray-600 hover:text-black hover:bg-gray-100 bg-white"
-            >
-              {ctaText}
-            </Link>
-          </div>
-        </div>
-      </ScrollReveal>
-
-      {/* Draggable Smooth Carousel */}
-      <ScrollReveal delay={0.15} y={32}>
-        <div
-          ref={articlesCarouselRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onTouchCancel={handleTouchEnd}
-          className="flex gap-6 lg:gap-8 overflow-x-auto scrollbar-none cursor-grab active:cursor-grabbing select-none pb-4 -mx-4 sm:-mx-8 lg:-mx-16 px-4 sm:px-8 lg:px-16 touch-pan-x touch-pan-y"
-          style={{
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none',
-            WebkitOverflowScrolling: 'touch',
-            overscrollBehaviorX: 'contain',
-            scrollSnapType: 'x proximity',
-            scrollPaddingLeft: '1rem',
-            scrollPaddingRight: '1rem',
-            touchAction: 'pan-x pan-y'
-          }}
+      <ScrollReveal y={24} className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] items-center gap-x-4 gap-y-7 sm:gap-y-10">
+        <h2
+          id="articles-heading"
+          data-builder-field="title"
+          data-builder-label="Articles Section Title"
+          className="portfolio-heading"
         >
-        {articlesList.map((article, idx) => {
-          const rawArticleImg = article.cover_image || article.image_url;
-          const articleImg = getOptimizedImageUrl(rawArticleImg, { width: 800 });
-          const articleSlug = article.slug || (article.title ? slugify(article.title) : '');
-          const isExternal = !article.slug && article.link && article.link.startsWith('http');
-          const targetUrl = isExternal ? article.link : (articleSlug ? `/article/${articleSlug}` : '/articles');
-
-          const cardContent = (
-            <article className="w-full flex flex-col select-none">
-              {/* Clean Card Visual (Tall 4:3 aspect ratio matching Selected Works, 100% full image, borderless) */}
-              <div className="aspect-[4/3] w-full rounded-2xl overflow-hidden mb-5 relative bg-[#18181B] shadow-md select-none pointer-events-none border-0">
-                {articleImg ? (
-                  <img
-                    src={articleImg}
-                    alt={article.title}
-                    draggable={false}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full block object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out pointer-events-none"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-neutral-800 to-neutral-950 flex items-center justify-center text-white/40 font-mono text-xs uppercase tracking-wider">
-                    ghiffa.dev articles
-                  </div>
-                )}
-              </div>
-
-              {/* Title */}
-              <h3 className="text-[19px] sm:text-[20px] lg:text-[21px] font-semibold leading-[1.3] mb-2.5 transition-colors duration-300 text-[#141414] group-hover:text-[#FF5500] line-clamp-2">
-                {article.title}
-              </h3>
-
-              {/* Description */}
-              <p className="text-[13px] sm:text-[13.5px] leading-[1.6] line-clamp-3 font-normal text-[#71717A]">
-                {article.description}
-              </p>
-            </article>
-          );
-
-          if (isExternal) {
-            return (
-              <a
-                key={article.id || idx}
-                href={targetUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-[82vw] sm:w-[380px] md:w-[410px] lg:w-[430px] shrink-0 snap-start group cursor-pointer flex flex-col select-none no-underline"
-                onClick={(e) => {
-                  if (hasDraggedRef.current || isTouchSwipingRef.current) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  }
-                }}
-              >
-                {cardContent}
-              </a>
-            );
-          }
-
-          return (
-            <Link
-              key={article.id || idx}
-              to={targetUrl}
-              className="w-[82vw] sm:w-[380px] md:w-[410px] lg:w-[430px] shrink-0 snap-start group cursor-pointer flex flex-col select-none no-underline"
-              onClick={(e) => {
-                if (hasDraggedRef.current || isTouchSwipingRef.current) {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }
-              }}
-            >
-              {cardContent}
-            </Link>
-          );
-        })}
+          {/^selected articles$/i.test(title) ? 'Selected articles.' : title}
+        </h2>
+        <ArticleControls track={track} count={articlesList.length} />
+        <Link
+          to="/articles"
+          data-builder-field="cta_text"
+          data-builder-label="Explore Articles Button"
+          className="row-start-3 col-span-full justify-self-center sm:row-start-1 sm:col-start-3 sm:col-span-1 inline-flex items-center gap-2 min-h-11 rounded-full bg-[#18181b] px-5 text-sm font-medium text-white hover:bg-zinc-700 transition-colors"
+        >
+          {ctaText}
+          <ArrowUpRight size={16} />
+        </Link>
+        <div
+          id="article-track"
+          ref={track}
+          onPointerDown={startDrag}
+          onPointerMove={moveDrag}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          onLostPointerCapture={finishDrag}
+          onPointerLeave={finishDrag}
+          onClickCapture={blockDraggedClick}
+          className="no-scrollbar relative col-span-full row-start-2 grid grid-flow-col auto-cols-[100%] sm:auto-cols-[calc((100%-1.5rem)/2)] lg:auto-cols-[calc((100%-3rem)/3)] gap-6 overflow-x-auto snap-x snap-mandatory motion-safe:scroll-smooth overscroll-x-contain select-none"
+        >
+          {articlesList.map(article => (
+            <ArticleCard key={article.id || article.slug || article.link || article.title} article={article} />
+          ))}
         </div>
       </ScrollReveal>
     </section>

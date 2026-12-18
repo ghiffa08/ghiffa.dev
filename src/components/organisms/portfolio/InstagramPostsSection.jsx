@@ -31,7 +31,7 @@ export const InstagramPostsSection = React.memo(function InstagramPostsSection({
   };
 
   return (
-    <section id="instagram-feed" className="relative py-14 sm:py-20 px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto overflow-hidden">
+    <section id="instagram-feed" className="relative portfolio-section px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto overflow-hidden">
       <div id="instagram" className="absolute -top-24" />
 
       {/* Header without // VISUAL JOURNAL */}
@@ -41,7 +41,7 @@ export const InstagramPostsSection = React.memo(function InstagramPostsSection({
             <h2
               data-builder-field="title"
               data-builder-label="Instagram Section Title"
-              className="text-2xl sm:text-[38px] font-bold tracking-tight text-[#141414]"
+              className="portfolio-heading"
             >
               {sectionTitle}
             </h2>

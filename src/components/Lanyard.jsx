@@ -765,30 +765,29 @@ const Lanyard = ({
   const settingsRef = useRef(null);
   const applyRef = useRef(null);
 
-  settingsRef.current = {
-    frontImage,
-    backImage,
-    imageFit: imageFit === 'contain' ? 'contain' : 'cover',
-    cardColor,
-    orientation: orientation === 'landscape' ? 'landscape' : 'portrait',
-    finish,
-    cornerRadius,
-    size,
-    anchor,
-    strapLength,
-    strapImage,
-    strapColor,
-    strapWidth,
-    metal,
-    gravity,
-    damping,
-    elasticity,
-    breeze,
-    interactive,
-    intro
-  };
-
   useEffect(() => {
+    settingsRef.current = {
+      frontImage,
+      backImage,
+      imageFit: imageFit === 'contain' ? 'contain' : 'cover',
+      cardColor,
+      orientation: orientation === 'landscape' ? 'landscape' : 'portrait',
+      finish,
+      cornerRadius,
+      size,
+      anchor,
+      strapLength,
+      strapImage,
+      strapColor,
+      strapWidth,
+      metal,
+      gravity,
+      damping,
+      elasticity,
+      breeze,
+      interactive,
+      intro
+    };
     applyRef.current?.();
   });
 
@@ -941,7 +940,7 @@ const Lanyard = ({
     let raf = 0;
     let last = performance.now();
     let time = 0;
-    let visible = true;
+    let visible = false;
     let alive = true;
     let placed = false;
     let hasDropped = false;
@@ -1296,22 +1295,11 @@ const Lanyard = ({
 
     const tick = now => {
       raf = 0;
-      if (!alive) return;
+      if (!alive || !visible || document.hidden) return;
       const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
       last = now;
       time += dt;
       const current = physics();
-
-      const section = container.closest('section') || container;
-      const sectionRect = section.getBoundingClientRect();
-      const inView = sectionRect.bottom > -80 && sectionRect.top < window.innerHeight + 80;
-
-      // Keep pointer events enabled when in view
-      canvas.style.pointerEvents = inView ? 'auto' : 'none';
-
-      if (!inView) {
-        return;
-      }
 
       if (!hasDropped) {
         hasDropped = true;
@@ -1328,11 +1316,11 @@ const Lanyard = ({
       render();
 
       const resting = sim.calm > 1.2 && !sim.grab && current.breeze === 0;
-      if (inView && !resting) raf = requestAnimationFrame(tick);
+      if (!resting) raf = requestAnimationFrame(tick);
     };
 
     const start = () => {
-      if (raf || !alive) return;
+      if (raf || !alive || !visible || document.hidden) return;
       sim.calm = 0;
       last = performance.now();
       raf = requestAnimationFrame(tick);
@@ -1443,27 +1431,15 @@ const Lanyard = ({
     resizeObserver.observe(container);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      canvas.style.pointerEvents = visible ? 'auto' : 'none';
       if (visible) {
         start();
+      } else {
+        cancelAnimationFrame(raf);
+        raf = 0;
       }
-    }, { rootMargin: '400px 0px 400px 0px' });
-    intersectionObserver.observe(container);
-
-    const onScroll = () => {
-      if (!alive) return;
-      const section = container.closest('section') || container;
-      if (!section) return;
-      const sectionRect = section.getBoundingClientRect();
-      const inView = sectionRect.bottom > -80 && sectionRect.top < window.innerHeight + 80;
-      if (inView) {
-        if (!hasDropped) {
-          hasDropped = true;
-          placeHanging(sim, layout, settingsRef.current.intro && !reducedMotion);
-        }
-        start();
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    }, { rootMargin: '80px 0px' });
+    intersectionObserver.observe(container.closest('section') || container);
 
     const onVisibility = () => {
       if (!document.hidden) start();
@@ -1479,7 +1455,6 @@ const Lanyard = ({
       applyRef.current = null;
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
-      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);

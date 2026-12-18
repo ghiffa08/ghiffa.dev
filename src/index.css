@@ -11,24 +11,18 @@
   --color-accent: #FF441F;
   --color-accentMuted: #D85131;
 
-  --font-sans: "Plus Jakarta Sans", sans-serif;
-  --font-display: "Plus Jakarta Sans", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-  --font-anton: "Anton", Impact, sans-serif;
-  --font-syne: "Syne", sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.font-anton {
-  font-family: 'Anton', Impact, sans-serif;
-}
 .font-mono-tech {
-  font-family: 'JetBrains Mono', monospace;
-}
-.font-syne {
-  font-family: 'Syne', sans-serif;
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size-adjust: from-font;
 }
 .font-sans {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size-adjust: from-font;
 }
 
 @keyframes spinSlow {
@@ -155,12 +149,13 @@
   left: 12px;
 }
 
-/* Custom Akira / Display Title Typography */
+/* Display Title Typography */
 .akira-title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 800;
-  letter-spacing: -0.055em;
-  line-height: 0.88;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size-adjust: from-font;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
 }
 
 /* Marquee Infinite Animation */
@@ -239,28 +234,29 @@ body {
 }
 
 /* Swiss Design / Brutalist Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+@layer base {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 
-::-webkit-scrollbar-track {
-  background: #FAFAFA;
-  border-left: 1px solid #E5E5E5;
-}
+  ::-webkit-scrollbar-track {
+    background: #FAFAFA;
+    border-left: 1px solid #E5E5E5;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: #111111;
-}
+  ::-webkit-scrollbar-thumb {
+    background: #111111;
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #666666;
-}
+  ::-webkit-scrollbar-thumb:hover {
+    background: #666666;
+  }
 
-/* For Firefox */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #111111 #FAFAFA;
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #111111 #FAFAFA;
+  }
 }
 
 /* Elementor Visual Builder Light Scrollbar */
@@ -281,6 +277,18 @@ body {
 .builder-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: #D4D4D8 transparent;
+}
+
+.no-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* Scoped Overrides for Mobile Simulator Canvas (390px) */
@@ -443,7 +451,7 @@ body {
   border: 1px solid #E5E5E5 !important;
   background-color: #FFFFFF !important;
   border-radius: 0 !important;
-  font-family: 'JetBrains Mono', monospace !important;
+  font-family: 'Geist Mono', ui-monospace, monospace !important;
   font-size: 14px !important;
   color: #111111 !important;
   min-height: 200px;
@@ -499,7 +507,7 @@ body {
   box-shadow: none !important;
   background-color: #FAFAFA !important;
   color: #111111 !important;
-  font-family: 'JetBrains Mono', monospace !important;
+  font-family: 'Geist Mono', ui-monospace, monospace !important;
 }
 
 .ql-tooltip input[type=text] {
@@ -525,7 +533,7 @@ body {
 .bg-architectural-dots {
   background-size: 24px 24px;
   background-position: center top;
-  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.12) 1.3px, transparent 1.3px);
+  background-image: radial-gradient(circle, rgb(20 20 20 / 9%) 1px, transparent 1px);
 }
 
 /* Figma Canvas Selection Bounding Box (Skillstreak Signature Edition) */
@@ -583,10 +591,38 @@ body {
   will-change: transform;
 }
 
+@media (width < 40rem) {
+  /* Keep the roaming cursor behind contact cards on small screens. */
+  #hero-canvas .live-cursor {
+    z-index: 15;
+  }
+}
+
 /* AI Mode active effect (Skillstreak Flame Orange Glow) */
 #hero-title {
   color: #141414;
 }
+
+@keyframes canvas-exit {
+  to { opacity: 0; transform: scale(.9); }
+}
+
+@keyframes hero-detail-return {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+#hero-canvas[data-closing] .hero-workspace-layer {
+  animation: canvas-exit 320ms cubic-bezier(.4, 0, .2, 1) forwards;
+}
+
+#hero-canvas[data-closing] #hero-title {
+  transition: font-size 320ms cubic-bezier(.22, 1, .36, 1);
+}
+
+#hero-canvas[data-closing] .hero-detail {
+  animation: hero-detail-return 220ms 100ms ease-out backwards;
+}
+
 .ai-mode-active .figma-bbox {
   border-color: #FF5500;
   box-shadow: 0 0 26px -2px rgba(255, 85, 0, 0.42);
@@ -597,6 +633,14 @@ body {
 }
 
 /* Skillstreak Flame Orange Grid Pattern for Service Cards */
+.service-stack {
+  background-color: #ff641a;
+  background-size: 36px 36px;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 7%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 7%) 1px, transparent 1px);
+}
+
 .bg-skillstreak-orange-grid {
   background-color: #FF5500;
   background-size: 32px 32px;
@@ -611,17 +655,16 @@ body {
   background-size: 16px 16px;
 }
 
-/* Word transition for scroll reveal - Inactive words are visible light-gray (#D4D4D8), activating to deep ink */
-.reveal-word {
+.reveal-word,
+.reveal-subword {
   color: #D4D4D8;
   transition: color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .reveal-word.active {
   color: #141414;
 }
-.reveal-subword {
-  color: #D4D4D8;
-  transition: color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+.reveal-word.active[data-accent] {
+  color: #ed5000;
 }
 .reveal-subword.active {
   color: #52525B;
@@ -634,6 +677,8 @@ html {
 body {
   margin: 0;
   padding: 0;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size-adjust: from-font;
 }
 
 /* ==========================================================================
@@ -773,7 +818,7 @@ body {
   color: #18181B;
 }
 .prose-portfolio code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', ui-monospace, monospace;
   background-color: #F4F4F5;
   border: 1px solid #E4E4E7;
   padding: 0.15rem 0.4rem;
@@ -840,7 +885,7 @@ body {
 .prose-portfolio th {
   background-color: #FAFAFA;
   font-weight: 600;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', ui-monospace, monospace;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -883,7 +928,7 @@ body {
   right: 0;
   background: #0D99FF;
   color: #ffffff;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', ui-monospace, monospace;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -902,3 +947,141 @@ body {
 }
 
 
+
+/* Shared layout and type for the public portfolio. */
+@layer components {
+  .site-shell {
+    @apply mx-auto max-w-[1280px] px-4 sm:px-8 lg:px-12;
+  }
+
+  .site-nav {
+    @apply items-center gap-6 lg:gap-7 text-sm font-medium tracking-[-0.01em];
+  }
+
+  .site-contact {
+    @apply inline-flex min-h-10 items-center justify-center rounded-full px-4 sm:px-5 text-[13px] font-semibold;
+  }
+
+  .portfolio-section {
+    padding-block: clamp(3.5rem, 6.5vw, 6rem);
+  }
+
+  .portfolio-heading {
+    color: #141414;
+    font-size: clamp(1.875rem, 3.5vw, 2.875rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .archive-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.28em;
+    font-size: clamp(2rem, 5vw, 4rem);
+  }
+
+  .vinyl-sticker {
+    object-fit: contain;
+    user-select: none;
+    filter: drop-shadow(0 1px 1px rgb(20 20 20 / 14%)) drop-shadow(0 4px 4px rgb(20 20 20 / 8%));
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .vinyl-sticker {
+      transition: transform 320ms cubic-bezier(.2,.8,.25,1.4), filter 250ms;
+    }
+
+    .vinyl-sticker:hover {
+      transform: perspective(480px) translateY(-5%) rotateX(12deg) rotateY(-14deg) scale(1.1);
+      filter: drop-shadow(2px 8px 5px rgb(20 20 20 / 18%));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hero-canvas .live-cursor {
+    display: none;
+  }
+
+  footer :is(.animate-float-slow, .animate-float-alt) {
+    animation: none;
+    transform: rotate(var(--rot));
+  }
+}
+
+/* Reading column for published articles */
+.article-body {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.125rem, 2.6vw, 1.3125rem);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.article-body-large {
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+}
+
+.article-body :is(p, ul, ol, li) {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+.article-body :is(p, ul, ol) {
+  margin-bottom: 1.3em;
+}
+
+.article-body :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-sans);
+  margin-block: 1.6em 0.55em;
+  padding: 0;
+  border: 0;
+  letter-spacing: -0.035em;
+  line-height: 1.23;
+  scroll-margin-top: 6rem;
+}
+
+.article-body h1 { font-size: 1.75em; }
+.article-body h2 { font-size: 1.45em; }
+.article-body h3 { font-size: 1.2em; }
+
+.article-body > :first-child,
+.article-body > div > :first-child {
+  margin-top: 0;
+}
+
+.article-body blockquote {
+  margin-block: 1.6em;
+  padding: 0 0 0 1em;
+  background: transparent;
+  border-radius: 0;
+}
+
+.article-body blockquote > :last-child,
+.article-body li > p:last-child {
+  margin-bottom: 0;
+}
+
+.article-body :is(img, iframe, video) {
+  max-width: 100%;
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+.article-body img {
+  margin: 1.6em auto;
+}
+
+.article-body pre {
+  line-height: 1.5;
+  font-size: 0.9375rem;
+  border-radius: 0.75rem;
+  box-shadow: none;
+}
+
+.article-body table {
+  font-family: var(--font-sans);
+  overflow-wrap: normal;
+}

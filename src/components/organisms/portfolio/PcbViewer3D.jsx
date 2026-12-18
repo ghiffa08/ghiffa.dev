@@ -28,20 +28,10 @@ export function PcbViewer3D() {
   const [loading, setLoading] = useState(true);
   const [inView, setInView] = useState(false);
   const [hasWebGL, setHasWebGL] = useState(() => checkWebGLSupport());
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
-  const controlsRef = useRef(null);
-  const autoRotateRef = useRef(true);
-  const rootGroupRef = useRef(null);
   const isVisibleRef = useRef(false);
   const resumeRef = useRef(null);
 
   useEffect(() => {
-    // Detect mobile touch capability
-    const touchCheck =
-      typeof window !== 'undefined' &&
-      ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches);
-    setIsTouchDevice(touchCheck);
-
     // Viewport intersection observer: only init and render when near/in view
     const el = containerRef.current;
     if (!el) return;
@@ -63,23 +53,6 @@ export function PcbViewer3D() {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-
-  // Touch devices: allow 1-finger vertical page scroll, 2-finger rotate, smooth auto-rotation
-  useEffect(() => {
-    const controls = controlsRef.current;
-    if (!controls) return;
-
-    if (isTouchDevice) {
-      controls.touches = {
-        ONE: THREE.TOUCH.NONE,
-        TWO: THREE.TOUCH.ROTATE
-      };
-      if (controls.domElement) {
-        controls.domElement.style.touchAction = 'pan-y';
-      }
-      autoRotateRef.current = true;
-    }
-  }, [isTouchDevice]);
 
   useEffect(() => {
     if (!inView || !hasWebGL) return;
@@ -114,12 +87,8 @@ export function PcbViewer3D() {
     renderer.toneMappingExposure = 1.1;
     container.appendChild(renderer.domElement);
 
-    // CRITICAL: Ensure canvas allows native vertical scrolling on touch devices
-    renderer.domElement.style.touchAction = 'pan-y';
-
     // ─── ORBIT CONTROLS ───────────────────────────────────────────────
     const controls = new OrbitControls(camera, renderer.domElement);
-    controlsRef.current = controls;
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.enableZoom = false; // Disable scroll zoom so page scroll works naturally
@@ -135,21 +104,25 @@ export function PcbViewer3D() {
 
     if (isTouch) {
       // By default on mobile, single finger scrolls page smoothly without blocking
+      renderer.domElement.style.touchAction = 'pan-y';
       controls.touches = {
-        ONE: THREE.TOUCH.NONE,
+        ONE: null,
         TWO: THREE.TOUCH.ROTATE
       };
     }
 
+    let autoRotate = true;
+    let resumeTimer;
     // Pause auto-rotation when user is interacting via mouse/touch
     controls.addEventListener('start', () => {
-      autoRotateRef.current = false;
+      clearTimeout(resumeTimer);
+      autoRotate = false;
     });
     controls.addEventListener('end', () => {
       if (!isTouch) {
         // Resume auto-rotation on desktop after a brief pause
-        setTimeout(() => {
-          autoRotateRef.current = true;
+        resumeTimer = setTimeout(() => {
+          autoRotate = true;
         }, 1200);
       }
     });
@@ -181,7 +154,6 @@ export function PcbViewer3D() {
     rootGroup.rotation.x = 0.48;
     rootGroup.rotation.y = 0.85;
     scene.add(rootGroup);
-    rootGroupRef.current = rootGroup;
 
     const innerGroup = new THREE.Group();
     innerGroup.rotation.x = -Math.PI / 2;
@@ -192,10 +164,25 @@ export function PcbViewer3D() {
     loader.setMeshoptDecoder(MeshoptDecoder);
     let isDisposed = false;
 
+    const disposeModel = model => {
+      const resources = new Set();
+      model.traverse(node => {
+        if (node.geometry) resources.add(node.geometry);
+        if (!node.material) return;
+        for (const material of [node.material].flat()) {
+          resources.add(material);
+          for (const value of Object.values(material)) {
+            if (value?.isTexture) resources.add(value);
+          }
+        }
+      });
+      resources.forEach(resource => resource.dispose());
+    };
+
     loader.load(
       '/models/pcb.glb',
       (gltf) => {
-        if (isDisposed) return;
+        if (isDisposed) return disposeModel(gltf.scene);
         const model = gltf.scene;
 
         let boardMesh = null;
@@ -236,6 +223,7 @@ export function PcbViewer3D() {
       },
       undefined,
       (error) => {
+        if (isDisposed) return;
         console.error('Error loading custom PCB model:', error);
         setLoading(false);
       }
@@ -245,7 +233,8 @@ export function PcbViewer3D() {
     let animId = null;
     let isRunning = false;
 
-    const animate = () => {
+    let lastTime = 0;
+    const animate = now => {
       if (!isVisibleRef.current || isDisposed) {
         isRunning = false;
         return;
@@ -253,9 +242,9 @@ export function PcbViewer3D() {
       animId = requestAnimationFrame(animate);
 
       // Elegant gentle auto-rotation when idle
-      if (autoRotateRef.current && rootGroupRef.current) {
-        rootGroupRef.current.rotation.y += 0.0035;
-      }
+      const elapsed = Math.min(50, now - lastTime);
+      lastTime = now;
+      if (autoRotate) rootGroup.rotation.y += elapsed * 0.00021;
 
       controls.update();
       renderer.render(scene, camera);
@@ -270,7 +259,7 @@ export function PcbViewer3D() {
 
     if (isVisibleRef.current) {
       isRunning = true;
-      animate();
+      animId = requestAnimationFrame(animate);
     }
 
     // ─── RESIZE LISTENER ──────────────────────────────────────────────
@@ -283,15 +272,16 @@ export function PcbViewer3D() {
       renderer.setSize(newWidth, newHeight);
     };
 
-    window.addEventListener('resize', handleResize);
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
 
     return () => {
       isDisposed = true;
       cancelAnimationFrame(animId);
-      window.removeEventListener('resize', handleResize);
+      clearTimeout(resumeTimer);
+      resumeRef.current = null;
       resizeObserver.disconnect();
+      disposeModel(innerGroup);
       controls.dispose();
       renderer.dispose();
       if (renderer.domElement && container.contains(renderer.domElement)) {

@@ -145,30 +145,6 @@ export default function Portfolio({
     order: { column: 'order_index', ascending: true }
   });
 
-  // Interactive AI Mode Toggle
-  const [aiActive, setAiActive] = useState(false);
-
-  // Dedicated Splash Screen state
-  const [splashActive, setSplashActive] = useState(false);
-  const [splashFade, setSplashFade] = useState(false);
-  const [heroRevealed, setHeroRevealed] = useState(true);
-
-  useEffect(() => {
-    // Fast, seamless splash exit to achieve immediate First Contentful Paint & LCP
-    const fadeTimer = setTimeout(() => {
-      setSplashFade(true);
-    }, 120);
-
-    const cleanupTimer = setTimeout(() => {
-      setSplashActive(false);
-    }, 380);
-
-    return () => {
-      clearTimeout(fadeTimer);
-      clearTimeout(cleanupTimer);
-    };
-  }, []);
-
   // Contact Modal State
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [modalTopic, setModalTopic] = useState('');
@@ -224,15 +200,6 @@ export default function Portfolio({
       document.body.style.backgroundColor = '';
     };
   }, []);
-
-  // Sync AI mode class to body
-  useEffect(() => {
-    if (aiActive) {
-      document.body.classList.add('ai-mode-active');
-    } else {
-      document.body.classList.remove('ai-mode-active');
-    }
-  }, [aiActive]);
 
   const [isSubmittingContact, setIsSubmittingContact] = useState(false);
   const [contactErrorMessage, setContactErrorMessage] = useState('');
@@ -706,24 +673,19 @@ export default function Portfolio({
 
   return (
     <div
-      className={`min-h-screen font-sans antialiased selection:bg-[#FF5500] selection:text-white bg-white text-[#111111] ${
-        aiActive ? 'ai-mode-active' : ''
-      } ${isBuilderMode ? 'builder-canvas-mode' : ''}`}
+      className={`min-h-screen overflow-x-clip font-sans antialiased selection:bg-[#FF5500] selection:text-white bg-white text-[#111111] ${isBuilderMode ? 'builder-canvas-mode' : ''}`}
     >
       <SEO
         title="Haikal Jibran Al-Ghiffarry | Portofolio &amp; Resume"
-        description="Official portfolio of Haikal Jibran Al-Ghiffarry (ghiffa.dev). Building the bridge between bits and atoms for companies, governments, and organizations."
+        description="Official portfolio of Haikal Jibran Al-Ghiffarry (ghiffa.dev). Building the bridge between bits and atoms."
         url="https://ghiffa.dev/"
         jsonLd={homepageSchema}
       />
 
-      {/* Header & Splash Screen Overlay (Hidden by default in Visual Builder mode unless toggled on) */}
+      {/* Header */}
       {(!isBuilderMode || showBuilderNavbar) && (
         <div className={isBuilderMode ? 'sticky top-0 z-40 [&_header]:!relative [&_header]:!top-0' : ''}>
           <PortfolioHeader
-            splashActive={isBuilderMode ? false : splashActive}
-            splashFade={isBuilderMode ? true : splashFade}
-            heroRevealed={heroRevealed}
             isBannerDark={isBannerDark}
             onOpenContact={openContactModal}
           />
@@ -733,10 +695,8 @@ export default function Portfolio({
       {/* Hero Section */}
       {renderSectionWrapper('hero', 'Hero Canvas', (sec) => (
         <PortfolioHero
-          heroRevealed={heroRevealed}
-          setHeroRevealed={setHeroRevealed}
-          aiActive={aiActive}
-          setAiActive={setAiActive}
+          fullName={fullName}
+          role={info?.role}
           sectionData={sec}
           isBuilderMode={isBuilderMode}
         />
@@ -755,8 +715,6 @@ export default function Portfolio({
       {/* About Me Section */}
       {renderSectionWrapper('about', 'About Me', (sec) => (
         <AboutMeSection
-          avatarImage={avatarImage}
-          fullName={fullName}
           aboutBio={aboutBio}
           educationList={educationList}
           sectionData={sec}
@@ -777,8 +735,6 @@ export default function Portfolio({
           projectsList={projectsList}
           bentoCertificates={bentoCertificates}
           onSelectCert={setCertModalItem}
-          isBannerDark={isBannerDark}
-          onOpenContact={openContactModal}
           sectionData={sec}
         />
       ))}
@@ -787,7 +743,6 @@ export default function Portfolio({
       {renderSectionWrapper('skillstreak', 'Skillstreak Platform Banner', (sec) => (
         <SkillstreakBannerSection
           bannerRef={bannerRef}
-          isBannerDark={isBannerDark}
           sectionData={sec}
         />
       ))}

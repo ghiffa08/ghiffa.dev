@@ -9,16 +9,14 @@ import {
    ExternalLink, 
    Eye, 
    X,
-   Clock,
-   User,
    Filter,
-   AlertTriangle,
    FileText
 } from 'lucide-react';
 import Button from '../../components/admin-ui/Button';
 import { Table, TableHeader, TableBody, TableRow, TableCell } from '../../components/admin-ui/Table';
 
 export default function CommentsManager() {
+  const [now, setNow] = useState(Date.now);
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -30,6 +28,7 @@ export default function CommentsManager() {
     setLoading(true);
     try {
       const data = await ArticleRepository.getAllResponsesAdmin();
+      setNow(Date.now());
       setComments(data || []);
     } catch (err) {
       console.error('Error fetching comments:', err);
@@ -125,7 +124,6 @@ export default function CommentsManager() {
     if (!isoString) return '';
     try {
       const past = new Date(isoString).getTime();
-      const now = Date.now();
       const diffSec = Math.floor((now - past) / 1000);
 
       if (diffSec < 60) return 'Just now';

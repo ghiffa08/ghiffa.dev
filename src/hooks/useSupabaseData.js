@@ -5,6 +5,7 @@ import { EducationRepository } from '../repositories/EducationRepository';
 import { SettingsRepository } from '../repositories/SettingsRepository';
 import { ArticleRepository } from '../repositories/ArticleRepository';
 
+const EMPTY_LIST = [];
 const CACHE_PREFIX = 'ghiffa_swr_cache_v2_';
 const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes fresh cache
 
@@ -112,7 +113,7 @@ export function useSupabaseList(table, options = {}) {
   );
 
   return {
-    data: data || [],
+    data: data || EMPTY_LIST,
     isLoading,
     error
   };

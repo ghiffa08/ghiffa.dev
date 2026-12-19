@@ -261,11 +261,12 @@ export default function ArticleDetailPage() {
   ), [article?.title, article?.description, article?.content]);
 
   const {
-    audioState, currentChunkIdx, totalChunks, speechRate, speechLang,
+    serverAudio, audioState, currentChunkIdx, totalChunks, speechRate, speechLang,
     handleToggleAudio, handleStopAudio, handleNextChunk, handlePrevChunk,
     handleCycleSpeed, handleToggleLanguage
   } = useArticleSpeech(slug, article, articleBodyRef, detectedLangCode, showToast);
 
+  const audioLabel = audioState === 'playing' ? 'Pause' : audioState === 'paused' ? 'Resume' : 'Listen';
   const showStickyBar = pastToolbar && audioState === 'idle';
 
   // Scroll tracking for reading progress (direct GPU scaleX, 0 React re-renders) and sticky bar
@@ -691,8 +692,8 @@ export default function ArticleDetailPage() {
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[110] bg-[#141414] text-white text-xs font-mono px-4 py-2 rounded-full shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-200">
-          <Check size={14} className="text-[#FF5500]" />
+        <div role="status" className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[110] w-max max-w-[90vw] bg-white text-zinc-800 border border-black/10 text-sm px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2">
+          <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#FF5500]" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -799,31 +800,16 @@ export default function ArticleDetailPage() {
               <button
                 type="button"
                 onClick={handleToggleAudio}
-                className={`inline-flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                  audioState === 'playing'
-                    ? 'bg-[#FF5500] text-white shadow-sm'
-                    : audioState === 'paused'
-                    ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                    : 'text-gray-700 hover:bg-gray-100'
+                className={`inline-flex items-center justify-center gap-1.5 h-9 min-w-9 sm:px-3.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                  audioState === 'idle' ? 'bg-zinc-100 text-zinc-900 hover:bg-zinc-200' : 'bg-zinc-900 text-white'
                 }`}
-                title="Listen to article"
+                aria-label={audioLabel + ' article'}
+                title={audioLabel}
               >
-                {audioState === 'playing' ? (
-                  <>
-                    <Pause className="w-3.5 h-3.5 fill-current" />
-                    <span className="sr-only sm:not-sr-only">Listening...</span>
-                  </>
-                ) : audioState === 'paused' ? (
-                  <>
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span className="sr-only sm:not-sr-only">Resume</span>
-                  </>
-                ) : (
-                  <>
-                    <Volume2 className="w-4 h-4 text-[#FF5500]" />
-                    <span className="sr-only sm:not-sr-only">Listen</span>
-                  </>
-                )}
+                {audioState === 'playing' ? <Pause size={14} fill="currentColor" /> :
+                  audioState === 'paused' ? <Play size={14} fill="currentColor" /> :
+                    <Volume2 size={16} className="text-[#FF5500]" />}
+                <span className="hidden sm:inline">{audioLabel}</span>
               </button>
 
               {/* Share Button */}
@@ -981,46 +967,54 @@ export default function ArticleDetailPage() {
         <div
           role="group"
           aria-label="Article audio"
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between w-[calc(100%-1.5rem)] max-w-sm p-2 rounded-full bg-[#18181B] text-white text-xs font-medium tabular-nums shadow-lg [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:transition-colors [&_button:disabled]:opacity-35"
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 w-[calc(100%_-_1rem)] max-w-sm rounded-3xl border border-black/10 bg-white px-3 pt-3 pb-2 text-zinc-900 shadow-[0_8px_36px_#0002]"
         >
-          <button
-            type="button"
-            onClick={handlePrevChunk}
-            disabled={currentChunkIdx === 0}
-            className="size-10 grid place-items-center hover:bg-white/10"
-            aria-label="Previous passage"
-          >
-            <SkipBack size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={handleToggleAudio}
-            className="size-10 grid place-items-center bg-[#FF5500] hover:bg-[#e94e00]"
-            aria-label={audioState === 'playing' ? 'Pause' : 'Resume'}
-          >
-            {audioState === 'playing' ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
-          </button>
-          <button
-            type="button"
-            onClick={handleNextChunk}
-            disabled={currentChunkIdx >= totalChunks - 1}
-            className="size-10 grid place-items-center hover:bg-white/10"
-            aria-label="Next passage"
-          >
-            <SkipForward size={16} />
-          </button>
-          <span className="text-neutral-300 text-center px-1" aria-label="Current passage">
-            {currentChunkIdx + 1}/{totalChunks}
-          </span>
-          <button type="button" onClick={handleCycleSpeed} className="h-10 min-w-11 hover:bg-white/10" title="Playback speed">
-            {speechRate}×
-          </button>
-          <button type="button" onClick={handleToggleLanguage} className="size-10 hover:bg-white/10" title="Voice language">
-            {speechLang === 'id-ID' ? 'ID' : 'EN'}
-          </button>
-          <button type="button" onClick={handleStopAudio} className="size-10 grid place-items-center hover:bg-white/10" aria-label="Stop and close">
-            <X size={17} />
-          </button>
+          <div className="flex items-center justify-between px-2 text-xs font-medium text-zinc-600">
+            <span className="flex items-center gap-2"><Volume2 size={15} className="text-[#FF5500]" />
+              {audioState === 'paused' ? 'Paused' : serverAudio ? 'Article audio' : 'Listening'}
+            </span>
+            <span className="tabular-nums">{currentChunkIdx + 1} / {totalChunks}</span>
+          </div>
+          <div className="mx-2 my-2 h-1 overflow-hidden rounded-full bg-zinc-100">
+            <div className="h-full rounded-full bg-[#FF5500] motion-safe:transition-transform origin-left" style={{ transform: `scaleX(${(currentChunkIdx + 1) / totalChunks})` }} />
+          </div>
+          <div className="flex items-center justify-between text-xs font-semibold tabular-nums [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:transition-colors [&_button:disabled]:opacity-30">
+            <button
+              type="button"
+              onClick={handlePrevChunk}
+              disabled={currentChunkIdx === 0}
+              className="size-10 grid place-items-center hover:bg-zinc-100"
+              aria-label="Previous passage"
+            >
+              <SkipBack size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleAudio}
+              className="size-10 grid place-items-center bg-zinc-900 text-white hover:bg-zinc-700"
+              aria-label={audioState === 'playing' ? 'Pause' : 'Resume'}
+            >
+              {audioState === 'playing' ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleNextChunk}
+              disabled={currentChunkIdx >= totalChunks - 1}
+              className="size-10 grid place-items-center hover:bg-zinc-100"
+              aria-label="Next passage"
+            >
+              <SkipForward size={16} />
+            </button>
+            <button type="button" onClick={handleCycleSpeed} className="h-10 min-w-11 hover:bg-zinc-100" title="Playback speed">
+              {speechRate}×
+            </button>
+            <button type="button" onClick={handleToggleLanguage} className="size-10 hover:bg-zinc-100" title="Voice language">
+              {speechLang === 'id-ID' ? 'ID' : 'EN'}
+            </button>
+            <button type="button" onClick={handleStopAudio} className="size-10 grid place-items-center hover:bg-zinc-100" aria-label="Stop and close">
+              <X size={17} />
+            </button>
+          </div>
         </div>
       )}
 

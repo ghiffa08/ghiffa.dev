@@ -1,6 +1,7 @@
+import { createSpeechAudio } from '../utils/speechAudio';
 import { useEffect, useRef, useState } from 'react';
 
-const speeds = [1, 1.25, 1.5, 0.85];
+const speeds = [1, 1.1, 1.25, 1.5, 0.9];
 const maxLength = 150;
 
 function getPassages(article, body, language) {
@@ -16,11 +17,13 @@ function getPassages(article, body, language) {
     : null;
   const passages = [];
   for (const paragraph of paragraphs) {
-    const text = paragraph?.replace(/\s+/g, ' ').trim();
+    const text = paragraph?.replace(/\s+/g, ' ').trim()
+      .replace(/\bghiffa\.dev\b/gi, 'Ghiffa dot dev')
+      .replace(/\bIoT\b/g, 'I O T');
     if (!text) continue;
     const sentences = segmenter
       ? Array.from(segmenter.segment(text), part => part.segment.trim())
-      : text.split(/(?<=[.!?])\s+/);
+      : text.match(/[^.!?]+[.!?]*\s*/g)?.map(part => part.trim()) || [text];
 
     for (let sentence of sentences) {
       // Break long sentences at a clause or word, keeping the punctuation.
@@ -38,14 +41,18 @@ function getPassages(article, body, language) {
   return passages.filter(text => /[\p{L}\p{N}]/u.test(text));
 }
 
-function chooseVoice(synth, language) {
-  const voices = synth.getVoices().filter(voice =>
-    voice.lang.toLowerCase().split(/[-_]/)[0] === language.slice(0, 2)
-  );
-  return voices.find(voice => voice.localService && voice.lang === language)
-    || voices.find(voice => /natural|premium/i.test(voice.name))
-    || voices.find(voice => voice.lang === language)
-    || voices[0];
+function chooseVoice(synth, language, localOnly = false) {
+  try {
+    const voices = synth?.getVoices?.().filter(voice =>
+      (!localOnly || voice.localService) && voice.lang.toLowerCase().split(/[-_]/)[0] === language.slice(0, 2)
+    ) || [];
+    return voices.find(voice => /natural|premium|enhanced|neural/i.test(voice.name))
+      || voices.find(voice => voice.lang === language && voice.localService)
+      || voices.find(voice => voice.lang === language)
+      || voices[0];
+  } catch {
+    return undefined;
+  }
 }
 
 function createPlayer(synth, passages, language, rate, update, onError) {
@@ -53,19 +60,26 @@ function createPlayer(synth, passages, language, rate, update, onError) {
   let offset = 0;
   let paused = false;
   let voice = chooseVoice(synth, language);
-  let fallback = false;
+  let audio;
+  let useServer = !voice || !window.SpeechSynthesisUtterance;
+  let retried = false;
   let watchdog;
   const queue = [];
 
   function publish() {
-    update({ state: paused ? 'paused' : 'playing', index, total: passages.length, language, rate });
+    update({ state: paused ? 'paused' : 'playing', index, total: passages.length, language, rate, useServer });
   }
 
   function cancel() {
     // Invalidate the callbacks before cancel(), including synchronous error events.
     clearTimeout(watchdog);
-    queue.length = 0;
-    synth.cancel();
+    synth?.removeEventListener?.('voiceschanged', checkVoices);
+    audio?.cancel();
+    audio = null;
+    if (queue.length) {
+      queue.length = 0;
+      synth.cancel();
+    }
   }
 
   function stop() {
@@ -75,18 +89,47 @@ function createPlayer(synth, passages, language, rate, update, onError) {
 
   function fail() {
     stop();
-    onError('Audio unavailable. Check the voices installed on your device.');
+    onError('Audio could not load. Check your connection and try again.');
   }
 
   function retry() {
-    if (fallback) {
-      fail();
-      return;
-    }
     cancel();
-    voice = undefined;
-    fallback = true;
+    if (!retried && voice && !voice.localService) {
+      retried = true;
+      voice = chooseVoice(synth, language, true);
+      if (voice) return fillQueue();
+    }
+    useServer = true;
+    publish();
     fillQueue();
+  }
+
+  function checkVoices() {
+    const available = chooseVoice(synth, language);
+    if (!available) return;
+    cancel();
+    voice = available;
+    useServer = false;
+    publish();
+    fillQueue();
+  }
+
+  function playAudio() {
+    if (!audio) {
+      audio = createSpeechAudio(passages, language, () => {
+        if (++index === passages.length) return stop();
+        publish();
+        playAudio();
+      }, () => {
+        clearTimeout(watchdog);
+        paused = true;
+        audio.pause(true);
+        publish();
+      }, fail);
+    }
+    clearTimeout(watchdog);
+    watchdog = setTimeout(fail, 45000);
+    audio.start(index, rate);
   }
 
   // Some voices stop reporting events mid-story. Allow a full passage at the slowest rate.
@@ -98,6 +141,7 @@ function createPlayer(synth, passages, language, rate, update, onError) {
   function fillQueue() {
     if (paused) return;
     try {
+      if (useServer) return playAudio();
       if (synth.paused) synth.resume();
       // Keep one passage ready so playback can continue without a timer between sentences.
       while (queue.length < 2 && index + queue.length < passages.length) {
@@ -105,6 +149,7 @@ function createPlayer(synth, passages, language, rate, update, onError) {
         const text = passages[index + queue.length].slice(start);
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.rate = rate;
+        utterance.pitch = 1;
         utterance.lang = voice?.lang || language;
         if (voice) utterance.voice = voice;
         utterance.onstart = () => {
@@ -120,6 +165,7 @@ function createPlayer(synth, passages, language, rate, update, onError) {
           if (queue[0] !== utterance) return;
           clearTimeout(watchdog);
           queue.shift();
+          if (queue.length) watchdog = setTimeout(retry, 4500);
           index++;
           offset = 0;
           if (index === passages.length) {
@@ -129,19 +175,19 @@ function createPlayer(synth, passages, language, rate, update, onError) {
           publish();
           fillQueue();
         };
-        utterance.onerror = event => {
+        utterance.onerror = () => {
           if (!queue.includes(utterance)) return;
           if (paused) cancel();
-          else if (event.error === 'not-allowed') fail();
           else retry();
         };
         queue.push(utterance);
+        if (queue.length === 1) watchdog = setTimeout(retry, 4500);
         synth.speak(utterance);
         if (!queue.includes(utterance)) return;
       }
-      watchPlayback();
     } catch {
-      fail();
+      if (useServer) fail();
+      else retry();
     }
   }
 
@@ -154,19 +200,27 @@ function createPlayer(synth, passages, language, rate, update, onError) {
   return {
     start() {
       publish();
-      fillQueue();
+      if (!voice && synth?.addEventListener && window.SpeechSynthesisUtterance) {
+        synth.addEventListener('voiceschanged', checkVoices);
+        watchdog = setTimeout(() => {
+          synth.removeEventListener('voiceschanged', checkVoices);
+          fillQueue();
+        }, 450);
+      } else fillQueue();
     },
     stop,
     cancel,
     toggle() {
       paused = !paused;
       publish();
-      if (paused) {
-        clearTimeout(watchdog);
-        synth.pause();
-      } else {
-        fillQueue();
-      }
+      clearTimeout(watchdog);
+      synth?.removeEventListener?.('voiceschanged', checkVoices);
+      if (audio) {
+        audio.pause(paused);
+        if (!paused) watchdog = setTimeout(fail, 45000);
+      } else if (paused) {
+        cancel();
+      } else fillQueue();
     },
     skip(delta) {
       index = Math.max(0, Math.min(passages.length - 1, index + delta));
@@ -175,12 +229,16 @@ function createPlayer(synth, passages, language, rate, update, onError) {
     },
     cycleSpeed() {
       rate = speeds[(speeds.indexOf(rate) + 1) % speeds.length];
-      restart();
+      if (audio) {
+        audio.setRate(rate);
+        publish();
+      } else restart();
     },
     toggleLanguage() {
       language = language === 'id-ID' ? 'en-US' : 'id-ID';
       voice = chooseVoice(synth, language);
-      fallback = false;
+      retried = false;
+      useServer = !voice || !window.SpeechSynthesisUtterance;
       restart();
     }
   };
@@ -192,7 +250,7 @@ export function useArticleSpeech(slug, article, bodyRef, language, showToast) {
   const speed = useRef(1);
 
   useEffect(() => {
-    window.speechSynthesis?.getVoices();
+    try { window.speechSynthesis?.getVoices(); } catch { /* audio fallback */ }
     return () => {
       player.current?.cancel();
       player.current = null;
@@ -205,11 +263,9 @@ export function useArticleSpeech(slug, article, bodyRef, language, showToast) {
       player.current.toggle();
       return;
     }
-    const synth = window.speechSynthesis;
-    if (!synth || !window.SpeechSynthesisUtterance) {
-      showToast('Speech is unavailable in this browser.');
-      return;
-    }
+    let synth;
+    try { synth = window.speechSynthesis; } catch { /* audio fallback */ }
+    if (!article || !bodyRef.current) return;
     const passages = getPassages(article, bodyRef.current, language);
     if (!passages.length) {
       showToast('No readable text in this article.');
@@ -224,6 +280,7 @@ export function useArticleSpeech(slug, article, bodyRef, language, showToast) {
   }
 
   return {
+    serverAudio: playback?.useServer,
     audioState: playback?.state || 'idle',
     currentChunkIdx: playback?.index ?? 0,
     totalChunks: playback?.total ?? 1,

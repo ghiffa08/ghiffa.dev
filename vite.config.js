@@ -9,6 +9,25 @@ const localInstagramApi = () => ({
   name: 'local-instagram-api',
   configureServer(server) {
     server.middlewares.use(async (req, res, next) => {
+      if (req.url === '/api/speech') {
+        try {
+          let body = '';
+          req.setEncoding('utf8');
+          for await (const chunk of req) {
+            body += chunk;
+            if (body.length > 2048) {
+              res.statusCode = 413;
+              return res.end();
+            }
+          }
+          req.body = JSON.parse(body || '{}');
+          const { default: speech } = await import('./api/speech.js');
+          return speech(req, res);
+        } catch {
+          res.statusCode = 400;
+          return res.end();
+        }
+      }
       // Handle the API path
       if (req.url.startsWith('/api/instagram')) {
         try {

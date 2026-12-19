@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "api/speech.js": { "includeFiles": "node_modules/espeak-ng/dist/espeak-ng.wasm" }
+  },
   "headers": [
     {
       "source": "/assets/(.*)",

@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Trash2, Edit, Plus, Image as ImageIcon, Eye, EyeOff, MessageSquare } from 'lucide-react';
+import { Trash2, Edit, GripVertical, Plus, Image as ImageIcon, Eye, EyeOff, MessageSquare } from 'lucide-react';
+import { mutate } from 'swr';
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import RichTextEditor from '../../components/admin-ui/RichTextEditor';
 import { ArticleRepository } from '../../repositories/ArticleRepository';
 import { uploadToCloudinary } from '../../utils/cloudinary';
@@ -23,6 +27,37 @@ const defaultForm = {
   published_at: null
 };
 
+function ArticleRow({ article, index, disabled, children }) {
+  const draft = article.status !== 'published';
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
+    useSortable({ id: article.id, disabled: { draggable: disabled || draft, droppable: disabled || draft } });
+
+  return (
+    <TableRow ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={isDragging ? 'relative z-10 bg-white shadow-lg' : ''}
+    >
+      <TableCell className="w-20">
+        {draft ? '—' : (
+          <button
+            type="button"
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            disabled={disabled}
+            aria-label={`Move ${article.title}, position ${index + 1}`}
+            title="Drag to reorder or use Space and arrow keys"
+            className="-my-2 flex h-10 touch-none cursor-grab items-center gap-1 rounded px-1 font-mono text-gray-600 hover:bg-gray-100 hover:text-black active:cursor-grabbing disabled:opacity-40"
+          >
+            <GripVertical size={18} />{index + 1}
+          </button>
+        )}
+      </TableCell>
+      {children}
+    </TableRow>
+  );
+}
+
 export default function ArticlesManager() {
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -35,7 +70,42 @@ export default function ArticlesManager() {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState('');
 
+  const [savingOrder, setSavingOrder] = useState(false);
+  const [orderMessage, setOrderMessage] = useState('');
+  const [orderError, setOrderError] = useState('');
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+  const publishedIds = articles.filter(item => item.status === 'published').map(item => item.id);
+
+  const handleDragEnd = async ({ active, over }) => {
+    if (!over || savingOrder || loading || uploading || active.id === over.id) return;
+    const from = publishedIds.indexOf(active.id);
+    const to = publishedIds.indexOf(over.id);
+    if (from < 0 || to < 0) return;
+
+    const reordered = arrayMove(articles, from, to);
+    setArticles(reordered);
+    setSavingOrder(true);
+    setOrderError('');
+    setOrderMessage('Saving order…');
+    try {
+      await ArticleRepository.saveArticleOrder(reordered);
+      setOrderMessage('Order saved');
+      void mutate(key => key?.table === 'articles', undefined, { revalidate: true });
+    } catch (err) {
+      setArticles(articles);
+      setOrderMessage('');
+      setOrderError('Order not saved. ' + err.message);
+    } finally {
+      setSavingOrder(false);
+    }
+  };
+
   const fetchArticles = async () => {
+    setOrderMessage('');
+    setOrderError('');
     setLoading(true);
     try {
       const data = await ArticleRepository.getAllArticlesAdmin();
@@ -77,6 +147,7 @@ export default function ArticlesManager() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (savingOrder) return;
     setUploading(true);
     setUploadProgress('Starting...');
 
@@ -143,9 +214,11 @@ export default function ArticlesManager() {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this article?')) {
       try {
+        setLoading(true);
         await ArticleRepository.deleteArticle(id);
         fetchArticles();
       } catch (err) {
+        setLoading(false);
         alert('Failed to delete: ' + err.message);
       }
     }
@@ -329,7 +402,7 @@ export default function ArticlesManager() {
         )}
 
         <div className="mt-6 flex gap-4">
-          <Button type="submit" disabled={uploading}>
+          <Button type="submit" disabled={uploading || savingOrder}>
             {uploading ? 'UPLOADING...' : editingId ? 'UPDATE ARTICLE' : 'CREATE ARTICLE'}
           </Button>
           {editingId && (
@@ -341,45 +414,51 @@ export default function ArticlesManager() {
       </form>
 
       {/* Articles List */}
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableCell isHeader>TITLE</TableCell>
-            <TableCell isHeader>STATUS</TableCell>
-            <TableCell isHeader>PUBLISHED</TableCell>
-            <TableCell isHeader>READ TIME</TableCell>
-            <TableCell isHeader className="text-right">ACTIONS</TableCell>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {articles.map(article => (
-            <TableRow key={article.id}>
-              <TableCell className="font-bold max-w-[200px] truncate">{article.title}</TableCell>
-              <TableCell>
-                <span className={`inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 ${
-                  article.status === 'published'
-                    ? 'bg-green-50 text-green-700 border border-green-200'
-                    : 'bg-yellow-50 text-yellow-700 border border-yellow-200'
-                }`}>
-                  {article.status === 'published' ? <Eye size={12} /> : <EyeOff size={12} />}
-                  {article.status}
-                </span>
-              </TableCell>
-              <TableCell>{formatDate(article.published_at)}</TableCell>
-              <TableCell>{article.read_time}</TableCell>
-              <TableCell className="flex justify-end gap-3">
-                <button onClick={() => handleEdit(article)} className="text-blue-500 hover:text-blue-700"><Edit size={18} /></button>
-                <button onClick={() => handleDelete(article.id)} className="text-red-500 hover:text-red-700"><Trash2 size={18} /></button>
-              </TableCell>
-            </TableRow>
-          ))}
-          {articles.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={5} className="text-center text-gray-500">No articles found.</TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-600">
+        <p>Drag published articles to reorder Articles and Selected Articles. Changes save automatically.</p>
+        <span role="status">{orderMessage}</span>
+        {orderError && <span role="alert" className="text-red-600">{orderError}</span>}
+      </div>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={publishedIds} strategy={verticalListSortingStrategy}>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableCell isHeader>ORDER</TableCell>
+                <TableCell isHeader>TITLE</TableCell>
+                <TableCell isHeader>STATUS</TableCell>
+                <TableCell isHeader>PUBLISHED</TableCell>
+                <TableCell isHeader>READ TIME</TableCell>
+                <TableCell isHeader className="text-right">ACTIONS</TableCell>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {articles.map((article, index) => (
+                <ArticleRow key={article.id} article={article} index={index} disabled={savingOrder || loading || uploading || publishedIds.length < 2}>
+                  <TableCell className="font-bold max-w-[200px] truncate">{article.title}</TableCell>
+                  <TableCell>
+                    <span className={`inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 ${
+                      article.status === 'published'
+                        ? 'bg-green-50 text-green-700 border border-green-200'
+                        : 'bg-yellow-50 text-yellow-700 border border-yellow-200'
+                    }`}>
+                      {article.status === 'published' ? <Eye size={12} /> : <EyeOff size={12} />}
+                      {article.status}
+                    </span>
+                  </TableCell>
+                  <TableCell>{formatDate(article.published_at)}</TableCell>
+                  <TableCell>{article.read_time}</TableCell>
+                  <TableCell className="flex justify-end gap-3">
+                    <button onClick={() => handleEdit(article)} className="text-blue-500 hover:text-blue-700"><Edit size={18} /></button>
+                    <button disabled={savingOrder || loading} onClick={() => handleDelete(article.id)} className="text-red-500 hover:text-red-700"><Trash2 size={18} /></button>
+                  </TableCell>
+                </ArticleRow>
+              ))}
+            </TableBody>
+          </Table>
+        </SortableContext>
+      </DndContext>
+      {!articles.length && <p className="p-4 text-center text-gray-500">No articles found.</p>}
     </div>
   );
 }

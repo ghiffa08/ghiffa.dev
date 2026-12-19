@@ -1,3 +1,4 @@
+import { ARTICLE_ORDER_ID, readArticleOrder, orderArticles } from './articleOrder';
 import { supabase } from '../lib/supabaseClient';
 
 const SUMMARY_FIELDS = 'id,slug,title,description,cover_image,read_time,status,published_at';
@@ -201,17 +202,21 @@ export const ArticleRepository = {
 
     if (!inFlightListPromise) {
       inFlightListPromise = (async () => {
-        const { data, error } = await supabase
-          .from('articles')
-          .select(SUMMARY_FIELDS)
-          .eq('status', 'published')
-          .order('published_at', { ascending: false });
+        const [{ data, error }, ids] = await Promise.all([
+          supabase.from('articles').select(SUMMARY_FIELDS)
+            .eq('status', 'published')
+            .order('published_at', { ascending: false }).order('id'),
+          readArticleOrder().catch(err => {
+            console.warn('Using publication dates for article order', err.message);
+            return [];
+          })
+        ]);
 
         if (error) {
           throw new Error(error.message);
         }
 
-        const list = data || [];
+        const list = orderArticles(data || [], ids);
         hydrateListIntoCache(list);
         return list;
       })().finally(() => {
@@ -228,16 +233,25 @@ export const ArticleRepository = {
    * @returns {Promise<Array>} List of all articles.
    */
   async getAllArticlesAdmin() {
-    const { data, error } = await supabase
-      .from('articles')
-      .select('*')
-      .order('created_at', { ascending: false });
+    const [{ data, error }, ids] = await Promise.all([
+      supabase.from('articles').select('*')
+        .order('published_at', { ascending: false }).order('id'),
+      readArticleOrder()
+    ]);
+    if (error) throw new Error(error.message);
+    return orderArticles(data || [], ids);
+  },
 
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    return data || [];
+  async saveArticleOrder(articles) {
+    const ids = articles.filter(item => item.status === 'published').map(item => item.id);
+    const { error } = await supabase.from('landing_sections').upsert({
+      id: ARTICLE_ORDER_ID,
+      content: { ids },
+      is_active: false,
+      updated_at: new Date().toISOString()
+    }).select('id').single();
+    if (error) throw new Error(error.message);
+    this.invalidateArticleCache();
   },
 
   /**

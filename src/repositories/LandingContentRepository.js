@@ -1,3 +1,4 @@
+import { ARTICLE_ORDER_ID } from './articleOrder';
 import { supabase } from '../lib/supabaseClient';
 
 export const DEFAULT_LANDING_SECTIONS = {
@@ -181,6 +182,7 @@ export const LandingContentRepository = {
       const { data, error } = await supabase
         .from('landing_sections')
         .select('*')
+        .neq('id', ARTICLE_ORDER_ID)
         .order('order_index', { ascending: true });
 
       if (!error && Array.isArray(data) && data.length > 0) {

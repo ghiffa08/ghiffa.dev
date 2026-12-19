@@ -1,54 +1,54 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 
-/**
- * Draggable Interactive Item Wrapper with pointer capture and smooth matrix transforms
- */
 export function DraggableItem({ children, className = '', title = '', ...props }) {
-  const ref = useRef(null);
+  const drag = useRef(null);
 
-  const onPointerDown = (e) => {
-    if (e.target.tagName.toLowerCase() === 'button' || e.target.closest('button')) return;
-    const el = ref.current;
-    if (!el) return;
-
-    const style = window.getComputedStyle(el);
-    const matrix = new DOMMatrixReadOnly(style.transform);
-    const initialX = matrix.m41;
-    const initialY = matrix.m42;
-    const downX = e.clientX;
-    const downY = e.clientY;
-    const startX = e.clientX - initialX;
-    const startY = e.clientY - initialY;
-    let isDragging = false;
-
-    const onPointerMove = (ev) => {
-      if (!isDragging) {
-        if (Math.hypot(ev.clientX - downX, ev.clientY - downY) < 4) return;
-        isDragging = true;
-        try {
-          el.setPointerCapture(e.pointerId);
-        } catch {
-          // ignore
-        }
-      }
-      const currentX = ev.clientX - startX;
-      const currentY = ev.clientY - startY;
-      el.style.transform = `translate(${currentX}px, ${currentY}px)`;
+  function start(event) {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
+    const item = event.currentTarget;
+    const canvas = item.parentElement.getBoundingClientRect();
+    const rect = item.getBoundingClientRect();
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(item).transform);
+    drag.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      offsetX: matrix.m41,
+      offsetY: matrix.m42,
+      left: canvas.left - rect.left,
+      right: canvas.right - rect.right,
+      top: canvas.top - rect.top,
+      bottom: canvas.bottom - rect.bottom
     };
+  }
 
-    const onPointerUp = () => {
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-    };
+  function move(event) {
+    const origin = drag.current;
+    if (!origin || origin.id !== event.pointerId) return;
+    const dx = event.clientX - origin.x;
+    const dy = event.clientY - origin.y;
+    const item = event.currentTarget;
+    if (!item.hasPointerCapture(event.pointerId)) {
+      if (Math.hypot(dx, dy) < 5) return;
+      item.setPointerCapture(event.pointerId);
+    }
+    const x = origin.offsetX + Math.max(origin.left, Math.min(origin.right, dx));
+    const y = origin.offsetY + Math.max(origin.top, Math.min(origin.bottom, dy));
+    item.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  }
 
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-  };
+  function end(event) {
+    if (drag.current?.id === event.pointerId) drag.current = null;
+  }
 
   return (
     <div
-      ref={ref}
-      onPointerDown={onPointerDown}
+      onPointerDown={start}
+      onPointerMove={move}
+      onPointerLeave={end}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onLostPointerCapture={end}
       className={`draggable-item ${className}`}
       title={title}
       {...props}

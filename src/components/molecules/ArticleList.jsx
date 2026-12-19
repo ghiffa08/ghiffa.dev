@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArticleRepository } from '../../repositories/ArticleRepository';
+import { prefetchArticleDetail } from '../../utils/detailRoutes';
 import { getOptimizedImageUrl } from '../../utils/cloudinary';
 import { formatReadTime } from '../../utils/formatReadTime';
 
@@ -23,7 +23,7 @@ export function ArticleList({ articles, heading: Heading = 'h2' }) {
             : undefined;
         const date = article.published_at && new Date(article.published_at);
         const hasDate = date && Number.isFinite(date.getTime());
-        const prefetch = () => ArticleRepository.prefetchArticle(article.slug);
+        const prefetch = () => prefetchArticleDetail(article.slug);
         const eagerThumb = isMainArchive && index < 2;
 
         return (

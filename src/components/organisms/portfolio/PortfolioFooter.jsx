@@ -118,7 +118,7 @@ export const PortfolioFooter = React.memo(function PortfolioFooter({ emailAddres
             </div>
 
             {/* Right Side: 4 Clean Columns matching reference (PRODUCT, EXPERTISE, CONNECT, LEGAL) */}
-            <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-8 sm:gap-6 lg:gap-8">
+            <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-7 xl:gap-8 [overflow-wrap:anywhere]">
               {/* Col 1: PRODUCT / PAGES */}
               <div className="space-y-3.5">
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] font-semibold text-gray-500/80">

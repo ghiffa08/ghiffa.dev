@@ -1,3 +1,4 @@
+import { prefetchProjectDetail } from '../utils/detailRoutes';
 import { Sticker } from '../components/atoms/Sticker';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
@@ -238,6 +239,8 @@ export default function WorksPage() {
                 >
                   <Link
                     to={`/project/${projectSlug}`}
+                    onMouseEnter={prefetchProjectDetail}
+                    onFocus={prefetchProjectDetail}
                     className="group flex flex-col cursor-pointer select-none"
                   >
                     {/* Visual Cover (4:3 aspect ratio, rounded-2xl, borderless) */}

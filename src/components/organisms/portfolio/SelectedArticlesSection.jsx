@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ScrollReveal } from '../../atoms/ScrollReveal';
-import { ArticleRepository } from '../../../repositories/ArticleRepository';
+import { prefetchArticleDetail } from '../../../utils/detailRoutes';
 import { getOptimizedImageUrl } from '../../../utils/cloudinary';
 import { formatReadTime } from '../../../utils/formatReadTime';
 import { slugify } from '../../../utils/slugify';
@@ -26,7 +26,7 @@ function ArticleCard({ article }) {
     ? { href: article.link, target: '_blank', rel: 'noopener noreferrer' }
     : { to: slug ? `/article/${slug}` : '/articles' };
   const prefetch = !external && slug
-    ? () => ArticleRepository.prefetchArticle(slug)
+    ? () => prefetchArticleDetail(slug)
     : undefined;
 
   return (

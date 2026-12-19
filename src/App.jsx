@@ -1,8 +1,7 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useMaintenanceMode } from './hooks/useMaintenanceMode';
-import { ProjectRepository } from './repositories/ProjectRepository';
-import { ArticleRepository } from './repositories/ArticleRepository';
+import { loadArticleDetail, loadProjectDetail } from './utils/detailRoutes';
 
 // Primary Public Pages (Eagerly bundled for 0ms instant SPA tab switching without splash flashes)
 import Portfolio from './pages/Portfolio';
@@ -11,11 +10,9 @@ import ArticlesPage from './pages/ArticlesPage';
 import ShortURLRedirect from './pages/ShortURLRedirect';
 import MaintenancePage from './pages/MaintenancePage';
 
-// Public Detail Pages (Pre-warmed on idle for 0ms card transitions)
-const loadArticleDetailPage = () => import('./pages/ArticleDetailPage');
-const loadProjectDetailPage = () => import('./pages/ProjectDetailPage');
-const ArticleDetailPage = lazy(loadArticleDetailPage);
-const ProjectDetailPage = lazy(loadProjectDetailPage);
+// Card focus and pointer intent preload the same chunks used by the router.
+const ArticleDetailPage = lazy(loadArticleDetail);
+const ProjectDetailPage = lazy(loadProjectDetail);
 const DemoAdaptivePage = lazy(() => import('./pages/DemoAdaptivePage'));
 
 // Admin Pages (Lazy loaded to keep public bundle lean)
@@ -53,7 +50,7 @@ function SpaScrollManager() {
       const tryScrollToHash = () => {
         const el = document.getElementById(targetId);
         if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          el.scrollIntoView({ block: 'start' });
           return;
         }
         if (attempts < 15) {
@@ -66,7 +63,7 @@ function SpaScrollManager() {
       return () => cancelAnimationFrame(rafId);
     }
 
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     return undefined;
   }, [pathname, hash, key]);
 
@@ -82,30 +79,6 @@ const AdminLoader = () => (
 
 export default function App() {
   const { isMaintenanceMode, loading } = useMaintenanceMode();
-
-  // Pre-warm detail route chunks & SWR caches during browser idle time for 0ms SPA transitions
-  useEffect(() => {
-    if (typeof window === 'undefined' || window.location.pathname.startsWith('/admin')) {
-      return undefined;
-    }
-
-    const warmSpaAssets = () => {
-      loadArticleDetailPage().catch(() => {});
-      loadProjectDetailPage().catch(() => {});
-      ProjectRepository.prefetchProjects();
-      const articlesCache = ArticleRepository.getCachedArticles();
-      if (!articlesCache.isFresh) {
-        ArticleRepository.getAllArticles().catch(() => {});
-      }
-    };
-
-    if ('requestIdleCallback' in window) {
-      const idleId = window.requestIdleCallback(warmSpaAssets, { timeout: 2000 });
-      return () => window.cancelIdleCallback(idleId);
-    }
-    const timerId = setTimeout(warmSpaAssets, 1000);
-    return () => clearTimeout(timerId);
-  }, []);
 
   // Only block admin routes while checking maintenance mode; public pages render immediately
   if (loading && typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { useInView } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { useInstagramFeed } from '../../../hooks/useInstagramFeed';
 import { ScrollReveal } from '../../atoms/ScrollReveal';
@@ -10,7 +11,9 @@ export const InstagramPostsSection = React.memo(function InstagramPostsSection({
   const handle = sectionData?.content?.handle || '@haikaljibraan';
   const cleanHandle = handle.replace('@', '');
 
-  const { data: posts, isLoading, error } = useInstagramFeed();
+  const section = useRef(null);
+  const nearFeed = useInView(section, { once: true, margin: '600px 0px' });
+  const { data: posts, isLoading, error } = useInstagramFeed(nearFeed);
   const [currentPage, setCurrentPage] = useState(1);
 
   if (error && (!posts || posts.length === 0)) {
@@ -31,12 +34,12 @@ export const InstagramPostsSection = React.memo(function InstagramPostsSection({
   };
 
   return (
-    <section id="instagram-feed" className="cv-section relative portfolio-section px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto overflow-hidden">
+    <section ref={section} id="instagram-feed" className="cv-section relative portfolio-section px-4 sm:px-8 lg:px-12 max-w-[1280px] mx-auto overflow-hidden">
       <div id="instagram" className="absolute -top-24" />
 
       {/* Header without // VISUAL JOURNAL */}
       <ScrollReveal delay={0.05} y={28}>
-        <div className="flex items-center justify-between mb-8 sm:mb-10">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8 sm:mb-10">
           <div>
             <h2
               data-builder-field="title"
@@ -64,11 +67,11 @@ export const InstagramPostsSection = React.memo(function InstagramPostsSection({
       </ScrollReveal>
 
       {/* Loading Skeleton */}
-      {isLoading && allPosts.length === 0 ? (
+      {(!nearFeed || isLoading) && allPosts.length === 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
           {[1, 2, 3, 4, 5, 6].map((n) => (
-            <div key={n} className="animate-pulse">
-              <div className="aspect-square rounded-2xl bg-gray-100 mb-5" />
+            <div key={n} className={nearFeed ? 'motion-safe:animate-pulse' : undefined}>
+              <div className="aspect-[4/5] rounded-2xl bg-gray-100 mb-5" />
               <div className="h-4 bg-gray-100 rounded-md w-3/4 mb-2.5" />
               <div className="h-3 bg-gray-100 rounded-md w-1/2" />
             </div>

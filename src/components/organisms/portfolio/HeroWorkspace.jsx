@@ -5,11 +5,11 @@ import { DraggableItem } from '../../atoms/DraggableItem';
 import { smoothCosine, quadBezier, cursorConfigs } from '../../../utils/portfolioMath';
 
 const tools = [
-  { tech: 'VS Code', position: 'top-[28%] left-[19%]', tilt: '-rotate-12' },
-  { tech: 'Figma', position: 'top-[46%] left-[7%]', tilt: 'rotate-12' },
-  { tech: 'Next.js', position: 'top-[78%] left-[16%]', tilt: '-rotate-6' },
-  { tech: 'TypeScript', position: 'top-[82%] left-[48%]', tilt: 'rotate-6' },
-  { tech: 'React', position: 'top-[10%] right-[29%]', tilt: 'rotate-12' },
+  { tech: 'VS Code', position: 'top-[40%] left-[9%] xl:top-[28%] xl:left-[18%]', tilt: '-rotate-12' },
+  { tech: 'Figma', position: 'top-[40%] right-[9%] xl:top-[46%] xl:left-[7%] xl:right-auto', tilt: 'rotate-12' },
+  { tech: 'Next.js', position: 'top-[78%] left-[12%]', tilt: '-rotate-6' },
+  { tech: 'TypeScript', position: 'top-[78%] right-[16%] xl:top-[82%] xl:right-[46%]', tilt: 'rotate-6' },
+  { tech: 'React', position: 'top-[3%] right-[22%] xl:top-[9%] xl:right-[30%]', tilt: 'rotate-12' },
 ];
 
 export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilderMode }) {
@@ -26,33 +26,16 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
     }
 
     let animId;
-    let toolTimers = [];
+    const toolTimers = [];
 
-    let cachedW = window.innerWidth;
-    let cachedH = window.innerHeight;
-
-    const updateDimensions = () => {
-      const container = document.getElementById('hero-canvas');
-      if (container) {
-        cachedW = container.clientWidth || window.innerWidth;
-        cachedH = container.clientHeight || window.innerHeight;
-      } else {
-        cachedW = window.innerWidth;
-        cachedH = window.innerHeight;
-      }
-    };
-    updateDimensions();
-    window.addEventListener('resize', updateDimensions, { passive: true });
-
-    let resizeObserver;
+    const workspace = document.getElementById('hero-workspace-items');
+    const heroCanvasEl = document.getElementById('hero-canvas');
+    const title = document.getElementById('hero-bbox');
+    let cachedW = workspace.clientWidth;
+    let cachedH = workspace.clientHeight;
     let isHeroInView = true;
     let initialized = false;
     let heroObserver;
-    const heroCanvasEl = document.getElementById('hero-canvas');
-    if (heroCanvasEl && typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(updateDimensions);
-      resizeObserver.observe(heroCanvasEl);
-    }
     if (heroCanvasEl && typeof IntersectionObserver !== 'undefined') {
       heroObserver = new IntersectionObserver(([entry]) => {
         const wasInView = isHeroInView;
@@ -66,12 +49,48 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
     }
 
     let agents = [];
+    let obstacles = [];
+
+    // Measure only after layout changes. Cursor positions use workspace coordinates.
+    function measureObstacles() {
+      if (cachedW !== workspace.clientWidth || cachedH !== workspace.clientHeight) {
+        // Restore the responsive positions after a rotation or viewport resize.
+        workspace.querySelectorAll('.draggable-item').forEach(item => item.style.removeProperty('transform'));
+      }
+      cachedW = workspace.clientWidth;
+      cachedH = workspace.clientHeight;
+      const origin = workspace.getBoundingClientRect();
+      const elements = workspace.querySelectorAll('.draggable-item');
+      obstacles = Array.from(elements, item => {
+        const rect = item.getBoundingClientRect();
+        return {
+          left: rect.left - origin.left - 5,
+          top: rect.top - origin.top - 5,
+          right: rect.right - origin.left + 5,
+          bottom: rect.bottom - origin.top + 5,
+          id: item.id
+        };
+      }).filter(rect => rect.right - rect.left > 10);
+      const centerY = cachedH * (cachedW < 640 ? 0.47 : 0.45);
+      obstacles.push({
+        left: (cachedW - title.offsetWidth) / 2,
+        right: (cachedW + title.offsetWidth) / 2,
+        top: centerY - title.offsetHeight / 2 - 12,
+        bottom: centerY + title.offsetHeight / 2 + 12
+      });
+    }
+
+    const layoutObserver = new ResizeObserver(measureObstacles);
+    layoutObserver.observe(workspace);
+    layoutObserver.observe(title);
+    workspace.querySelectorAll('.draggable-item').forEach(item => layoutObserver.observe(item));
+    workspace.addEventListener('pointerup', measureObstacles);
+    const settleTimer = setTimeout(measureObstacles, 500);
+
 
     function initAgents() {
-      updateDimensions();
       const now = performance.now();
-      const container = document.getElementById('hero-canvas');
-      const pRect = container ? container.getBoundingClientRect() : { left: 0, top: 0, width: cachedW, height: cachedH };
+      const pRect = workspace.getBoundingClientRect();
 
       // Staggered reveal for floating tool icons (VS Code, Figma, Next.js, TypeScript, React)
       const toolIcons = document.querySelectorAll('[data-hero-tool-icon="true"]');
@@ -101,17 +120,13 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
           const cardEl = cfg.targetCardId ? document.getElementById(cfg.targetCardId) : null;
 
           // If either cursor or target card is hidden by responsive CSS, skip agent and ensure card is ready
-          if (window.getComputedStyle(el).display === 'none') {
+          if (window.getComputedStyle(el).display === 'none' || (cardEl && !cardEl.offsetWidth)) {
+            el.style.visibility = 'hidden';
             if (cardEl) {
               cardEl.style.opacity = '1';
               cardEl.style.scale = '1';
               cardEl.style.filter = 'blur(0px)';
             }
-            return null;
-          }
-
-          if (cardEl && window.getComputedStyle(cardEl).display === 'none') {
-            el.style.display = 'none';
             return null;
           }
 
@@ -162,7 +177,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
             }
 
             // Ensure active cursor is positioned and visible
-            el.style.display = 'block';
+            el.dataset.selecting = 'true';
             el.style.opacity = '0';
             el.style.transform = `translate3d(${approachFromPx.toFixed(2)}px, ${approachFromPy.toFixed(2)}px, 0)`;
           } else if (cardEl) {
@@ -173,6 +188,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
 
           return {
             id: cfg.id,
+            labelWidth: Math.max(108, el.offsetWidth + 10),
             color: cfg.color || '#FF5500',
             el,
             container: cont,
@@ -222,6 +238,21 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
       const clampX = (x) => Math.max(minX, Math.min(maxX, x * w));
       const clampY = (y) => Math.max(minY, Math.min(maxY, y * h));
 
+      const labels = [];
+      function placeCursor(agent, x, y) {
+        const right = x + agent.labelWidth;
+        const bottom = y + 40;
+        const overlaps = rect => x < rect.right && right > rect.left && y < rect.bottom && bottom > rect.top;
+        const blocked = right > w || bottom > h || labels.some(overlaps) ||
+          obstacles.some(rect => overlaps(rect) && (agent.cardRevealed || rect.id !== agent.cardEl?.id));
+        if (!blocked) labels.push({ left: x, top: y, right, bottom });
+        if (blocked !== agent.blocked) {
+          agent.el.style.visibility = blocked ? 'hidden' : 'visible';
+          agent.blocked = blocked;
+        }
+        agent.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      }
+
       agents.forEach((agent) => {
         if (now < agent.stateStartTime) {
           if (agent.state === 'approaching') {
@@ -229,7 +260,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
           } else {
             const px = clampX(agent.currX);
             const py = clampY(agent.currY);
-            agent.el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0)`;
+            placeCursor(agent, px, py);
           }
           return;
         }
@@ -244,7 +275,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
           const py = agent.approachFromPy + (agent.cardTop - agent.approachFromPy) * easedT;
 
           agent.el.style.opacity = Math.min(1, rawT * 2.2).toFixed(2);
-          agent.el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0)`;
+          placeCursor(agent, px, py);
 
           if (rawT >= 1) {
             agent.state = 'dragging_select';
@@ -270,7 +301,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
           const px = Math.min(w - 24, agent.cardLeft + currW);
           const py = Math.min(h - 18, agent.cardTop + currH);
           agent.el.style.opacity = '1';
-          agent.el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0)`;
+          placeCursor(agent, px, py);
 
           if (agent.selectEl) {
             agent.selectEl.style.width = `${currW.toFixed(1)}px`;
@@ -311,7 +342,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
           const fidgetT = elapsed * 0.004 + agent.seed;
           const px = Math.min(w - 24, agent.cardLeft + agent.cardW + Math.sin(fidgetT) * 1.5);
           const py = Math.min(h - 18, agent.cardTop + agent.cardH + Math.cos(fidgetT) * 1.5);
-          agent.el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0)`;
+          placeCursor(agent, px, py);
 
           if (agent.selectEl) {
             const fadeT = Math.max(0, (rawT - 0.35) / 0.65);
@@ -334,6 +365,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
               agent.el.style.opacity = '1';
             }
 
+            delete agent.el.dataset.selecting;
             const endNormX = Math.max(0.04, Math.min(0.94, (agent.cardLeft + agent.cardW) / Math.max(1, w)));
             const endNormY = Math.max(0.08, Math.min(0.92, (agent.cardTop + agent.cardH) / Math.max(1, h)));
             const targetWp = agent.waypoints[0];
@@ -415,7 +447,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
         const finalX = clampX(agent.currX);
         const finalY = clampY(agent.currY);
 
-        agent.el.style.transform = `translate3d(${finalX.toFixed(2)}px, ${finalY.toFixed(2)}px, 0)`;
+        placeCursor(agent, finalX, finalY);
       });
 
       if (isHeroInView) {
@@ -435,8 +467,9 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
       clearTimeout(startTimer);
       toolTimers.forEach(clearTimeout);
       cancelAnimationFrame(animId);
-      window.removeEventListener('resize', updateDimensions);
-      if (resizeObserver) resizeObserver.disconnect();
+      clearTimeout(settleTimer);
+      layoutObserver.disconnect();
+      workspace.removeEventListener('pointerup', measureObstacles);
       if (heroObserver) heroObserver.disconnect();
     };
   }, [isBuilderMode]);
@@ -487,7 +520,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
         data-builder-field="ai_mode_label"
         data-builder-label="AI Mode Toggle"
         style={!isBuilderMode ? { opacity: 0, scale: '0.92', filter: 'blur(4px)' } : undefined}
-        className="absolute top-[10%] sm:top-[12%] md:top-[14%] lg:top-[21.5%] left-1/2 -translate-x-1/2 z-30 bg-white rounded-full px-3.5 py-1.5 sm:px-4 sm:py-2 soft-card-shadow border border-gray-100/90 flex items-center gap-2.5 sm:gap-3 select-none"
+        className="absolute top-3 left-4 sm:top-[5%] sm:left-1/2 sm:-translate-x-1/2 xl:top-[16%] z-30 bg-white rounded-full px-3.5 py-1.5 sm:px-4 sm:py-2 soft-card-shadow border border-gray-100/90 flex items-center gap-2.5 sm:gap-3 select-none"
       >
         <span className={`text-[11px] sm:text-[12px] font-medium transition-colors duration-300 ${aiActive ? 'text-[#FF5500] font-semibold' : 'text-gray-800'}`}>
           {content.ai_mode_label || 'AI Mode'}
@@ -540,7 +573,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
       </div>
 
       {/* Project Manager Luffy -> GPT-4o (Emerald) */}
-      <div id="cursor-pm" className="live-cursor hidden sm:block">
+      <div id="cursor-pm" className="live-cursor hidden xl:block">
         <svg className="w-3.5 h-3.5 text-[#059669] -ml-1.5 mb-0.5 drop-shadow-xs" viewBox="0 0 16 16" fill="currentColor">
           <path d="M1 1L6.5 14.5L8.8 8.8L14.5 6.5L1 1Z" />
         </svg>
@@ -570,7 +603,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
           key={tech}
           data-hero-tool-icon="true"
           style={!isBuilderMode ? { opacity: 0, scale: '0.84' } : undefined}
-          className={`hidden sm:flex absolute z-20 size-12 lg:size-14 ${position}`}
+          className={`hidden sm:flex absolute z-20 size-10 md:size-12 xl:size-14 ${position}`}
           title={tech}
         >
           <StackSticker tech={tech} className={`size-full ${tilt}`} />
@@ -585,7 +618,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
         data-builder-field="email_url"
         data-builder-label="Email Bubble"
         style={!isBuilderMode ? { opacity: 0, scale: '0.92', filter: 'blur(4px)' } : undefined}
-        className="flex absolute top-[18%] sm:top-[12%] lg:top-[14%] left-[4%] sm:left-[5%] lg:left-[4%] z-30 bg-white/95 backdrop-blur-md rounded-xl sm:rounded-2xl rounded-bl-xs sm:rounded-bl-sm px-2.5 sm:px-4 py-1.5 sm:py-2.5 comment-shadow border border-gray-100 items-start hover:border-gray-200 transition-colors group"
+        className="flex absolute top-[12%] sm:top-[14%] lg:top-[13%] xl:top-[12%] left-[4%] z-30 bg-white/95 backdrop-blur-md rounded-xl sm:rounded-2xl rounded-bl-xs sm:rounded-bl-sm px-2.5 sm:px-4 py-1.5 sm:py-2.5 comment-shadow border border-gray-100 items-start hover:border-gray-200 transition-colors group"
       >
         <a
           href={content.email_url || 'mailto:hello@ghiffa.dev'}
@@ -605,7 +638,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
               <span className="text-gray-500 font-mono text-[9px] sm:text-[10px] hidden min-[360px]:inline">just now</span>
             </div>
             <div className="text-[10px] sm:text-[12px] text-gray-800 mt-0.5 leading-snug block group-hover:text-black transition-colors whitespace-nowrap">
-              <span className="hidden sm:inline">{content.email_label || 'Drop a message at'} </span>
+              <span className="hidden md:inline">{content.email_label || 'Drop a message at'} </span>
               <span className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-2">{content.email_value || 'hello@ghiffa.dev'}</span>
             </div>
           </div>
@@ -618,7 +651,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
         data-builder-field="linkedin_url"
         data-builder-label="LinkedIn Bubble"
         style={!isBuilderMode ? { opacity: 0, scale: '0.92', filter: 'blur(4px)' } : undefined}
-        className="flex absolute top-[60%] sm:top-[62%] left-[4%] sm:left-[5%] lg:left-[6%] z-30 bg-white/95 backdrop-blur-md rounded-xl sm:rounded-2xl rounded-bl-xs sm:rounded-bl-sm px-2.5 sm:px-4 py-1.5 sm:py-2.5 comment-shadow border border-gray-100 items-start hover:border-gray-200 transition-colors group"
+        className="flex absolute top-[61%] sm:top-[65%] left-[4%] z-30 bg-white/95 backdrop-blur-md rounded-xl sm:rounded-2xl rounded-bl-xs sm:rounded-bl-sm px-2.5 sm:px-4 py-1.5 sm:py-2.5 comment-shadow border border-gray-100 items-start hover:border-gray-200 transition-colors group"
       >
         <a
           href={content.linkedin_url || 'https://www.linkedin.com/in/haikal-jibran-al-ghiffarry/'}
@@ -639,7 +672,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
               <span className="text-gray-500 font-mono text-[9px] sm:text-[10px] hidden min-[360px]:inline">just now</span>
             </div>
             <div className="text-[10px] sm:text-[12px] text-gray-800 mt-0.5 leading-snug block group-hover:text-black transition-colors whitespace-nowrap">
-              <span className="hidden sm:inline">{content.linkedin_label || 'Connect on LinkedIn'} </span>
+              <span className="hidden md:inline">{content.linkedin_label || 'Connect on LinkedIn'} </span>
               <span className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-2">{content.linkedin_value || 'Haikal Jibran'}</span>
             </div>
           </div>
@@ -652,7 +685,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
         data-builder-field="github_url"
         data-builder-label="GitHub Heatmap Card"
         style={!isBuilderMode ? { opacity: 0, scale: '0.92', filter: 'blur(4px)' } : undefined}
-        className="hidden lg:block absolute top-[11%] right-[3%] z-10 w-[275px] bg-white p-3.5 rounded-2xl border border-gray-200/90 soft-card-shadow -rotate-[3deg] text-gray-900 group"
+        className="hidden xl:block absolute top-[5%] right-[3%] z-10 w-[275px] bg-white p-3.5 rounded-2xl border border-gray-200/90 soft-card-shadow -rotate-[3deg] text-gray-900 group"
       >
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
@@ -715,7 +748,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
         data-builder-field="instagram_url"
         data-builder-label="Instagram Bubble"
         style={!isBuilderMode ? { opacity: 0, scale: '0.92', filter: 'blur(4px)' } : undefined}
-        className="flex absolute top-[28%] sm:top-[24%] md:top-[26%] lg:top-[38%] right-[4%] sm:right-[5%] z-30 bg-white/95 backdrop-blur-md rounded-xl sm:rounded-2xl rounded-bl-xs sm:rounded-bl-sm px-2.5 sm:px-4 py-1.5 sm:py-2.5 comment-shadow border border-gray-100 items-start hover:border-gray-200 transition-colors group"
+        className="flex absolute top-[22%] sm:top-[14%] lg:top-[13%] xl:top-[42%] right-[4%] xl:right-[3%] z-30 bg-white/95 backdrop-blur-md rounded-xl sm:rounded-2xl rounded-bl-xs sm:rounded-bl-sm px-2.5 sm:px-4 py-1.5 sm:py-2.5 comment-shadow border border-gray-100 items-start hover:border-gray-200 transition-colors group"
       >
         <a
           href={content.instagram_url || 'https://instagram.com/haikaljibraan'}
@@ -736,7 +769,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
               <span className="text-gray-500 font-mono text-[9px] sm:text-[10px] hidden min-[360px]:inline">just now</span>
             </div>
             <div className="text-[10px] sm:text-[12px] text-gray-800 mt-0.5 leading-snug block group-hover:text-black transition-colors whitespace-nowrap">
-              <span className="hidden sm:inline">{content.instagram_label || 'Connect on Instagram'} </span>
+              <span className="hidden md:inline">{content.instagram_label || 'Connect on Instagram'} </span>
               <span className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-2">{content.instagram_value || '@haikaljibraan'}</span>
             </div>
           </div>
@@ -749,7 +782,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
         data-builder-field="skillstreak_url"
         data-builder-label="Skillstreak Bubble"
         style={!isBuilderMode ? { opacity: 0, scale: '0.92', filter: 'blur(4px)' } : undefined}
-        className="flex absolute top-[71%] sm:top-[65%] right-[4%] sm:right-[5%] lg:right-[6%] z-30 bg-white/95 backdrop-blur-md rounded-xl sm:rounded-2xl rounded-bl-xs sm:rounded-bl-sm px-2.5 sm:px-4 py-1.5 sm:py-2.5 comment-shadow border border-gray-100 items-start hover:border-gray-200 transition-colors group"
+        className="flex absolute top-[72%] sm:top-[65%] right-[4%] z-30 bg-white/95 backdrop-blur-md rounded-xl sm:rounded-2xl rounded-bl-xs sm:rounded-bl-sm px-2.5 sm:px-4 py-1.5 sm:py-2.5 comment-shadow border border-gray-100 items-start hover:border-gray-200 transition-colors group"
       >
         <a
           href={content.skillstreak_url || 'https://skillstreak.id'}
@@ -772,7 +805,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
               <span className="text-gray-500 font-mono text-[9px] sm:text-[10px] hidden min-[360px]:inline">just now</span>
             </div>
             <div className="text-[10px] sm:text-[12px] text-gray-800 mt-0.5 leading-snug block group-hover:text-black transition-colors whitespace-nowrap">
-              <span className="hidden sm:inline">{content.skillstreak_label || 'Gamified platform'} </span>
+              <span className="hidden md:inline">{content.skillstreak_label || 'Gamified platform'} </span>
               <span className="font-semibold text-[#FF5500] underline decoration-orange-300 underline-offset-2">{content.skillstreak_value || 'skillstreak.id'}</span>
             </div>
           </div>
@@ -785,7 +818,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
         data-builder-field="github_value"
         data-builder-label="GitHub Bubble"
         style={!isBuilderMode ? { opacity: 0, scale: '0.92', filter: 'blur(4px)' } : undefined}
-        className="flex absolute top-[83%] sm:top-[78%] md:top-[80%] lg:top-[69%] left-1/2 -translate-x-1/2 sm:translate-x-0 sm:left-[35%] md:left-[38%] lg:left-[40%] z-30 bg-white/95 backdrop-blur-md rounded-xl sm:rounded-2xl rounded-bl-xs sm:rounded-bl-sm px-3 sm:px-4 py-1.5 sm:py-2.5 comment-shadow border border-gray-100 items-center sm:items-start gap-2 sm:gap-3 hover:border-gray-200 transition-colors group"
+        className="flex absolute top-[83%] sm:top-[77%] xl:top-[68%] left-1/2 -translate-x-1/2 z-30 bg-white/95 backdrop-blur-md rounded-xl sm:rounded-2xl rounded-bl-xs sm:rounded-bl-sm px-3 sm:px-4 py-1.5 sm:py-2.5 comment-shadow border border-gray-100 items-center sm:items-start gap-2 sm:gap-3 hover:border-gray-200 transition-colors group"
       >
         <div className="w-5.5 h-5.5 sm:w-7 sm:h-7 rounded-full bg-[#18181B] text-white flex items-center justify-center shrink-0 shadow-xs">
           <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-white" viewBox="0 0 24 24">
@@ -804,7 +837,7 @@ export default function HeroWorkspace({ content, aiActive, setAiActive, isBuilde
             onClick={(e) => { if (isBuilderMode) e.preventDefault(); }}
             className="text-[10px] sm:text-[12px] text-gray-800 mt-0.5 leading-snug block hover:text-black transition-colors whitespace-nowrap"
           >
-            <span className="hidden sm:inline">{content.github_label || 'Repositories at'} </span>
+            <span className="hidden md:inline">{content.github_label || 'Repositories at'} </span>
             <span className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-2">{content.github_value || 'ghiffa08'}</span>
           </a>
         </div>

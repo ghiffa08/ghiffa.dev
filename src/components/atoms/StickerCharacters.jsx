@@ -1,4 +1,4 @@
-import React from 'react';
+import { useId } from 'react';
 
 import { Sticker } from './Sticker';
 
@@ -40,6 +40,7 @@ export function WorkFolderSticker({
 }
 
 function LedgeMascot({ robot = false, swapped = false, onClick }) {
+  const gloss = useId();
   const happy = robot ? swapped : !swapped;
   return (
     <button
@@ -54,6 +55,14 @@ function LedgeMascot({ robot = false, swapped = false, onClick }) {
         aria-hidden="true"
         className="vinyl-sticker w-full h-full overflow-visible motion-safe:active:scale-95"
       >
+        <defs>
+          <linearGradient id={gloss} x1="0" y1="0" x2="0.4" y2="1">
+            <stop stopColor="white" stopOpacity=".55" />
+            <stop offset=".46" stopColor="white" stopOpacity=".21" />
+            <stop offset=".47" stopColor="white" stopOpacity="0" />
+            <stop offset="1" stopColor="#241239" stopOpacity=".12" />
+          </linearGradient>
+        </defs>
         {robot ? (
           <>
             <path fill="#222340" stroke="white" strokeWidth="1.6" paintOrder="stroke"
@@ -70,6 +79,9 @@ function LedgeMascot({ robot = false, swapped = false, onClick }) {
             ? 'M7 12h1v-1h2v1h1v2h-1v-1H8v1H7zm6 0h1v-1h2v1h1v2h-1v-1h-2v1h-1Z'
             : 'M8 11h2v2H8zm6 0h2v2h-2Z'}
         />
+        <path fill={`url(#${gloss})`} d={robot
+          ? 'M5 6h14v13H5Z'
+          : 'M11 3h2v2h2v3h6v3h-2v2h-2v3h1v3H6v-3h1v-3H5v-2H3V8h6V5h2Z'} />
         <path fill="#ffeddc" d="M6 17h4v3H6zm8 0h4v3h-4Z" />
       </svg>
     </button>

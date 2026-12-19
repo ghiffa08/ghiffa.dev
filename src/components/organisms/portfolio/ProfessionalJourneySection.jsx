@@ -74,10 +74,10 @@ export const ProfessionalJourneySection = React.memo(function ProfessionalJourne
               y={24}
             >
               <div
-                className="group py-8 sm:py-12 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start hover:bg-gray-50/60 -mx-4 sm:-mx-6 px-4 sm:px-6 rounded-2xl transition-all duration-200"
+                className="group py-8 sm:py-12 grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-8 [overflow-wrap:anywhere] items-start hover:bg-gray-50/60 -mx-4 sm:-mx-6 px-4 sm:px-6 rounded-2xl transition-all duration-200"
               >
               {/* Column 1: Index Number (01), (02) & Period */}
-              <div className="md:col-span-3 flex md:flex-col items-center md:items-start justify-between md:justify-start gap-2">
+              <div className="md:col-span-3 flex flex-wrap md:flex-col items-center md:items-start justify-between md:justify-start gap-2">
                 <span className="text-xs sm:text-sm font-mono font-bold text-gray-400 group-hover:text-[#FF5500] transition-colors">
                   ({indexNumber})
                 </span>
@@ -114,7 +114,7 @@ export const ProfessionalJourneySection = React.memo(function ProfessionalJourne
                     {exp.skills.map((skill, sIdx) => (
                       <span
                         key={sIdx}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium bg-white text-gray-600 px-2.5 py-1 rounded-md border border-gray-200/80 shadow-2xs"
+                        className="inline-flex max-w-full items-center gap-1.5 text-[11px] font-mono font-medium bg-white text-gray-600 px-2.5 py-1 rounded-md border border-gray-200/80 shadow-2xs"
                       >
                         <StackSticker tech={skill} />
                         {skill}

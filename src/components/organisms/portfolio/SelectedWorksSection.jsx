@@ -1,3 +1,4 @@
+import { prefetchProjectDetail } from '../../../utils/detailRoutes';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, ArrowUpRight } from 'lucide-react';
@@ -62,7 +63,7 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
       </ScrollReveal>
 
       {/* ─── Two Side-by-Side Interactive Folder Pockets ───────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-14 sm:gap-12 lg:gap-16 max-w-[1020px] mx-auto items-end">
+      <div className="grid grid-cols-1 md:grid-cols-2 px-3 sm:px-0 gap-14 md:gap-16 max-w-[1020px] mx-auto items-end">
         {/* =====================================================================
             FOLDER 1 (LEFT): SELECTED WORKS (Browser Cards Fanned Out)
            ===================================================================== */}
@@ -94,19 +95,21 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
                   const proj = topProjects[i];
                   const slug = proj ? proj.slug || slugify(proj.title) : null;
                   const pos = [
-                    'left-2 sm:left-4 bottom-[-58px] origin-bottom-left -rotate-[7deg] group-hover:-rotate-[12deg] group-hover:-translate-x-3 group-hover:-translate-y-6 z-10',
-                    'left-1/2 -ml-[76px] sm:-ml-[84px] bottom-[-44px] origin-bottom rotate-[1deg] group-hover:rotate-0 group-hover:-translate-y-10 z-20',
-                    'right-2 sm:right-4 bottom-[-60px] origin-bottom-right rotate-[7deg] group-hover:rotate-[12deg] group-hover:translate-x-3 group-hover:-translate-y-6 z-30'
+                    'left-2 sm:left-4 bottom-[-58px] origin-bottom-left -rotate-[7deg] lg:group-hover:-rotate-[12deg] lg:group-hover:-translate-x-3 group-hover:-translate-y-6 z-10',
+                    'left-1/2 -translate-x-1/2 bottom-[-44px] origin-bottom rotate-[1deg] group-hover:rotate-0 group-hover:-translate-y-10 z-20',
+                    'right-2 sm:right-4 bottom-[-60px] origin-bottom-right rotate-[7deg] lg:group-hover:rotate-[12deg] lg:group-hover:translate-x-3 group-hover:-translate-y-6 z-30'
                   ][i];
                   return (
                     <div
                       key={proj?.id || i}
+                      onMouseEnter={prefetchProjectDetail}
+                      onFocus={prefetchProjectDetail}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (slug) navigate(`/project/${slug}`);
                         else navigate('/works');
                       }}
-                      className={`absolute w-[152px] sm:w-[168px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:!scale-105 ${pos}`}
+                      className={`absolute w-[min(46%,152px)] sm:w-[min(46%,168px)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:!scale-105 ${pos}`}
                     >
                       <GlossyBrochure
                         project={proj}
@@ -191,9 +194,9 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
                 {[0, 1, 2].map((i) => {
                   const cert = topCerts[i];
                   const pos = [
-                    'left-1 sm:left-3 bottom-[-46px] origin-bottom-left -rotate-[8deg] group-hover:-rotate-[13deg] group-hover:-translate-x-3 group-hover:-translate-y-6 z-10',
-                    'left-1/2 -ml-[86px] sm:-ml-[96px] bottom-[-34px] origin-bottom rotate-[1deg] group-hover:rotate-0 group-hover:-translate-y-10 z-20',
-                    'right-1 sm:right-3 bottom-[-48px] origin-bottom-right rotate-[8deg] group-hover:rotate-[13deg] group-hover:translate-x-3 group-hover:-translate-y-6 z-30'
+                    'left-1 sm:left-3 bottom-[-46px] origin-bottom-left -rotate-[8deg] lg:group-hover:-rotate-[13deg] lg:group-hover:-translate-x-3 group-hover:-translate-y-6 z-10',
+                    'left-1/2 -translate-x-1/2 bottom-[-34px] origin-bottom rotate-[1deg] group-hover:rotate-0 group-hover:-translate-y-10 z-20',
+                    'right-1 sm:right-3 bottom-[-48px] origin-bottom-right rotate-[8deg] lg:group-hover:rotate-[13deg] lg:group-hover:translate-x-3 group-hover:-translate-y-6 z-30'
                   ][i];
                   return (
                     <div
@@ -203,7 +206,7 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
                         if (onSelectCert && cert?.image) onSelectCert(cert);
                         else setShowCertsDrawer(true);
                       }}
-                      className={`absolute w-[172px] sm:w-[192px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:!scale-105 ${pos}`}
+                      className={`absolute w-[min(52%,172px)] sm:w-[min(52%,192px)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:!scale-105 ${pos}`}
                     >
                       <CertPaper
                         src={cert?.image ? getOptimizedImageUrl(cert.image, { width: 480 }) : null}

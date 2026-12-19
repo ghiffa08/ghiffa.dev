@@ -28,60 +28,73 @@ export const PortfolioHero = memo(function PortfolioHero({ fullName, role, secti
     setCanvasState(reduced ? 'closed' : 'closing');
   }
 
-  // Parallax Scroll Animation for Hero Components (Desktop only: keeps mobile touch scroll 100% compositor-native)
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return;
-    const scroller = document.getElementById('builder-canvas-scroll') || window;
     const grid = document.getElementById('hero-canvas');
     const title = document.getElementById('hero-title-inner');
     const workspace = document.getElementById('hero-workspace-items');
-    if (!grid || !title || !workspace) return;
+    const root = grid.closest('#builder-canvas-scroll');
+    const scroller = root || window;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
+    let visible = false;
 
-    const update = () => {
+    function update() {
       frame = 0;
-      const y = Math.max(0, scroller === window ? window.scrollY : scroller.scrollTop);
-      const height = scroller === window ? window.innerHeight : scroller.clientHeight;
-      const progress = Math.min(1, y / (height || 1));
-      title.style.transform = `translateY(${-y * 0.42}px) scale(${1 - progress * 0.12})`;
-      title.style.opacity = Math.max(0, 1 - progress * 1.35);
-      workspace.style.transform = `translateY(${-y * 0.65}px)`;
-      workspace.style.opacity = Math.max(0, 1 - progress * 1.45);
-      grid.style.transform = `translateY(${-y * 0.15}px)`;
-    };
+      const height = root ? root.clientHeight : window.innerHeight;
+      const offset = root ? root.scrollTop : window.scrollY;
+      const progress = Math.min(1, Math.max(0, offset / Math.max(1, height)));
+      const travel = progress * Math.min(height, 1000);
+      grid.style.transform = `translate3d(0, ${-travel * 0.08}px, 0)`;
+      title.style.transform = `translate3d(0, ${-travel * 0.28}px, 0) scale(${1 - progress * 0.1})`;
+      workspace.style.transform = `translate3d(0, ${-travel * 0.28}px, 0)`;
+      title.style.opacity = String(Math.max(0, 1 - progress * 1.45));
+      workspace.style.opacity = String(Math.max(0, 1 - progress * 1.8));
+    }
 
-    const onScroll = () => {
+    function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        scroller.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
-      } else {
-        scroller.removeEventListener('scroll', onScroll);
-      }
-    });
-    observer.observe(grid.parentElement);
-    return () => {
-      observer.disconnect();
-      scroller.removeEventListener('scroll', onScroll);
+    }
+
+    function stop() {
+      scroller.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
       cancelAnimationFrame(frame);
+      frame = 0;
+    }
+
+    function sync() {
+      stop();
+      if (reduced.matches) {
+        for (const layer of [grid, title, workspace]) {
+          layer.style.transform = '';
+          layer.style.opacity = '';
+        }
+      } else if (visible) {
+        scroller.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        schedule();
+      }
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }, { root, rootMargin: '120px 0px' });
+    observer.observe(grid.parentElement);
+    reduced.addEventListener('change', sync);
+    return () => {
+      stop();
+      observer.disconnect();
+      reduced.removeEventListener('change', sync);
     };
   }, []);
 
   return (
-    <section className={`relative w-full h-svh min-h-[600px] sm:min-h-[700px] ${isBuilderMode ? 'pt-0' : 'pt-[64px] sm:pt-[72px]'} bg-architectural-dots overflow-hidden select-none ${aiActive ? 'ai-mode-active' : ''}`}>
-      {/* Edge-to-Edge Full Viewport Interactive Canvas */}
-      <div id="hero-canvas" data-closing={closing || undefined} className="relative w-full h-full md:will-change-transform overflow-hidden max-w-full">
-        <div className="absolute top-[45%] -translate-y-1/2 z-20 w-full flex justify-center pointer-events-none">
+    <section className={`relative w-full h-svh min-h-[600px] sm:min-h-[700px] ${isBuilderMode ? 'pt-0' : 'pt-[64px] sm:pt-[72px]'} overflow-hidden select-none ${aiActive ? 'ai-mode-active' : ''}`}>
+      <div aria-hidden="true" className="absolute inset-0 bg-architectural-dots pointer-events-none" />
+      <div id="hero-canvas" data-open={canvasOpen || undefined} data-closing={closing || undefined} className="relative w-full h-full md:will-change-transform overflow-hidden max-w-full">
+        <div className={`absolute ${showWorkspace ? 'top-[47%] sm:top-[45%]' : 'top-[37%] sm:top-[41%]'} -translate-y-1/2 z-20 w-full flex justify-center pointer-events-none motion-safe:transition-[top] motion-safe:duration-300`}>
           <div id="hero-title-inner" className="relative md:will-change-transform pointer-events-auto">
-            {!showWorkspace && (
-              <div className="hero-detail absolute bottom-full mb-12 sm:mb-16 inset-x-0 flex justify-center">
-                <span className="text-sm sm:text-base font-medium tracking-tight text-neutral-800">
-                  {fullName || content.headline}
-                </span>
-              </div>
-            )}
             <div
               id="hero-bbox"
               data-builder-field="title"
@@ -94,8 +107,8 @@ export const PortfolioHero = memo(function PortfolioHero({ fullName, role, secti
               ].map((position) => (
                 <span key={position} className={`figma-handle ${position}`} />
               ))}
-              <Sticker name="skillstreak" className="absolute right-[5%] top-0 -translate-y-[68%] rotate-12 size-11 sm:size-14 lg:size-20" />
-              <Sticker name="cursor" className="absolute left-[6%] bottom-0 translate-y-[65%] -rotate-12 size-9 sm:size-12 lg:size-16" />
+              <Sticker name="skillstreak" className="absolute right-[5%] top-0 -translate-y-[91%] rotate-12 size-10 sm:size-14 xl:size-18" />
+              <Sticker name="cursor" className="absolute left-[6%] bottom-0 translate-y-[82%] -rotate-12 size-8 sm:size-11 lg:size-14" />
               <h1
                 id="hero-title"
                 className={`font-bold tracking-[-0.055em] leading-[1.08] whitespace-nowrap ${showWorkspace ? 'text-[10vw] sm:text-[8vw] lg:text-[min(9vw,132px)]' : 'text-[clamp(2.5rem,15vw,9rem)] sm:text-[min(12vw,9rem)]'}`}
@@ -107,32 +120,35 @@ export const PortfolioHero = memo(function PortfolioHero({ fullName, role, secti
                 )}
               </h1>
             </div>
-            {!showWorkspace && (
-              <p className="hero-detail absolute top-full mt-12 sm:mt-16 left-1/2 -translate-x-1/2 w-[90vw] text-center text-[15px] sm:text-lg tracking-[-0.02em] text-neutral-600">
-                {role || 'IoT Engineer & Full-stack Developer'}
-              </p>
+            {!isBuilderMode && (
+              <div inert={canvasOpen} className="hero-detail absolute top-full left-1/2 mt-9 sm:mt-12 lg:mt-14 w-[90vw] max-w-lg -translate-x-1/2 text-center text-balance">
+                <p className="text-base sm:text-lg font-semibold leading-snug tracking-tight text-neutral-900">
+                  {fullName || content.headline}
+                </p>
+                <p className="mt-1 text-sm sm:text-base leading-relaxed tracking-[-0.01em] text-neutral-600">
+                  {role || 'IoT Engineer & Full-stack Developer'}
+                </p>
+              </div>
             )}
           </div>
         </div>
 
         {!isBuilderMode && (
-          <div className={`site-shell absolute inset-x-0 sm:bottom-10 z-40 flex flex-col sm:flex-row items-center gap-4 pointer-events-none ${canvasOpen ? 'max-sm:top-2' : 'bottom-5'}`}>
-            {!canvasOpen && (
-              <nav aria-label="Social links" className="hero-detail flex items-center gap-5 sm:gap-7 pointer-events-auto">
-                {socialLinks.map(([name, url]) => (
-                  <a key={name} href={url} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 min-h-11 text-[13px] font-medium text-neutral-600 hover:text-black transition-colors">
-                    {name}
-                    <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                ))}
-              </nav>
-            )}
+          <div className={`site-shell absolute inset-x-0 max-sm:top-2 bottom-5 sm:bottom-6 lg:bottom-8 z-40 flex flex-col sm:flex-row items-center gap-4 pointer-events-none ${canvasOpen ? 'max-sm:justify-start' : 'max-sm:justify-end'}`}>
+            <nav aria-label="Social links" inert={canvasOpen} className="hero-detail max-sm:absolute max-sm:bottom-15 flex items-center gap-4 sm:gap-7 pointer-events-auto">
+              {socialLinks.map(([name, url]) => (
+                <a key={name} href={url} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 min-h-11 text-[13px] font-medium text-neutral-600 hover:text-black transition-colors">
+                  {name}
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
             <button
               type="button"
               onClick={toggleCanvas}
               aria-controls="hero-workspace-items" aria-expanded={canvasOpen}
-              className={`pointer-events-auto sm:ml-auto inline-flex items-center gap-2 rounded-full bg-white border border-neutral-200 shadow-xs hover:border-neutral-400 transition-colors cursor-pointer px-4 min-h-11 text-[13px] font-medium ${canvasOpen ? 'max-sm:self-end' : ''}`}
+              className={`hero-canvas-toggle pointer-events-auto sm:ml-auto inline-flex items-center gap-2 rounded-full bg-white border border-neutral-200 shadow-xs hover:border-neutral-400 transition-colors cursor-pointer px-4 min-h-11 text-[13px] font-medium ${canvasOpen ? 'max-sm:self-end' : ''}`}
             >
               {canvasOpen ? <X size={16} /> : <MousePointer2 size={16} fill="#ff5500" stroke="#ff5500" />}
               {canvasOpen ? 'Close canvas' : 'Open canvas'}

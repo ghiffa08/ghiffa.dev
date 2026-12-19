@@ -19,7 +19,7 @@ export const SkillstreakBannerSection = React.memo(function SkillstreakBannerSec
         <ScrollReveal delay={0.05} y={36}>
           {/* Tactile Cardstock Banner (Same material & lighting as folder cards, pure banner shape) */}
           <div
-            className="group relative rounded-[26px] border border-black/[0.07] border-t-[2px] border-t-white overflow-hidden min-h-[460px] lg:h-[530px] flex items-center transition-shadow duration-500 hover:shadow-[0_-6px_20px_rgba(0,0,0,0.05),0_28px_50px_-12px_rgba(0,0,0,0.16)]"
+            className="group relative rounded-[26px] border border-black/[0.07] border-t-[2px] border-t-white overflow-hidden min-h-[460px] lg:min-h-[530px] flex items-center transition-shadow duration-500 hover:shadow-[0_-6px_20px_rgba(0,0,0,0.05),0_28px_50px_-12px_rgba(0,0,0,0.16)]"
             style={{
               background: 'linear-gradient(180deg, #FFFFFF 0%, #F7F8FA 45%, #EBEEF3 100%)',
               boxShadow:

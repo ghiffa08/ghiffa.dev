@@ -591,10 +591,39 @@ body {
   will-change: transform;
 }
 
-@media (width < 40rem) {
-  /* Keep the roaming cursor behind contact cards on small screens. */
+.live-cursor[data-selecting] > div {
+  visibility: hidden;
+}
+
+/* Reserve room for the controls and long contact values on the canvas. */
+.hero-workspace-layer .draggable-item[id^="hero-card-"] {
+  max-width: 90%;
+}
+
+.hero-workspace-layer .draggable-item a {
+  min-width: 0;
+}
+
+.hero-workspace-layer .draggable-item .whitespace-nowrap {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 40rem) {
+  .hero-workspace-layer .draggable-item[id^="hero-card-"] {
+    max-width: 43%;
+  }
+}
+
+@media (min-width: 80rem) {
+  #hero-card-instagram {
+    max-width: 22%;
+  }
+}
+
+@media (max-width: 79.99rem) {
   #hero-canvas .live-cursor {
-    z-index: 15;
+    z-index: 10;
   }
 }
 
@@ -607,20 +636,44 @@ body {
   to { opacity: 0; transform: scale(.9); }
 }
 
-@keyframes hero-detail-return {
-  from { opacity: 0; transform: translateY(8px); }
-}
-
 #hero-canvas[data-closing] .hero-workspace-layer {
   animation: canvas-exit 320ms cubic-bezier(.4, 0, .2, 1) forwards;
 }
 
-#hero-canvas[data-closing] #hero-title {
-  transition: font-size 320ms cubic-bezier(.22, 1, .36, 1);
+.hero-detail[inert] {
+  opacity: 0;
+  pointer-events: none;
 }
 
-#hero-canvas[data-closing] .hero-detail {
-  animation: hero-detail-return 220ms 100ms ease-out backwards;
+@media (prefers-reduced-motion: no-preference) {
+  #hero-canvas:is([data-open], [data-closing]) #hero-title {
+    transition: font-size 320ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .hero-detail {
+    transition: opacity 220ms 100ms ease-out, transform 220ms 100ms ease-out;
+  }
+
+  .hero-detail[inert] {
+    transform: translateY(8px);
+    transition: opacity 150ms ease-in, transform 150ms ease-in;
+  }
+
+  #hero-canvas[data-open] .hero-canvas-toggle {
+    animation: canvas-toggle-enter 300ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  #hero-canvas[data-open] .hero-workspace-layer {
+    animation: canvas-fade-in 240ms ease-out;
+  }
+}
+
+@keyframes canvas-toggle-enter {
+  from { opacity: 0; transform: translateY(6px) scale(.94); }
+}
+
+@keyframes canvas-fade-in {
+  from { opacity: 0; }
 }
 
 .ai-mode-active .figma-bbox {
@@ -670,8 +723,33 @@ body {
   color: #52525B;
 }
 
-html {
-  scroll-behavior: smooth;
+@keyframes reveal-on-scroll {
+  from {
+    opacity: 0;
+    transform: translateY(min(var(--reveal-distance), var(--reveal-limit, 100vh)));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .scroll-reveal:not([data-revealed]) {
+    opacity: 0;
+  }
+
+  .scroll-reveal[data-revealed] {
+    animation: reveal-on-scroll var(--reveal-duration) cubic-bezier(.16, 1, .3, 1) var(--reveal-delay) backwards;
+  }
+
+  @media (pointer: coarse) {
+    .scroll-reveal[data-revealed] {
+      --reveal-limit: 16px;
+      animation-delay: min(var(--reveal-delay), 100ms);
+      animation-duration: min(var(--reveal-duration), 420ms);
+    }
+  }
 }
 
 body {
@@ -983,9 +1061,24 @@ body {
   }
 
   .vinyl-sticker {
-    object-fit: contain;
+    display: inline-block;
+    position: relative;
+    vertical-align: middle;
     user-select: none;
     filter: drop-shadow(0 1px 1px rgb(20 20 20 / 14%)) drop-shadow(0 4px 4px rgb(20 20 20 / 8%));
+  }
+
+  @supports (mask-image: linear-gradient(black, white)) {
+    span.vinyl-sticker::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mask: var(--sticker-mask, linear-gradient(transparent, transparent)) center / contain no-repeat;
+      background:
+        radial-gradient(ellipse at 28% 18%, #fff9, transparent 31%),
+        linear-gradient(155deg, #fff0 21%, #fff5 38%, #fff1 39%, transparent 52%, #24123924 83%, #fff4 96%);
+    }
   }
 
   @media (pointer: coarse) {
@@ -997,6 +1090,16 @@ body {
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .vinyl-sticker {
       transition: transform 320ms cubic-bezier(.2,.8,.25,1.4), filter 250ms;
+    }
+
+    span.vinyl-sticker::after {
+      background-size: 100% 100%, 125% 125%;
+      background-position: center, 50% 55%;
+      transition: background-position 420ms ease-out;
+    }
+
+    span.vinyl-sticker:hover::after {
+      background-position: center, 0 0;
     }
 
     .vinyl-sticker:hover {

@@ -25,18 +25,18 @@ const slugify = (text) => {
 async function generateSEO() {
   console.log("Fetching dynamic data for sitemap...");
   
-  // Fetch Projects
-  const { data: projects, error: projErr } = await supabase
-    .from('projects')
-    .select('title, created_at');
-  if (projErr) console.warn("Projects fetch warning:", projErr.message);
-    
-  // Fetch Articles
-  const { data: articles, error: artErr } = await supabase
-    .from('articles')
-    .select('slug, published_at, created_at')
-    .eq('status', 'published');
-  if (artErr) console.warn("Articles fetch warning:", artErr.message);
+  const [projectResult, articleResult] = await Promise.all([
+    supabase.from('projects').select('title, created_at'),
+    supabase.from('articles').select('slug, published_at, created_at').eq('status', 'published')
+  ]);
+
+  // A partial result would remove valid URLs from the deployed sitemap.
+  if (projectResult.error || articleResult.error) {
+    const error = projectResult.error || articleResult.error;
+    throw new Error(`Sitemap data unavailable: ${error.message}`);
+  }
+  const projects = projectResult.data;
+  const articles = articleResult.data;
 
   const today = new Date().toISOString().split('T')[0];
 
@@ -125,4 +125,11 @@ Sitemap: ${DOMAIN}/sitemap.xml
   console.log("✅ robots.txt generated successfully!");
 }
 
-generateSEO().catch(console.error);
+generateSEO().catch(error => {
+  console.error(error.message);
+  if (fs.existsSync('public/sitemap.xml') && fs.existsSync('public/robots.txt')) {
+    console.warn('Keeping the existing sitemap and robots.txt for this build.');
+  } else {
+    process.exitCode = 1;
+  }
+});

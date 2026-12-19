@@ -74,6 +74,7 @@ export const PortfolioHeader = React.memo(function PortfolioHeader({
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="md:hidden p-2 text-gray-700 hover:text-black transition-colors"
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -84,7 +85,7 @@ export const PortfolioHeader = React.memo(function PortfolioHeader({
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile Navigation"
-          className="md:hidden bg-white border-b border-gray-200 px-6 py-4 space-y-2 text-[14px] font-medium animate-in slide-in-from-top-2 duration-200"
+          className="md:hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain bg-white border-b border-gray-200 px-6 py-4 space-y-2 text-[14px] font-medium animate-in slide-in-from-top-2 duration-200"
         >
           {navItems.map((item) => (
             item.externalApp ? (

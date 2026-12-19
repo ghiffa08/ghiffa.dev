@@ -110,7 +110,7 @@ export default function ArticlesPage() {
                   <div className="h-6 bg-neutral-100 rounded w-4/5" />
                   <div className="h-4 bg-neutral-100 rounded" />
                 </div>
-                <div className="w-[26%] max-w-52 aspect-square sm:aspect-[3/2] rounded-xl bg-neutral-100" />
+                <div className="w-[26%] max-w-52 aspect-[2/1] rounded-xl bg-neutral-100" />
               </div>
             ))}
           </div>

@@ -57,7 +57,7 @@ export function ArticleList({ articles, heading: Heading = 'h2' }) {
                   alt=""
                   loading={eagerThumb ? 'eager' : 'lazy'}
                   decoding="async"
-                  className="shrink-0 w-[26%] max-w-52 aspect-square sm:aspect-[3/2] rounded-lg sm:rounded-xl object-cover bg-neutral-100 motion-safe:transition-transform motion-safe:group-hover:scale-[1.025]"
+                  className="shrink-0 w-[26%] max-w-52 aspect-[2/1] rounded-lg sm:rounded-xl object-cover bg-neutral-100 motion-safe:transition-transform motion-safe:group-hover:scale-[1.025]"
                 />
               )}
             </Link>

@@ -854,7 +854,8 @@ export default function ArticleDetailPage() {
               src={article.cover_image || article.image_url}
               alt={article.title}
               priority
-              aspectRatio="16 / 9"
+              aspectRatio="2 / 1"
+              style={{ height: 'auto', aspectRatio: '2 / 1' }}
               radius={12}
               className="w-full mb-8 sm:mb-10 bg-neutral-100"
             />

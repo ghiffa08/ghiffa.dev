@@ -38,7 +38,7 @@ function ArticleCard({ article }) {
         draggable={false}
         className="group block rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ff5500]"
       >
-        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#f7f7f8] after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-black/[0.07]">
+        <div className="relative aspect-[2/1] overflow-hidden rounded-2xl bg-[#f7f7f8] after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-black/[0.07]">
           <span aria-hidden="true" className="absolute inset-0 grid place-items-center text-xl font-bold tracking-tight text-zinc-500">
             ghiffa.dev
           </span>
@@ -53,7 +53,7 @@ function ArticleCard({ article }) {
               loading="lazy"
               decoding="async"
               onError={event => { event.currentTarget.hidden = true; }}
-              className="relative size-full object-cover bg-[#f7f7f8] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.035]"
+              className="relative size-full object-cover bg-[#f7f7f8]"
             />
           )}
         </div>

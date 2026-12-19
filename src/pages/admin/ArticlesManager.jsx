@@ -277,7 +277,7 @@ export default function ArticlesManager() {
                 />
               </label>
               <span className="text-xs text-gray-500 font-mono">
-                Select a cover image for the article.
+                Recommended size: 1200 × 600 px (2:1).
               </span>
             </div>
 
@@ -289,7 +289,7 @@ export default function ArticlesManager() {
                   <img
                     src={formData.cover_image}
                     alt="Current cover"
-                    className="w-full h-24 object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
+                    className="w-full aspect-[2/1] object-cover"
                   />
                   <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[8px] px-1 font-mono uppercase">Current</span>
                 </div>
@@ -301,7 +301,7 @@ export default function ArticlesManager() {
                   <img
                     src={preview}
                     alt="New cover preview"
-                    className="w-full h-24 object-cover"
+                    className="w-full aspect-[2/1] object-cover"
                   />
                   <button
                     type="button"

@@ -20,8 +20,9 @@ export function TypewriterText({
   useEffect(() => {
     if (!trigger) return;
 
-    if (hasTypedOnceRef.current) {
+    if (hasTypedOnceRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setDisplayText(text);
+      setShowCursor(false);
       return;
     }
 
@@ -57,13 +58,14 @@ export function TypewriterText({
 
   return (
     <span className="relative inline-flex items-center whitespace-nowrap">
-      {/* Invisible layout placeholder to prevent handle/container layout shift */}
-      <span className="invisible select-none whitespace-nowrap flex items-center" aria-hidden="true">
+      <span className="sr-only">{text}</span>
+      {/* Reserve the full line and show it immediately when motion is reduced. */}
+      <span className="motion-safe:invisible select-none whitespace-nowrap flex items-center" aria-hidden="true">
         <span>{text}</span>
-        <span className={`inline-block ${cursorClassName} shrink-0`} />
+        <span className={`hidden motion-safe:inline-block ${cursorClassName} shrink-0`} />
       </span>
       {/* Active typing text layer */}
-      <span className="absolute inset-0 flex items-center whitespace-nowrap">
+      <span className="absolute inset-0 hidden motion-safe:flex items-center whitespace-nowrap" aria-hidden="true">
         <span className="whitespace-nowrap">{displayText}</span>
         <span
           className={`inline-block ${cursorClassName} shrink-0 transition-opacity duration-300 ${

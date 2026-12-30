@@ -1,62 +1,159 @@
-.canvas-icons, .canvas-year { display:none }
-.canvas-story #scroll-text-track { height:auto; min-height:65svh }
-.canvas-story #scroll-text-track > div { position:relative; min-height:65svh }
-.canvas-story .reveal-word { color:#141414 }
-.canvas-story .reveal-word[data-accent] { color:#ed5000 }
-.canvas-story .reveal-subword { color:#52525b }
-.canvas-story .scroll-reveal:focus-within { opacity:1!important; animation:none!important }
-@media (prefers-reduced-motion:no-preference) and (min-height:500px) {
+.canvas-year { display: none; }
+.canvas-story #scroll-text-track,
+.canvas-story #scroll-text-track > div {
+  position: relative;
+  height: auto;
+  min-height: 65svh;
+}
+.canvas-story .reveal-word { color: #141414; }
+.canvas-story .reveal-word[data-accent] { color: #ed5000; }
+.canvas-story .reveal-subword { color: #52525b; }
+.canvas-story .scroll-reveal:focus-within { opacity: 1 !important; animation: none !important; }
+
+.circuit-bridge {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(6px, 1vw, 14px);
+  margin-bottom: clamp(20px, 4svh, 40px);
+  color: #ff5500;
+  pointer-events: none;
+}
+.circuit-bridge svg { width: clamp(100px, 15vw, 180px); }
+.circuit-bridge .vinyl-sticker {
+  width: clamp(42px, 5.2vw, 72px);
+  aspect-ratio: 1;
+  rotate: -10deg;
+}
+.circuit-bridge .vinyl-sticker:last-child { rotate: 10deg; }
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
   .canvas-story {
-    --arrive:1; --assemble:1; --hero-progress:0; --split:1; --open:1;
-    --paper0:1; --paper1:1; --paper2:1; --bits:0; --atoms:0; --handoff:0;
-    --hero-shift:20px; --dots-shift:12px; --sticker-shift:9px;
+    --arrive:1; --assemble:1; --split:1; --open:1;
+    --paper0:1; --paper1:1; --paper2:1;
   }
-  /* Hero only: translate layers at different speeds, without scaling or fading. */
-  .canvas-story [data-section-scope=hero] section:not(:has([data-open],[data-closing])) .bg-architectural-dots {
-    inset:-24px 0;
-    transform:translate3d(0,calc(var(--hero-progress)*var(--dots-shift)),0);
+
+  /* Only the background, title and stickers move. Controls and draggable cards stay put. */
+  .canvas-story .hero-scene {
+    --travel: var(--hero-progress, 0);
+    --x: var(--aim-x, 0);
+    --y: var(--aim-y, 0);
+    --title-depth: min(12svh, 110px);
+    --grid-depth: min(30svh, 270px);
+    --sticker-depth: min(3svh, 28px);
   }
-  .canvas-story #hero-canvas:not([data-open],[data-closing],:has(:focus-visible)) #hero-title-inner {
-    transform:translate3d(0,calc(var(--hero-progress)*var(--hero-shift)),0);
+  .canvas-story .hero-scene[data-canvas-state=open],
+  .canvas-story .hero-scene:has(:focus-visible) {
+    --travel: 0;
+    --x: 0;
+    --y: 0;
   }
-  .canvas-story #hero-canvas:not([data-open],[data-closing],:has(:focus-visible)) #hero-bbox .vinyl-sticker img {
-    transform:translate3d(0,calc(var(--hero-progress)*var(--sticker-shift)*-1),0);
+  .canvas-story .hero-scene:not([data-canvas-state=open]) .hero-grid {
+    mask-image: linear-gradient(black 76%, transparent);
   }
-  .canvas-story #hero-canvas:not([data-open],[data-closing],:has(:focus-visible)) #hero-bbox .vinyl-sticker:last-of-type img {
-    transform:translate3d(0,calc(var(--hero-progress)*var(--sticker-shift)),0);
+  .canvas-story .hero-grid .bg-architectural-dots {
+    inset: -24px;
+    transform: translate3d(
+      calc(var(--x) * -12px),
+      calc(var(--travel) * var(--grid-depth) - var(--y) * 10px), 0
+    );
   }
-  .canvas-story #scroll-text-track {height:164svh}
-  .canvas-story #scroll-text-track > div {position:sticky;min-height:100svh}
-  .canvas-story #scroll-text-track :is(.reveal-word,.reveal-subword):not(.active) {color:#aaaab0}
-  .canvas-story .reveal-word[data-accent] {position:relative;white-space:nowrap;--selected:var(--bits)}
-  .canvas-story .reveal-word[data-accent=atoms] {--selected:var(--atoms)}
+  .canvas-story #hero-title-inner {
+    transform: translate3d(
+      calc(var(--x) * 6px),
+      calc(var(--travel) * var(--title-depth) + var(--y) * 5px), 0
+    );
+  }
+  /* Move the whole die-cut so its mask and highlight stay registered during hover. */
+  .canvas-story .hero-fox {
+    translate: calc(var(--x) * 13px + var(--travel) * 18px)
+      calc(-91% + var(--y) * 10px - var(--travel) * var(--sticker-depth));
+    rotate: calc(12deg + var(--x) * 4deg + var(--travel) * 12deg);
+  }
+  .canvas-story .hero-pointer {
+    translate: calc(var(--x) * 20px - var(--travel) * 24px)
+      calc(82% + var(--y) * 15px + var(--travel) * var(--sticker-depth));
+    rotate: calc(-12deg + var(--x) * 6deg - var(--travel) * 14deg);
+  }
+  .canvas-story .hero-scene:not([data-canvas-state=closed]) :is(#hero-title-inner, .bg-architectural-dots) {
+    transition: transform 300ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .canvas-story .hero-scene:not([data-canvas-state=closed]) #hero-bbox .vinyl-sticker {
+    transition: translate 300ms ease-out, rotate 300ms ease-out;
+  }
+
+  .canvas-story #scroll-text-track {
+    min-height: 158svh;
+    --bits: 0;
+    --atoms: 0;
+    --signal: 0;
+    --handoff: 0;
+  }
+  .canvas-story #scroll-text-track > div { position: sticky; min-height: 100svh; }
+  .canvas-story .story-intro { transform: translate3d(0, calc(var(--handoff) * -5svh), 0); }
+  .canvas-story .circuit-signal {
+    stroke-dashoffset: calc(1 - var(--signal));
+    transition: stroke-dashoffset 130ms ease-out;
+  }
+  .canvas-story .circuit-bridge .vinyl-sticker {
+    scale: calc(1 + var(--bits) * .12);
+    translate: 0 calc(var(--bits) * -5px);
+    transition: scale 160ms ease-out, translate 160ms ease-out;
+  }
+  .canvas-story .circuit-bridge .vinyl-sticker:last-child {
+    scale: calc(.88 + var(--signal) * .12 + var(--atoms) * .12);
+    translate: 0 calc(var(--atoms) * -5px);
+    opacity: calc(.5 + var(--signal) * .5);
+  }
+  .canvas-story #scroll-text-track .reveal-word:not(.active) { color: #909099; }
+  .canvas-story #scroll-text-track .reveal-subword:not(.active) { color: #71717a; }
+  .canvas-story #scroll-text-track .reveal-subword.active { color: #3f3f46; }
+  .canvas-story .reveal-word[data-accent] { position: relative; white-space: nowrap; --selected: var(--bits); }
+  .canvas-story .reveal-word[data-accent=atoms] { --selected: var(--atoms); }
   .canvas-story .reveal-word[data-accent]::before {
-    content:'';position:absolute;inset:.03em -.08em;border:1.5px solid #f50;
-    background:#ff55000b;transform:scaleX(var(--selected));transform-origin:left;opacity:var(--selected)
+    content: '';
+    position: absolute;
+    inset: .03em -.08em;
+    border: 1.5px solid #f50;
+    background: #ff55000b;
+    transform: scaleX(var(--selected));
+    transform-origin: left;
+    opacity: var(--selected);
   }
   .canvas-story .reveal-word[data-accent]::after {
-    content:'';position:absolute;right:-.12em;bottom:0;width:8px;height:8px;
-    background:white;border:1.5px solid #f50;opacity:var(--selected)
+    content: '';
+    position: absolute;
+    right: -.12em;
+    bottom: 0;
+    width: 8px;
+    height: 8px;
+    background: white;
+    border: 1.5px solid #f50;
+    opacity: var(--selected);
   }
-  .canvas-story .canvas-icons {display:block;pointer-events:none}
-  .canvas-icons .vinyl-sticker {
-    position:absolute;width:clamp(38px,6vw,80px);aspect-ratio:1;top:calc(-4svh - clamp(38px,6vw,80px));left:18%;
-    --show:var(--bits);opacity:var(--show);transform:translateY(calc((1 - var(--show))*36px)) rotate(-14deg) scale(calc(.6 + .4*var(--show)));
+
+  /* Scroll controls the assembly. Only the independent hover lift needs a transition. */
+  .canvas-story :is(.service-grid, .archive-grid) > .scroll-reveal[data-revealed] {
+    --reveal-limit: 0px;
+    animation-duration: 520ms;
+    animation-delay: min(var(--reveal-delay), 100ms);
   }
-  .canvas-icons .vinyl-sticker:nth-child(even){left:auto;right:18%;top:auto;bottom:calc(-4svh - clamp(38px,6vw,80px));rotate:28deg}
-  .canvas-icons .vinyl-sticker:nth-child(n+3){--show:var(--atoms);translate:0 calc(var(--handoff)*12svh)}
   .canvas-story .service-grid > div > :last-child {
-    transform:translate3d(calc((1 - var(--assemble))*var(--x,0px)),calc((1 - var(--assemble))*45px),0)
-      rotate(calc((1 - var(--assemble))*var(--angle,3deg)));
+    transition-property: translate;
+    transform: translate3d(0, calc((1 - var(--assemble)) * 24px), 0);
   }
-  .service-grid > div:first-child {--x:-38px;--angle:-7deg}
-  .service-grid > div:nth-child(2) {--angle:4deg;--x:12px}
-  .service-grid > div:nth-child(3) {--angle:7deg;--x:44px}
+  @media (min-width: 768px) {
+    .canvas-story .service-grid > div > :last-child {
+      transform: translate3d(calc((1 - var(--assemble)) * var(--offset, 0px)), calc((1 - var(--assemble)) * 32px), 0)
+        rotate(calc((1 - var(--assemble)) * var(--angle, 0deg)));
+    }
+    .service-grid > div:first-child { --offset: -22px; --angle: -3deg; }
+    .service-grid > div:nth-child(2) { --offset: 6px; --angle: 1deg; }
+    .service-grid > div:nth-child(3) { --offset: 22px; --angle: 3deg; }
+  }
   .canvas-story .canvas-id:not(:active) {translate:0 calc((var(--arrive) - 1)*12%)}
   .canvas-story .career-steps {position:relative}
-  .canvas-story .career-steps > div {
-    position:relative;padding-left:22px;transition:opacity 420ms ease;
-  }
+  .canvas-story .career-steps > div {transition:opacity 420ms ease}
   .canvas-story .career-steps > div > .group {
     min-height:clamp(220px,36svh,400px);align-content:center;
   }
@@ -66,14 +163,7 @@
     animation-duration:850ms;
     --reveal-limit:16px;
   }
-  .canvas-story .career-steps > div::before {
-    content:'';position:absolute;inset:0 auto 0 0;width:2px;background:#e4e4e7;
-  }
-  .canvas-story .career-steps > div::after {
-    content:'';position:absolute;inset:0 auto 0 0;width:2px;background:#ff5500;
-    transform-origin:top;transform:scaleY(var(--read,0));pointer-events:none;
-  }
-  .canvas-story .career-steps [data-current] h3 {color:#c94300}
+  .canvas-story .career-steps [data-current] :is(.career-index, h3) {color:#c94300}
   .canvas-story .archive-grid > div {--side:1}
   .canvas-story .archive-grid > div:first-child {--side:-1}
   .canvas-story .archive-grid > div > [role=button] {
@@ -90,12 +180,18 @@
   .canvas-story .archive-grid:focus-within {--split:1;--open:1;--paper0:1;--paper1:1;--paper2:1}
   .canvas-story .canvas-laptop {transition-property:translate;transform:perspective(1100px) rotateY(calc((var(--arrive) - 1)*25deg)) scale(calc(.84 + .16*var(--arrive)))}
   .canvas-story #instagram-feed img {scale:calc(1.05 - .05*var(--arrive))}
-  .canvas-story #contact [data-builder-field=highlight_text] {clip-path:inset(-12px calc((1 - var(--arrive))*100% - 12px) -12px -12px)}
+  .canvas-story #contact [data-builder-field=highlight_text] {
+    background: linear-gradient(#fff2eb, #fff2eb) left center / calc(var(--arrive) * 100%) 100% no-repeat;
+  }
   .canvas-story footer h1 {transform:translateY(calc((1 - var(--arrive))*50%))}
 }
 @media (prefers-reduced-motion:no-preference) and (min-width:1024px) and (min-height:740px) and (pointer:fine) {
-  .canvas-story {--hero-shift:48px;--dots-shift:24px;--sticker-shift:18px}
-  .canvas-story #scroll-text-track {height:213svh}
+  .canvas-story .hero-scene {
+    --title-depth: min(20svh, 210px);
+    --grid-depth: min(42svh, 440px);
+    --sticker-depth: min(7svh, 75px);
+  }
+  .canvas-story #scroll-text-track { min-height: 186svh; }
   .canvas-story #journey {display:grid;grid-template-columns:32% 1fr;gap:5%;content-visibility:visible;align-items:start}
   .canvas-story .career-title {position:sticky;top:24vh}
   .canvas-story .career-steps > div > .group {min-height:clamp(310px,46svh,540px)}

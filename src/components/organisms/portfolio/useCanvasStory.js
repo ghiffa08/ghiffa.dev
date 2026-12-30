@@ -14,7 +14,12 @@ export function useCanvasStory(page, enabled, sections, experiences) {
     const root = page.current;
     const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 500px)');
     const desktop = matchMedia('(min-width: 1024px) and (min-height: 740px) and (pointer:fine)');
-    const tracks = [...root.querySelectorAll('[data-section-scope]')];
+    // StickyScrollText owns its word and circuit timing in both scrollers.
+    const tracks = [...root.querySelectorAll('[data-section-scope]:not([data-section-scope="sticky_text"])')];
+    const hero = root.querySelector('.hero-scene');
+    const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+    const cards = root.querySelectorAll('.service-grid > div');
+    const archive = root.querySelector('.archive-stage');
     const near = new Set();
     const rows = [...root.querySelectorAll('[data-period]')];
     const year = root.querySelector('.canvas-year');
@@ -25,12 +30,31 @@ export function useCanvasStory(page, enabled, sections, experiences) {
     let lastTime = 0;
     const targets = new Map();
     const steps = root.querySelector('.career-steps');
-    const setTarget = (node, key, target, tau = 115) => {
+    const setTarget = (node, key, target, tau = 85, initial = target) => {
       if (!targets.has(node)) targets.set(node, new Map());
       const values = targets.get(node);
-      const value = values.get(key)?.value ?? target;
+      const value = values.get(key)?.value ?? initial;
       values.set(key, { value, target, tau });
     };
+    // Pointer frames only ease the hero layers. Layout is read on scroll or resize.
+    function aim(x, y) {
+      if (!hero || !motion.matches) return;
+      setTarget(hero, '--aim-x', x, 95, 0);
+      setTarget(hero, '--aim-y', y, 95, 0);
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+    function followPointer(event) {
+      if (!mouse.matches || event.pointerType !== 'mouse' || event.buttons || hero.dataset.canvasState !== 'closed') return;
+      aim(2 * event.clientX / window.innerWidth - 1, 2 * event.clientY / window.innerHeight - 1);
+    }
+    const centerPointer = () => {
+      if (targets.has(hero)) aim(0, 0);
+    };
+    const resetEvents = ['pointerleave', 'pointercancel', 'pointerdown', 'focusin'];
+    hero?.addEventListener('pointermove', followPointer, { passive: true });
+    resetEvents.forEach(type => hero?.addEventListener(type, centerPointer));
+    mouse.addEventListener('change', centerPointer);
+    window.addEventListener('blur', centerPointer);
     const articles = root.querySelector('#articles');
     const rail = articles?.querySelector('#article-track');
     const stopDriving = () => { rail?.removeAttribute('data-driving'); };
@@ -50,7 +74,13 @@ export function useCanvasStory(page, enabled, sections, experiences) {
         let current = active;
         let scrollLeft;
         targets.forEach((values, node) => {
-          if (!near.has(node.closest('[data-section-scope]'))) targets.delete(node);
+          if (!near.has(node.closest('[data-section-scope]'))) {
+            if (node === hero) {
+              write(hero, '--aim-x', 0);
+              write(hero, '--aim-y', 0);
+            }
+            targets.delete(node);
+          }
         });
         const h = window.innerHeight;
         const wide = desktop.matches;
@@ -60,15 +90,8 @@ export function useCanvasStory(page, enabled, sections, experiences) {
           if (!rect.height) continue;
           const enter = (from, to) => smooth(clamp((from - rect.top / h) / (from - to)));
           if (id === 'hero') {
-            setTarget(track, '--hero-progress', clamp(-rect.top / rect.height), 55);
-          } else if (id === 'sticky_text') {
-            const stage = track.querySelector('#scroll-text-track > div');
-            if (stage) {
-              const p = clamp(-rect.top / Math.max(1, rect.height - stage.offsetHeight));
-              setTarget(track,'--bits',smooth(clamp((p-.04)/.21)) * (1-smooth(clamp((p-.39)/.2))));
-              setTarget(track,'--atoms',smooth(clamp((p-.4)/.23)) * (1-smooth(clamp((p-.83)/.17))));
-              setTarget(track,'--handoff',smooth(clamp((p-.73)/.27)));
-            }
+            // Follow native scroll directly so the title never springs back after a wheel step.
+            setTarget(track, '--hero-progress', clamp(-rect.top / rect.height), 0);
           } else if (id === 'journey' && steps) {
             // Layout offsets exclude the reveal transform. Keep a small dead band
             // around each boundary so trackpad jitter cannot flip the year back.
@@ -76,33 +99,32 @@ export function useCanvasStory(page, enabled, sections, experiences) {
             const band = Math.min(26, h * .03);
             const previous = rows.indexOf(active);
             current = rows[0];
-            rows.forEach((row, index) => {
-              const distance = line - row.offsetTop;
+            for (let index = 1; index < rows.length; index++) {
+              const row = rows[index];
               const threshold = previous < 0 ? 0 : index > previous ? band : -band;
-              if (distance >= threshold) current = row;
-              setTarget(row, '--read', clamp(distance / Math.max(1, row.offsetHeight)), 155);
-            });
+              if (line < row.offsetTop + threshold) break;
+              current = row;
+            }
           } else if (id === 'works') {
-            const pin = track.querySelector('.archive-stage');
-            const distance = pin ? rect.height - pin.offsetHeight : 0;
+            const distance = archive ? rect.height - archive.offsetHeight : 0;
             const progress = wide && distance > 1 ? clamp((h*.42-rect.top)/(distance+h*.42-76)) : enter(.9,.29);
             setTarget(track,'--split',smooth(clamp(progress/.62)));
             setTarget(track,'--open',smooth(clamp((progress-.29)/.53)));
             for (let i=0;i<3;i++) setTarget(track,'--paper'+i,smooth(clamp((progress-.34-i*.075)/.51)));
           } else if (id === 'footer') {
             setTarget(track,'--arrive',smooth(clamp((h-rect.bottom+250)/246)));
-          } else {
-            setTarget(track,'--arrive',enter(.98,id==='about' ? .22 : .16));
-            if (id === 'articles' && wide && rail?.hasAttribute('data-driving')) {
+          } else if (id === 'articles') {
+            if (wide && rail?.hasAttribute('data-driving')) {
               const distance = Math.min(rail.clientWidth / 3, rail.scrollWidth - rail.clientWidth);
               if (distance > 0) scrollLeft = Math.round(distance * enter(.55,-.12));
             }
-            if (id === 'services') {
-              for (const card of track.querySelectorAll('.service-grid > div')) {
-                const top = card.getBoundingClientRect().top;
-                setTarget(card,'--assemble',smooth(clamp((h*.98-top)/(h*.58))));
-              }
+          } else if (id === 'services') {
+            for (const card of cards) {
+              const top = card.getBoundingClientRect().top;
+              setTarget(card, '--assemble', smooth(clamp((h * .98 - top) / (h * .46))));
             }
+          } else {
+            setTarget(track, '--arrive', enter(.98, id === 'about' ? .28 : .20));
           }
         }
         if (current && current !== active) {
@@ -127,7 +149,7 @@ export function useCanvasStory(page, enabled, sections, experiences) {
       for (const [node, values] of targets) {
         for (const [key, state] of values) {
           const delta = state.target - state.value;
-          if (Math.abs(delta) < .001) state.value = state.target;
+          if (!state.tau || Math.abs(delta) < .001) state.value = state.target;
           else {
             state.value += delta * (1 - Math.exp(-dt / state.tau));
             pending = true;
@@ -143,8 +165,10 @@ export function useCanvasStory(page, enabled, sections, experiences) {
       if (!motion.matches) {
         cancelAnimationFrame(frame);
         frame = lastTime = 0;
+        targets.forEach((values, node) => values.forEach((_, key) => node.style.removeProperty(key)));
         targets.clear();
         yearAnimation?.cancel();
+        stopDriving();
         return;
       }
       if (!frame) frame = requestAnimationFrame(paint);
@@ -163,6 +187,12 @@ export function useCanvasStory(page, enabled, sections, experiences) {
     motion.addEventListener('change',schedule);
     return () => {
       yearAnimation?.cancel();
+      hero?.style.removeProperty('--aim-x');
+      hero?.style.removeProperty('--aim-y');
+      hero?.removeEventListener('pointermove', followPointer);
+      resetEvents.forEach(type => hero?.removeEventListener(type, centerPointer));
+      mouse.removeEventListener('change', centerPointer);
+      window.removeEventListener('blur', centerPointer);
       stopDriving();
       manualEvents.forEach(type => articles?.removeEventListener(type,stopDriving));
       articles?.removeEventListener('wheel',onWheel);

@@ -20,7 +20,7 @@ export const PortfolioFooter = React.memo(function PortfolioFooter({ emailAddres
     .trim() || 'Haikal Jibran';
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
   };
 
   const navLinks = [

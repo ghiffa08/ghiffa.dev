@@ -1,6 +1,8 @@
 import { ARTICLE_ORDER_ID } from './articleOrder';
 import { supabase } from '../lib/supabaseClient';
 
+const storySubtitle = 'You tap a button on your phone. A light comes on across the room. I build the app, the firmware and the circuit in between.';
+
 export const DEFAULT_LANDING_SECTIONS = {
   hero: {
     id: 'hero',
@@ -32,11 +34,11 @@ export const DEFAULT_LANDING_SECTIONS = {
   sticky_text: {
     id: 'sticky_text',
     title: 'Building the bridge between bits and atoms.',
-    subtitle: 'I build web apps and connected devices.',
+    subtitle: storySubtitle,
     is_active: true,
     content: {
       headline: 'Building the bridge between bits and atoms.',
-      subtitle: 'I build web apps and connected devices.',
+      subtitle: storySubtitle,
       text_line_1: 'Building scalable web architectures',
       text_line_2: 'Designing custom IoT hardware',
       text_line_3: 'Bridging bits and atoms'
@@ -267,11 +269,16 @@ export const LandingContentRepository = {
     const sticky = result.sticky_text;
     const defaults = DEFAULT_LANDING_SECTIONS.sticky_text;
     const oldTitle = 'Building the bridge between bits and atoms for companies, governments, and organizations.';
-    const oldSubtitle = 'Following our goal of making the internet a better place.';
+    const oldSubtitles = [
+      'Following our goal of making the internet a better place.',
+      'I build web apps and connected devices.'
+    ];
     if (sticky.title === oldTitle) sticky.title = defaults.title;
-    if (sticky.subtitle === oldSubtitle) sticky.subtitle = defaults.subtitle;
+    if (oldSubtitles.includes(sticky.subtitle)) sticky.subtitle = defaults.subtitle;
     if (sticky.content.headline === oldTitle) sticky.content.headline = sticky.title;
-    if (sticky.content.subtitle === oldSubtitle) sticky.content.subtitle = sticky.subtitle;
+    if (oldSubtitles.includes(sticky.content.subtitle) || sticky.content.subtitle === defaults.subtitle) {
+      sticky.content.subtitle = sticky.subtitle;
+    }
 
     const about = result.about;
     if (/^about me$/i.test(about.title)) about.title = DEFAULT_LANDING_SECTIONS.about.title;

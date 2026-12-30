@@ -3,6 +3,25 @@ import React, { useEffect, useRef } from 'react';
 import { DEFAULT_LANDING_SECTIONS } from '../../../repositories/LandingContentRepository';
 
 const defaults = DEFAULT_LANDING_SECTIONS.sticky_text;
+const clamp = value => Math.min(1, Math.max(0, value));
+const trace = 'M5 20H37L49 8H68L92 32H111L123 20H155';
+
+function CircuitBridge() {
+  return (
+    <div aria-hidden="true" className="circuit-bridge">
+      <Sticker name="code" />
+      <svg viewBox="0 0 160 40" fill="none" strokeWidth="1.6" strokeLinejoin="round">
+        <path d={trace} stroke="#e4e4e7" />
+        <path className="circuit-signal" d={trace} stroke="currentColor" pathLength="1" strokeDasharray="1" />
+        <g fill="white" stroke="currentColor">
+          <rect x="1" y="16" width="8" height="8" rx="1" />
+          <rect x="151" y="16" width="8" height="8" rx="1" />
+        </g>
+      </svg>
+      <Sticker name="chip" />
+    </div>
+  );
+}
 
 export function StickyScrollText({ sectionData }) {
   const ref = useRef(null);
@@ -26,7 +45,7 @@ export function StickyScrollText({ sectionData }) {
   const headlineWords = cleanHeadline.split(/\s+/).filter(Boolean);
   const subtitleWords = cleanSubtitle.split(/\s+/).filter(Boolean);
 
-  // Word-by-Word Scroll Reveal Animation (Phase 1: Headline -> Phase 2: Subtitle)
+  // Measure once for the words, selection frames and the trace between the stickers.
   useEffect(() => {
     const track = ref.current;
     const root = track.closest('#builder-canvas-scroll');
@@ -35,31 +54,42 @@ export function StickyScrollText({ sectionData }) {
       const words = track.querySelectorAll(selector);
       let previous = -1;
       return progress => {
-        const fraction = Math.min(1, Math.max(0, (progress - start) / (end - start)));
+        const fraction = clamp((progress - start) / (end - start));
         const count = Math.floor(fraction * (words.length + 1));
         if (previous === count) return;
         words.forEach((word, index) => word.classList.toggle('active', index < count));
         previous = count;
       };
     };
-    const main = reveal('.reveal-word', -0.38, 0.60);
-    const subtitle = reveal('.reveal-subword', 0.48, 0.84);
+    const main = reveal('.reveal-word', -.10, .59);
+    const subtitle = reveal('.reveal-subword', .52, .84);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce), (max-height: 499px)');
 
     let frame = 0;
+    let lastProgress;
     const update = () => {
       frame = 0;
-      if (reduced.matches) {
-        main(1);
-        subtitle(1);
-        return;
+      let progress = 1;
+      if (!reduced.matches) {
+        const rect = track.getBoundingClientRect();
+        const top = root ? root.getBoundingClientRect().top : 0;
+        const lead = (root ? root.clientHeight : window.innerHeight) * .45;
+        const distance = rect.height - track.firstElementChild.offsetHeight;
+        // Begin reading as the heading enters. Long custom copy may leave no room to pin.
+        if (distance > 1) progress = clamp((lead + top - rect.top) / (lead + distance));
       }
-      const rect = track.getBoundingClientRect();
-      const top = root ? root.getBoundingClientRect().top : 0;
-      const height = root ? root.clientHeight : window.innerHeight;
-      const progress = (top - rect.top) / Math.max(1, rect.height - (track.firstElementChild.offsetHeight || height));
+      if (progress === lastProgress) return;
+      lastProgress = progress;
       main(progress);
       subtitle(progress);
+      const phase = (start, end) => {
+        const t = clamp((progress - start) / (end - start));
+        return t * t * (3 - 2 * t);
+      };
+      track.style.setProperty('--bits', phase(.27, .36) - phase(.46, .55));
+      track.style.setProperty('--signal', phase(.31, .55));
+      track.style.setProperty('--atoms', phase(.46, .55) - phase(.74, .86));
+      track.style.setProperty('--handoff', phase(.84, 1));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -73,13 +103,16 @@ export function StickyScrollText({ sectionData }) {
         window.removeEventListener('resize', schedule);
       }
       schedule();
-    }, { root });
+    }, { root, rootMargin: '100px 0px' });
+    const resize = new ResizeObserver(schedule);
+    resize.observe(track.firstElementChild);
     reduced.addEventListener('change', schedule);
     observer.observe(track);
     schedule();
     return () => {
       reduced.removeEventListener('change', schedule);
       observer.disconnect();
+      resize.disconnect();
       scroller.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       cancelAnimationFrame(frame);
@@ -89,15 +122,13 @@ export function StickyScrollText({ sectionData }) {
   return (
     <section ref={ref} id="scroll-text-track" className="relative h-[145svh] sm:h-[165svh] motion-reduce:!h-auto bg-white">
       <div className="sticky top-0 min-h-[100svh] motion-reduce:min-h-[65svh] w-full flex flex-col items-center justify-center px-4 sm:px-6 pt-16 sm:pt-[72px]">
-        <div className="relative max-w-[960px] w-full mx-auto text-center">
-          <div aria-hidden="true" className="canvas-icons">
-            {['terminal','code','chip','cloud'].map(name => <Sticker key={name} name={name} />)}
-          </div>
+        <div className="story-intro relative max-w-[960px] w-full mx-auto text-center">
+          <CircuitBridge />
           <h2
             id="animated-scroll-title"
             data-builder-field="title"
             data-builder-label="Main Headline Sentence"
-            className="text-[clamp(1.875rem,6.4vw,4rem)] font-bold tracking-[-0.045em] leading-[1.1] text-balance"
+            className="text-[clamp(1.875rem,6.4vw,4rem)] font-bold tracking-[-0.045em] leading-[1.1] text-balance focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff5500]"
           >
             {headlineWords.map((word, idx) => (
               <React.Fragment key={idx}>

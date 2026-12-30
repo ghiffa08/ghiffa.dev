@@ -1,6 +1,7 @@
 import React, { useRef, Suspense, lazy } from 'react';
 import { useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { ErrorBoundary } from '../../atoms/ErrorBoundary';
 import { ScrollReveal } from '../../atoms/ScrollReveal';
 import { Sticker } from '../../atoms/Sticker';
 import { TypewriterText } from '../../atoms/TypewriterText';
@@ -60,7 +61,7 @@ export const AboutMeSection = React.memo(function AboutMeSection({ aboutBio, edu
   const languagesTitle = sectionData?.content?.languages_title || 'Languages';
   const statusBadge = sectionData?.content?.status_badge || 'Available for Full-Time & Contracts';
   const effectiveBio = customBio || aboutBio;
-  const plainBio = <p className="whitespace-pre-line">{effectiveBio}</p>;
+  const plainBio = <p className="whitespace-pre-line">{effectiveBio?.replace(/\*\*([^*]+)\*\*/g, '$1')}</p>;
 
   return (
     <section
@@ -129,9 +130,11 @@ export const AboutMeSection = React.memo(function AboutMeSection({ aboutBio, edu
           >
             {effectiveBio ? (
               nearAbout ? (
-                <Suspense fallback={plainBio}>
-                  <ReactMarkdown>{effectiveBio}</ReactMarkdown>
-                </Suspense>
+                <ErrorBoundary fallback={plainBio}>
+                  <Suspense fallback={plainBio}>
+                    <ReactMarkdown>{effectiveBio}</ReactMarkdown>
+                  </Suspense>
+                </ErrorBoundary>
               ) : plainBio
             ) : (
               <p>

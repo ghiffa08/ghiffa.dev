@@ -123,7 +123,7 @@ const SECTION_CONFIGS = [
     description: 'Word-by-word reveal text triggered on scroll',
     fields: [
       { key: 'title', label: 'Main Headline Sentence', type: 'textarea', group: 'Scroll Reveal Copy', placeholder: 'Building the bridge between bits and atoms.' },
-      { key: 'subtitle', label: 'Subtext Sentence', type: 'textarea', group: 'Scroll Reveal Copy', placeholder: 'I build web apps and connected devices.' }
+      { key: 'subtitle', label: 'Subtext Sentence', type: 'textarea', group: 'Scroll Reveal Copy', placeholder: DEFAULT_LANDING_SECTIONS.sticky_text.subtitle }
     ]
   },
   {

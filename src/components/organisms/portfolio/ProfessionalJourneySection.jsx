@@ -80,7 +80,7 @@ export const ProfessionalJourneySection = React.memo(function ProfessionalJourne
               >
               {/* Column 1: Index Number (01), (02) & Period */}
               <div className="md:col-span-3 flex flex-wrap md:flex-col items-center md:items-start justify-between md:justify-start gap-2">
-                <span className="text-xs sm:text-sm font-mono font-bold text-gray-400 group-hover:text-[#FF5500] transition-colors">
+                <span className="career-index text-xs sm:text-sm font-mono font-bold text-gray-400 group-hover:text-[#FF5500] transition-colors">
                   ({indexNumber})
                 </span>
                 <div>

@@ -1,27 +1,8 @@
-import { Sticker } from '../../atoms/Sticker';
 import React, { useEffect, useRef } from 'react';
 import { DEFAULT_LANDING_SECTIONS } from '../../../repositories/LandingContentRepository';
 
 const defaults = DEFAULT_LANDING_SECTIONS.sticky_text;
 const clamp = value => Math.min(1, Math.max(0, value));
-const trace = 'M5 20H37L49 8H68L92 32H111L123 20H155';
-
-function CircuitBridge() {
-  return (
-    <div aria-hidden="true" className="circuit-bridge">
-      <Sticker name="code" />
-      <svg viewBox="0 0 160 40" fill="none" strokeWidth="1.6" strokeLinejoin="round">
-        <path d={trace} stroke="#e4e4e7" />
-        <path className="circuit-signal" d={trace} stroke="currentColor" pathLength="1" strokeDasharray="1" />
-        <g fill="white" stroke="currentColor">
-          <rect x="1" y="16" width="8" height="8" rx="1" />
-          <rect x="151" y="16" width="8" height="8" rx="1" />
-        </g>
-      </svg>
-      <Sticker name="chip" />
-    </div>
-  );
-}
 
 export function StickyScrollText({ sectionData }) {
   const ref = useRef(null);
@@ -45,7 +26,7 @@ export function StickyScrollText({ sectionData }) {
   const headlineWords = cleanHeadline.split(/\s+/).filter(Boolean);
   const subtitleWords = cleanSubtitle.split(/\s+/).filter(Boolean);
 
-  // Measure once for the words, selection frames and the trace between the stickers.
+  // Measure once for the words and selection frames.
   useEffect(() => {
     const track = ref.current;
     const root = track.closest('#builder-canvas-scroll');
@@ -87,7 +68,6 @@ export function StickyScrollText({ sectionData }) {
         return t * t * (3 - 2 * t);
       };
       track.style.setProperty('--bits', phase(.27, .36) - phase(.46, .55));
-      track.style.setProperty('--signal', phase(.31, .55));
       track.style.setProperty('--atoms', phase(.46, .55) - phase(.74, .86));
       track.style.setProperty('--handoff', phase(.84, 1));
     };
@@ -123,7 +103,6 @@ export function StickyScrollText({ sectionData }) {
     <section ref={ref} id="scroll-text-track" className="relative h-[145svh] sm:h-[165svh] motion-reduce:!h-auto bg-white">
       <div className="sticky top-0 min-h-[100svh] motion-reduce:min-h-[65svh] w-full flex flex-col items-center justify-center px-4 sm:px-6 pt-16 sm:pt-[72px]">
         <div className="story-intro relative max-w-[960px] w-full mx-auto text-center">
-          <CircuitBridge />
           <h2
             id="animated-scroll-title"
             data-builder-field="title"

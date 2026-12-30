@@ -10,23 +10,6 @@
 .canvas-story .reveal-subword { color: #52525b; }
 .canvas-story .scroll-reveal:focus-within { opacity: 1 !important; animation: none !important; }
 
-.circuit-bridge {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: clamp(6px, 1vw, 14px);
-  margin-bottom: clamp(20px, 4svh, 40px);
-  color: #ff5500;
-  pointer-events: none;
-}
-.circuit-bridge svg { width: clamp(100px, 15vw, 180px); }
-.circuit-bridge .vinyl-sticker {
-  width: clamp(42px, 5.2vw, 72px);
-  aspect-ratio: 1;
-  rotate: -10deg;
-}
-.circuit-bridge .vinyl-sticker:last-child { rotate: 10deg; }
-
 @media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
   .canvas-story {
     --arrive:1; --assemble:1; --split:1; --open:1;
@@ -86,25 +69,10 @@
     min-height: 158svh;
     --bits: 0;
     --atoms: 0;
-    --signal: 0;
     --handoff: 0;
   }
   .canvas-story #scroll-text-track > div { position: sticky; min-height: 100svh; }
   .canvas-story .story-intro { transform: translate3d(0, calc(var(--handoff) * -5svh), 0); }
-  .canvas-story .circuit-signal {
-    stroke-dashoffset: calc(1 - var(--signal));
-    transition: stroke-dashoffset 130ms ease-out;
-  }
-  .canvas-story .circuit-bridge .vinyl-sticker {
-    scale: calc(1 + var(--bits) * .12);
-    translate: 0 calc(var(--bits) * -5px);
-    transition: scale 160ms ease-out, translate 160ms ease-out;
-  }
-  .canvas-story .circuit-bridge .vinyl-sticker:last-child {
-    scale: calc(.88 + var(--signal) * .12 + var(--atoms) * .12);
-    translate: 0 calc(var(--atoms) * -5px);
-    opacity: calc(.5 + var(--signal) * .5);
-  }
   .canvas-story #scroll-text-track .reveal-word:not(.active) { color: #909099; }
   .canvas-story #scroll-text-track .reveal-subword:not(.active) { color: #71717a; }
   .canvas-story #scroll-text-track .reveal-subword.active { color: #3f3f46; }

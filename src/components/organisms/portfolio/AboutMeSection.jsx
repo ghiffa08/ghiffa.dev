@@ -70,7 +70,7 @@ export const AboutMeSection = React.memo(function AboutMeSection({ aboutBio, edu
       {/* 3D LANYARD INTERACTIVE CANVAS LAYER (Bounded on mobile so WebGL doesn't rasterize empty pixels behind bio text) */}
       <div
         ref={containerRef}
-        className="absolute inset-x-0 top-0 h-[540px] lg:inset-0 lg:h-auto z-0 overflow-visible pointer-events-none"
+        className="canvas-id absolute inset-x-0 top-0 h-[540px] lg:inset-0 lg:h-auto z-0 overflow-visible pointer-events-none"
       >
         {nearAbout && (
           <Suspense fallback={null}>

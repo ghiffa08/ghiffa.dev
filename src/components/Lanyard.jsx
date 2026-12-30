@@ -1261,9 +1261,13 @@ const Lanyard = ({
       }
     };
 
+    const storyContainer = container.closest('.canvas-story [data-section-scope="about"]');
+    let storyTurn = 0;
+    let userControlled = false;
     const render = () => {
       cardGroup.position.copy(sim.body.position);
       cardGroup.quaternion.copy(sim.body.quaternion);
+      if (!userControlled && storyTurn) cardGroup.rotateY(storyTurn);
       updateBand();
       renderer.render(scene, camera);
     };
@@ -1328,6 +1332,18 @@ const Lanyard = ({
       raf = requestAnimationFrame(tick);
     };
 
+    const updateStory = () => {
+      if (userControlled) return;
+      const progress = Number(storyContainer?.style.getPropertyValue('--arrive') || 1);
+      storyTurn = (1 - progress) * Math.PI;
+      start();
+    };
+    const storyObserver = storyContainer && !isCoarse && !reducedMotion ? new MutationObserver(updateStory) : null;
+    if (storyObserver) {
+      storyObserver.observe(storyContainer, {attributes:true, attributeFilter:['style']});
+      updateStory();
+    }
+
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
 
@@ -1367,6 +1383,13 @@ const Lanyard = ({
       toPointer(event);
       const hit = pickCard();
       if (!hit) return;
+      userControlled = true;
+      storyObserver?.disconnect();
+      if (storyTurn) {
+        sim.body.quaternion.copy(cardGroup.quaternion);
+        sim.body.previousQuaternion.copy(cardGroup.quaternion);
+      }
+      storyTurn = 0;
       press = { x: event.clientX, y: event.clientY, time: performance.now(), point: hit.point.clone() };
 
       if (event.pointerType !== 'touch') {
@@ -1458,6 +1481,7 @@ const Lanyard = ({
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      storyObserver?.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);

@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useSupabaseSingle, useSupabaseList } from '../hooks/useSupabaseData';
 import { ContactRepository } from '../repositories/ContactRepository';
 import { LandingContentRepository, DEFAULT_LANDING_SECTIONS } from '../repositories/LandingContentRepository';
+import { useCanvasStory } from '../components/organisms/portfolio/useCanvasStory';
 import { SEO } from '../components/atoms/SEO';
 import {
   PortfolioHeader,
@@ -420,6 +421,9 @@ export default function Portfolio({
     ]
   }), [fullName, avatarImage]);
 
+  const page = useRef(null);
+  useCanvasStory(page, !isBuilderMode, sections, experiencesList);
+
   // Highlight active widget on canvas when activeSectionId or activeFieldKey changes
   useEffect(() => {
     if (!isBuilderMode) return;
@@ -645,7 +649,8 @@ export default function Portfolio({
 
   return (
     <div
-      className={`min-h-screen overflow-x-clip font-sans antialiased selection:bg-[#FF5500] selection:text-white bg-white text-[#111111] ${isBuilderMode ? 'builder-canvas-mode' : ''}`}
+      ref={page}
+      className={`min-h-screen overflow-x-clip font-sans antialiased selection:bg-[#FF5500] selection:text-white bg-white text-[#111111] ${isBuilderMode ? 'builder-canvas-mode' : 'canvas-story'}`}
     >
       <SEO
         title="Haikal Jibran Al-Ghiffarry | Portofolio &amp; Resume"

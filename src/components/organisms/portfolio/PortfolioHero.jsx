@@ -1,5 +1,5 @@
 import { Sticker } from '../../atoms/Sticker';
-import { lazy, memo, Suspense, useEffect, useState } from 'react';
+import { lazy, memo, Suspense, useState } from 'react';
 import { ArrowUpRight, MousePointer2, X } from 'lucide-react';
 
 const HeroWorkspace = lazy(() => import('./HeroWorkspace'));
@@ -27,67 +27,6 @@ export const PortfolioHero = memo(function PortfolioHero({ fullName, role, secti
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setCanvasState(reduced ? 'closed' : 'closing');
   }
-
-  useEffect(() => {
-    const grid = document.getElementById('hero-canvas');
-    const title = document.getElementById('hero-title-inner');
-    const workspace = document.getElementById('hero-workspace-items');
-    const root = grid.closest('#builder-canvas-scroll');
-    const scroller = root || window;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0;
-    let visible = false;
-
-    function update() {
-      frame = 0;
-      const height = root ? root.clientHeight : window.innerHeight;
-      const offset = root ? root.scrollTop : window.scrollY;
-      const progress = Math.min(1, Math.max(0, offset / Math.max(1, height)));
-      const travel = progress * Math.min(height, 1000);
-      grid.style.transform = `translate3d(0, ${-travel * 0.08}px, 0)`;
-      title.style.transform = `translate3d(0, ${-travel * 0.28}px, 0) scale(${1 - progress * 0.1})`;
-      workspace.style.transform = `translate3d(0, ${-travel * 0.28}px, 0)`;
-      title.style.opacity = String(Math.max(0, 1 - progress * 1.45));
-      workspace.style.opacity = String(Math.max(0, 1 - progress * 1.8));
-    }
-
-    function schedule() {
-      if (!frame) frame = requestAnimationFrame(update);
-    }
-
-    function stop() {
-      scroller.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      cancelAnimationFrame(frame);
-      frame = 0;
-    }
-
-    function sync() {
-      stop();
-      if (reduced.matches) {
-        for (const layer of [grid, title, workspace]) {
-          layer.style.transform = '';
-          layer.style.opacity = '';
-        }
-      } else if (visible) {
-        scroller.addEventListener('scroll', schedule, { passive: true });
-        window.addEventListener('resize', schedule);
-        schedule();
-      }
-    }
-
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    }, { root, rootMargin: '120px 0px' });
-    observer.observe(grid.parentElement);
-    reduced.addEventListener('change', sync);
-    return () => {
-      stop();
-      observer.disconnect();
-      reduced.removeEventListener('change', sync);
-    };
-  }, []);
 
   return (
     <section className={`relative w-full h-svh min-h-[600px] sm:min-h-[700px] ${isBuilderMode ? 'pt-0' : 'pt-[64px] sm:pt-[72px]'} overflow-hidden select-none ${aiActive ? 'ai-mode-active' : ''}`}>

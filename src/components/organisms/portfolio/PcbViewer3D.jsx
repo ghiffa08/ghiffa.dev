@@ -111,11 +111,16 @@ export function PcbViewer3D() {
       };
     }
 
+    const storyCard = container.closest('.canvas-story .service-grid > div');
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    let lastAssembly = 1;
+    let manual = false;
     let autoRotate = !isTouch;
     let resumeTimer;
     // Pause auto-rotation when user is interacting via mouse/touch
     controls.addEventListener('start', () => {
       clearTimeout(resumeTimer);
+      manual = true;
       autoRotate = false;
     });
     controls.addEventListener('end', () => {
@@ -255,7 +260,14 @@ export function PcbViewer3D() {
 
       const elapsed = Math.min(50, now - lastTime);
       lastTime = now;
-      if (autoRotate) rootGroup.rotation.y += elapsed * 0.00021;
+      if (autoRotate && motion.matches) {
+        if (storyCard && !manual) {
+          const assembly = Number(storyCard.style.getPropertyValue('--assemble') || 1);
+          rootGroup.rotation.y += (assembly - lastAssembly) * 1.8;
+          lastAssembly = assembly;
+        }
+        rootGroup.rotation.y += elapsed * 0.00021;
+      }
 
       controls.update();
       renderer.render(scene, camera);

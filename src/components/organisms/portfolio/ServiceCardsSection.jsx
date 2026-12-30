@@ -74,7 +74,7 @@ export function ServiceCardsSection({ sectionData }) {
           </h2>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="service-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           <ScrollReveal delay={0.05} y={24} className="md:row-span-2">
             <div className={`${lightCard} flex flex-col`}>
               <div className="p-6 xl:p-8">

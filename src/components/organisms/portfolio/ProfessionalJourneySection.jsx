@@ -53,7 +53,7 @@ export const ProfessionalJourneySection = React.memo(function ProfessionalJourne
       <div id="experience" className="absolute -top-24" />
 
       {/* Section Header: Modern Clean Title */}
-      <ScrollReveal delay={0.05} y={20} className="mb-10 sm:mb-14">
+      <ScrollReveal delay={0.05} y={20} className="career-title mb-10 sm:mb-14">
         <h2
           data-builder-field="title"
           data-builder-label="Journey Section Title"
@@ -61,15 +61,17 @@ export const ProfessionalJourneySection = React.memo(function ProfessionalJourne
         >
           {sectionTitle}
         </h2>
+        <div className="canvas-year" aria-hidden="true" />
       </ScrollReveal>
 
       {/* Clean Modern Experience List */}
-      <div className="divide-y divide-gray-200/80">
+      <div className="career-steps divide-y divide-gray-200/80">
         {experiencesList.map((exp, idx) => {
           const indexNumber = String(idx + 1).padStart(2, '0');
           return (
             <ScrollReveal
               key={exp.id || idx}
+              data-period={exp.period || ''}
               delay={Math.min(idx * 0.08, 0.4)}
               y={24}
             >

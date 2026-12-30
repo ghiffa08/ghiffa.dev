@@ -97,7 +97,7 @@ export const SkillstreakBannerSection = React.memo(function SkillstreakBannerSec
                 {/* Right Column: Dark Laptop with skillstreak-dekstop.png on screen */}
                 <div className="lg:col-span-6 h-full flex items-center justify-center lg:justify-end relative overflow-hidden px-4 sm:px-6 lg:pl-4 lg:pr-0 pb-8 lg:pb-0">
                   {/* Laptop Mockup Wrapper */}
-                  <div className="w-full max-w-[340px] min-[400px]:max-w-[420px] sm:max-w-[480px] lg:w-[480px] xl:w-[560px] mx-auto lg:mx-0 translate-x-0 lg:translate-x-6 xl:translate-x-8 pointer-events-none select-none transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5">
+                  <div className="canvas-laptop w-full max-w-[340px] min-[400px]:max-w-[420px] sm:max-w-[480px] lg:w-[480px] xl:w-[560px] mx-auto lg:mx-0 translate-x-0 lg:translate-x-6 xl:translate-x-8 pointer-events-none select-none transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5">
                     {/* Dark MacBook Lid / Screen Frame */}
                     <div className="bg-[#0e0e10] p-2 sm:p-2.5 sm:p-3 rounded-t-[18px] sm:rounded-t-[20px] border-2 border-[#262628] shadow-2xl relative">
                       {/* Camera Notch protruding into screen */}

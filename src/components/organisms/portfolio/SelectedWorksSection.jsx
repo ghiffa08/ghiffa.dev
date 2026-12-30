@@ -49,6 +49,7 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
       <div id="work" className="absolute -top-24" />
       <div id="certifications" className="absolute -top-24" />
 
+      <div className="archive-stage">
       {/* Centered Section Title */}
       <ScrollReveal delay={0.05} y={20}>
         <div className="text-center mb-14 sm:mb-20">
@@ -63,7 +64,7 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
       </ScrollReveal>
 
       {/* ─── Two Side-by-Side Interactive Folder Pockets ───────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 px-3 sm:px-0 gap-14 md:gap-16 max-w-[1020px] mx-auto items-end">
+      <div className="archive-grid grid grid-cols-1 md:grid-cols-2 px-3 sm:px-0 gap-14 md:gap-16 max-w-[1020px] mx-auto items-end">
         {/* =====================================================================
             FOLDER 1 (LEFT): SELECTED WORKS (Browser Cards Fanned Out)
            ===================================================================== */}
@@ -89,7 +90,7 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
               />
 
               {/* 3 Fanned-Out Portrait Glossy Brochures Sticking Out of Pocket */}
-              <div className="relative h-[135px] sm:h-[155px] w-full flex items-end justify-center z-10 pointer-events-auto">
+              <div className="archive-docs relative h-[135px] sm:h-[155px] w-full flex items-end justify-center z-10 pointer-events-auto">
                 {/* 3 portrait glossy brochures tucked in the pocket */}
                 {[0, 1, 2].map((i) => {
                   const proj = topProjects[i];
@@ -125,7 +126,7 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
 
               {/* ─── Front Tactile Cardstock Pocket Flap ─── */}
               <div
-                className="relative z-40 w-full h-[195px] sm:h-[220px] rounded-[26px] border border-black/[0.07] border-t-[2px] border-t-white overflow-hidden transition-shadow duration-500 group-hover:shadow-[0_-6px_20px_rgba(0,0,0,0.05),0_28px_50px_-12px_rgba(0,0,0,0.16)]"
+                className="archive-flap relative z-40 w-full h-[195px] sm:h-[220px] rounded-[26px] border border-black/[0.07] border-t-[2px] border-t-white overflow-hidden transition-shadow duration-500 group-hover:shadow-[0_-6px_20px_rgba(0,0,0,0.05),0_28px_50px_-12px_rgba(0,0,0,0.16)]"
                 style={{
                   background: 'linear-gradient(180deg, #FFFFFF 0%, #F7F8FA 45%, #EBEEF3 100%)',
                   boxShadow:
@@ -189,7 +190,7 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
               />
 
               {/* 3 Fanned-Out Mobile / Credential Cards Sticking Out of Pocket */}
-              <div className="relative h-[135px] sm:h-[155px] w-full flex items-end justify-center z-10 pointer-events-auto">
+              <div className="archive-docs relative h-[135px] sm:h-[155px] w-full flex items-end justify-center z-10 pointer-events-auto">
                 {/* 3 real certificate sheets — original shape, no frame, real paper texture */}
                 {[0, 1, 2].map((i) => {
                   const cert = topCerts[i];
@@ -220,7 +221,7 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
 
               {/* ─── Front Tactile Cardstock Pocket Flap ─── */}
               <div
-                className="relative z-40 w-full h-[195px] sm:h-[220px] rounded-[26px] border border-black/[0.07] border-t-[2px] border-t-white overflow-hidden transition-shadow duration-500 group-hover:shadow-[0_-6px_20px_rgba(0,0,0,0.05),0_28px_50px_-12px_rgba(0,0,0,0.16)]"
+                className="archive-flap relative z-40 w-full h-[195px] sm:h-[220px] rounded-[26px] border border-black/[0.07] border-t-[2px] border-t-white overflow-hidden transition-shadow duration-500 group-hover:shadow-[0_-6px_20px_rgba(0,0,0,0.05),0_28px_50px_-12px_rgba(0,0,0,0.16)]"
                 style={{
                   background: 'linear-gradient(180deg, #FFFFFF 0%, #F7F8FA 45%, #EBEEF3 100%)',
                   boxShadow:
@@ -260,6 +261,7 @@ export const SelectedWorksSection = React.memo(function SelectedWorksSection({
         </ScrollReveal>
       </div>
 
+      </div>
       {/* ─── Ultra-clean Certifications & HAKI Gallery (When Right Folder Clicked) ─── */}
       {showCertsDrawer && (
         <div

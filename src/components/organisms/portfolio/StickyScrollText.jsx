@@ -1,9 +1,11 @@
-import React, { useEffect } from 'react';
+import { Sticker } from '../../atoms/Sticker';
+import React, { useEffect, useRef } from 'react';
 import { DEFAULT_LANDING_SECTIONS } from '../../../repositories/LandingContentRepository';
 
 const defaults = DEFAULT_LANDING_SECTIONS.sticky_text;
 
 export function StickyScrollText({ sectionData }) {
+  const ref = useRef(null);
   const rawHeadline = sectionData?.content?.headline || sectionData?.title;
   const rawSubtitle = sectionData?.content?.subtitle || sectionData?.subtitle;
 
@@ -26,7 +28,7 @@ export function StickyScrollText({ sectionData }) {
 
   // Word-by-Word Scroll Reveal Animation (Phase 1: Headline -> Phase 2: Subtitle)
   useEffect(() => {
-    const track = document.getElementById('scroll-text-track');
+    const track = ref.current;
     const root = track.closest('#builder-canvas-scroll');
     const scroller = root || window;
     const reveal = (selector, start, end) => {
@@ -40,21 +42,22 @@ export function StickyScrollText({ sectionData }) {
         previous = count;
       };
     };
-    const main = reveal('.reveal-word', -0.1, 0.55);
+    const main = reveal('.reveal-word', -0.38, 0.60);
     const subtitle = reveal('.reveal-subword', 0.48, 0.84);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      main(1);
-      subtitle(1);
-      return;
-    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce), (max-height: 499px)');
 
     let frame = 0;
     const update = () => {
       frame = 0;
+      if (reduced.matches) {
+        main(1);
+        subtitle(1);
+        return;
+      }
       const rect = track.getBoundingClientRect();
       const top = root ? root.getBoundingClientRect().top : 0;
       const height = root ? root.clientHeight : window.innerHeight;
-      const progress = (top - rect.top) / Math.max(1, rect.height - height);
+      const progress = (top - rect.top) / Math.max(1, rect.height - (track.firstElementChild.offsetHeight || height));
       main(progress);
       subtitle(progress);
     };
@@ -71,8 +74,11 @@ export function StickyScrollText({ sectionData }) {
       }
       schedule();
     }, { root });
+    reduced.addEventListener('change', schedule);
     observer.observe(track);
+    schedule();
     return () => {
+      reduced.removeEventListener('change', schedule);
       observer.disconnect();
       scroller.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
@@ -81,9 +87,12 @@ export function StickyScrollText({ sectionData }) {
   }, [cleanHeadline, cleanSubtitle]);
 
   return (
-    <section id="scroll-text-track" className="relative h-[145svh] sm:h-[165svh] motion-reduce:!h-auto bg-white">
+    <section ref={ref} id="scroll-text-track" className="relative h-[145svh] sm:h-[165svh] motion-reduce:!h-auto bg-white">
       <div className="sticky top-0 min-h-[100svh] motion-reduce:min-h-[65svh] w-full flex flex-col items-center justify-center px-4 sm:px-6 pt-16 sm:pt-[72px]">
-        <div className="max-w-[960px] w-full mx-auto text-center">
+        <div className="relative max-w-[960px] w-full mx-auto text-center">
+          <div aria-hidden="true" className="canvas-icons">
+            {['terminal','code','chip','cloud'].map(name => <Sticker key={name} name={name} />)}
+          </div>
           <h2
             id="animated-scroll-title"
             data-builder-field="title"
@@ -93,7 +102,7 @@ export function StickyScrollText({ sectionData }) {
             {headlineWords.map((word, idx) => (
               <React.Fragment key={idx}>
                 {cleanHeadline === defaults.title && idx === 4 && <br className="hidden sm:block" />}
-                <span className="reveal-word" data-accent={/^(bits|atoms)\b/i.test(word) || undefined}>
+                <span className="reveal-word" data-accent={word.match(/^(bits|atoms)\b/i)?.[0].toLowerCase()}>
                   {word}
                 </span>{' '}
               </React.Fragment>
